@@ -66,6 +66,10 @@
         .dm-num { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
             font-size: 21px; font-weight: 800; background: #e0f2fe; color: #0369a1; }
         .dm-order--top .dm-num { background: #ff4a12; color: #fff; }
+        .dm-order--retired { background: #f8fafc; }
+        .dm-order--retired .dm-num { background: #e2e8f0; color: #94a3b8; }
+        .dm-order--retired .dm-plate { color: #94a3b8; text-decoration: line-through; }
+        .dm-tag--retired { background: #475569; color: #fff; white-space: nowrap; }
         .dm-empty { text-align: center; color: #64748b; background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 28px 14px; }
         .dm-block { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
         .dm-block + .dm-block { margin-top: 8px; }
@@ -182,9 +186,13 @@
         </div>
         <div class="dm-list">
             @foreach($items as $item)
-                <div @class(['dm-order', 'dm-order--top' => $item['number'] <= 3]) wire:key="order-{{ $draw->id }}-{{ $item['number'] }}">
+                {{-- Dada de baja después del sorteo: su número queda en la lista, marcado, y se salta --}}
+                <div @class(['dm-order', 'dm-order--top' => $item['number'] <= 3 && ! $item['retired'], 'dm-order--retired' => $item['retired']]) wire:key="order-{{ $draw->id }}-{{ $item['number'] }}">
                     <div class="dm-num">{{ $item['number'] }}</div>
                     <div class="dm-who"><span class="dm-plate">{{ $item['plate'] }}</span><span class="dm-driver">{{ $item['driver'] ?: '—' }}</span></div>
+                    @if($item['retired'])
+                        <span class="dm-tag dm-tag--retired ms-auto">DE BAJA</span>
+                    @endif
                 </div>
             @endforeach
         </div>

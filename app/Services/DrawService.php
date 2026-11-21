@@ -518,16 +518,30 @@ class DrawService
     /**
      * Lista del orden de salida (1..N) a partir de los resultados de un día.
      *
+     * Con la fecha del sorteo ($date) y el vehículo cargado en cada entrada,
+     * `retired` marca las placas dadas de baja para ese día: tenían número
+     * porque el sorteo se hizo antes de la baja, y ese número se salta.
+     *
      * @param  iterable<object|array>  $entries  filas con number, plate y driver_name
-     * @return array<int, array{number: int, plate: string, driver: string}>
+     * @return array<int, array{number: int, plate: string, driver: string, retired: bool}>
      */
-    public static function orderItems(iterable $entries): array
+    public static function orderItems(iterable $entries, ?string $date = null): array
     {
         return collect($entries)
-            ->map(fn ($e) => (object) (is_array($e) ? $e : ['number' => $e->number, 'plate' => $e->plate, 'driver_name' => $e->driver_name]))
+            ->map(fn ($e) => (object) (is_array($e) ? $e : [
+                'number' => $e->number,
+                'plate' => $e->plate,
+                'driver_name' => $e->driver_name,
+                'retired' => $date !== null && $e instanceof DrawEntry && $e->relationLoaded('vehicle') && (bool) $e->vehicle?->wasRetiredBy($date),
+            ]))
             ->filter(fn (object $e) => $e->number !== null)
             ->sortBy('number')
-            ->map(fn (object $e) => ['number' => (int) $e->number, 'plate' => (string) $e->plate, 'driver' => self::firstName($e->driver_name)])
+            ->map(fn (object $e) => [
+                'number' => (int) $e->number,
+                'plate' => (string) $e->plate,
+                'driver' => self::firstName($e->driver_name),
+                'retired' => (bool) ($e->retired ?? false),
+            ])
             ->values()
             ->all();
     }

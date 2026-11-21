@@ -81,7 +81,10 @@ class Mobile extends Index
             'sundayTest' => $this->isSundayTest($this->day),
             'dayTitle' => $this->day ? Draw::dayTitleFor($this->day) : null,
             'dayShort' => $this->day ? $this->dayLabel($this->day) : '',
-            'items' => $draw ? DrawService::orderItems($draw->entries()->whereNotNull('number')->get(['number', 'plate', 'driver_name'])) : [],
+            'items' => $draw ? DrawService::orderItems(
+                $draw->entries()->whereNotNull('number')->with('vehicle:id,status,termination_date')->get(['vehicle_id', 'number', 'plate', 'driver_name']),
+                $draw->date->toDateString(),
+            ) : [],
             'hasPrevious' => $this->day && Draw::active()->whereDate('date', '<', $this->day)->exists(),
             'vehicles' => $pending ? DrawService::activeVehicles($this->day)->with('driver:id,name')->get(['id', 'sort_order', 'plate', 'condition', 'driver_id', 'not_working_since']) : collect(),
             ...$this->blockedThatDay($pending),

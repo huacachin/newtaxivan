@@ -133,6 +133,18 @@ class Vehicle extends Model
             || ($this->termination_date !== null && $this->termination_date->toDateString() <= Carbon::today()->toDateString());
     }
 
+    /**
+     * ¿Está de baja y ya lo estaba el $date (Y-m-d)? Cuenta desde su fecha de
+     * baja, ese día incluido. Sirve para marcar en Sorteos el número que tenía
+     * una placa en un sorteo hecho antes de darla de baja.
+     */
+    public function wasRetiredBy(string $date): bool
+    {
+        return $this->isRetired()
+            && $this->termination_date !== null
+            && $this->termination_date->toDateString() <= $date;
+    }
+
     public function scopeByCondition($q, ?string $cond)
     {
         if ($cond === null || $cond === '') {

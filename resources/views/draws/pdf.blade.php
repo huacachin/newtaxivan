@@ -41,6 +41,10 @@
         .plate { font-weight: bold; font-size: 11.5px; letter-spacing: .5px; }
         .driver { margin-top: 1px; color: #64748b; font-size: 8.5px; line-height: 1.2; }
         .annulled-list .plate, .annulled-list .driver { color: #94a3b8; }
+        /* Placa dada de baja después del sorteo: su número se salta */
+        .retired .num { color: #94a3b8; background: #f1f5f9; }
+        .retired .plate { color: #94a3b8; text-decoration: line-through; }
+        .retired .driver { color: #475569; font-weight: bold; letter-spacing: .5px; }
         .foot { width: 100%; margin-top: 12px; border-top: 1px solid #e6eaf0; }
         .foot td { padding-top: 10px; vertical-align: middle; }
         .muted { color: #64748b; font-size: 9px; }
@@ -107,13 +111,13 @@
                     <td class="item">
                         @isset($row[$c])
                             @php $item = $row[$c]; @endphp
-                            <div class="card {{ ($r * 3 + $c) < 3 ? 'top3' : '' }}">
+                            <div class="card {{ ($item['retired'] ?? false) ? 'retired' : (($r * 3 + $c) < 3 ? 'top3' : '') }}">
                                 <table class="inner">
                                     <tr>
                                         <td class="num-cell"><div class="num">{{ $item['number'] }}</div></td>
                                         <td>
                                             <div class="plate">{{ $item['plate'] }}</div>
-                                            <div class="driver">{{ $item['driver'] }}</div>
+                                            <div class="driver">{{ ($item['retired'] ?? false) ? 'DE BAJA' : $item['driver'] }}</div>
                                         </td>
                                     </tr>
                                 </table>

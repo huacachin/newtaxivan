@@ -38,6 +38,9 @@
         .draws-module .dr-plate { color: inherit; text-decoration: none; }
         .draws-module .dr-plate:hover { text-decoration: underline; }
         .draws-module .dr-locked { background: #f1f5f9; color: #94a3b8; font-size: 11px; }
+        /* Placa dada de baja: etiqueta junto a la placa y sus días desde la baja */
+        .draws-module .dr-retired-badge { background: #475569; color: #fff; font-weight: 600; }
+        .draws-module .dr-retired-day { background: #f8fafc; color: #94a3b8; font-size: 11px; }
         .draws-module .dr-locked-open { cursor: pointer; color: #64748b; }
         .draws-module .dr-locked-open:hover { background: #e2e8f0; color: #1e293b; }
         /* Tooltip de los bloqueos (se pinta en el body, fuera de .draws-module) */
@@ -403,6 +406,10 @@
                                         @if($row['nt'])
                                             <span class="badge {{ $row['nt']['class'] }} {{ $row['nt']['text'] }}" title="{{ $row['nt']['title'] }}">{{ $row['nt']['abbr'] }}</span>
                                         @endif
+                                        @if($row['retired'])
+                                            {{-- Sigue en la grilla por los números que tuvo este mes --}}
+                                            <span class="badge dr-retired-badge" title="Dada de baja{{ $row['retiredFrom'] ? ' el '.\App\Models\DrawBlock::dayLabel($row['retiredFrom']) : '' }}: ya no entra a ningún sorteo">BAJA{{ $row['retiredFrom'] ? ' '.\Illuminate\Support\Carbon::parse($row['retiredFrom'])->format('d/m') : '' }}</span>
+                                        @endif
                                     </td>
                                     <td>{{ $row['condition'] }}</td>
 
@@ -413,8 +420,14 @@
                                             // Candado los días que estuvo o está bloqueada (desde que se registró hasta que se levantó)
                                             $lock = $lockedDays[$row['id']][$date] ?? null;
                                             $dayKey = $row['id'].'|'.$date;
+                                            // Dada de baja: desde su fecha de baja (ese día incluido) ya no sale
+                                            $retiredDay = $row['retired'] && $row['retiredFrom'] && $date >= $row['retiredFrom'];
                                         @endphp
-                                        @if(! $cell && $lock && $canBlock && ! $simulating && $date >= $firstOpen && ! isset($frozenDays[$row['id']][$date]))
+                                        @if($retiredDay && $cell && $cell->number !== null)
+                                            <td class="text-center dr-retired-day" title="Le tocó el {{ $cell->number }}, pero está de baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}: ese número se salta"><s>{{ $cell->number }}</s></td>
+                                        @elseif($retiredDay)
+                                            <td class="text-center dr-retired-day" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}">baja</td>
+                                        @elseif(! $cell && $lock && $canBlock && ! $simulating && $date >= $firstOpen && ! isset($frozenDays[$row['id']][$date]))
                                             <td class="text-center dr-locked dr-locked-open" data-day="{{ $dayKey }}" data-label="{{ $row['plate'] }} {{ \App\Models\DrawBlock::dayLabel($date) }}"
                                                 :class="days.includes('{{ $dayKey }}') && 'dr-day-sel'" x-on:click="toggleDay('{{ $dayKey }}')"
                                                 data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml().'<small class="dr-tip-hint">Clic para marcar este día y desbloquearlo</small>' }}">

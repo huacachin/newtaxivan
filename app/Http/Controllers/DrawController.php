@@ -50,7 +50,7 @@ class DrawController extends Controller
     public function pdf(Request $request, Draw $draw): Response
     {
         $date = $draw->date->toDateString();
-        $entries = $draw->entries()->whereNotNull('number')->get(['number', 'plate', 'driver_name']);
+        $entries = $draw->entries()->whereNotNull('number')->with('vehicle:id,status,termination_date')->get(['vehicle_id', 'number', 'plate', 'driver_name']);
 
         return $this->orderPdf($request, [
             'title' => Draw::orderTitleFor($date),
@@ -58,7 +58,8 @@ class DrawController extends Controller
             'code' => $draw->code,
             'drawnAt' => $draw->created_at->format('d/m/Y H:i'),
             'participants' => $draw->participants,
-            'items' => DrawService::orderItems($entries),
+            // Las placas dadas de baja para ese día salen marcadas "DE BAJA"
+            'items' => DrawService::orderItems($entries, $date),
             'simulated' => false,
             'annulledAt' => $draw->annulled_at?->format('d/m/Y H:i'),
         ], 'orden_salida_'.$this->fileDay($date).'_'.$draw->code.'.pdf');

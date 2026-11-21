@@ -700,7 +700,7 @@ class Index extends Component
         $days = DrawService::workingDaysOfMonth($this->year, $this->month);
 
         $activeVehicles = DrawService::gridVehicles()->with('driver:id,name')
-            ->get(['id', 'sort_order', 'plate', 'condition', 'not_working_since', 'termination_date', 'driver_id']);
+            ->get(['id', 'sort_order', 'plate', 'condition', 'status', 'not_working_since', 'termination_date', 'driver_id']);
         $simulating = $this->simSeed !== null;
         $drawable = $simulating ? [] : $this->drawableDates();
         // Domingos: todos los del mes, sorteados o no (la simulación no los usa)
@@ -741,7 +741,7 @@ class Index extends Component
         // Vehículos con resultados este mes que hoy ya no entran (inactivos o NT en rojo), antes de las bloqueadas
         $formerIds = collect($cells)->flatMap(fn (array $day) => array_keys($day))->unique()->diff($activeVehicles->pluck('id'));
         $formerVehicles = Vehicle::whereIn('id', $formerIds)->with('driver:id,name')->orderBy('sort_order')->orderBy('plate')
-            ->get(['id', 'sort_order', 'plate', 'condition', 'not_working_since', 'termination_date', 'driver_id']);
+            ->get(['id', 'sort_order', 'plate', 'condition', 'status', 'not_working_since', 'termination_date', 'driver_id']);
 
         $sundayDates = array_flip(array_column(array_filter($days, fn (array $day) => $day['sunday'] ?? false), 'date'));
         $rows = [];
@@ -772,6 +772,8 @@ class Index extends Component
                     'nt' => Vehicle::notWorkingBadge($vehicle->not_working_since),
                     // Desde su fecha de baja (ese día incluido) ya no entra al sorteo
                     'retiredFrom' => $vehicle->termination_date?->toDateString(),
+                    // Ya está de baja: la fila sigue por los números que tuvo este mes, marcada "BAJA"
+                    'retired' => $vehicle->isRetired(),
                     'active' => $kind === 'active',
                     'blocked' => $kind === 'blocked',
                     // Bloqueos vigentes de la placa (para el candado junto a la placa)
