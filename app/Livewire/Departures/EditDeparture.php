@@ -304,6 +304,15 @@ class EditDeparture extends Component
             $hour = $this->hour ?: $now->format('H:i:s');
 
             $departure = \App\Models\Departure::findOrFail($this->depId);
+
+            // Si no se cambió la placa, la salida sigue siendo de su vehículo aunque hoy esté de baja:
+            // era suya cuando se registró y corregirle otro dato no debe pasarla a apoyo.
+            $current = $departure->vehicle_id ? Vehicle::find($departure->vehicle_id) : null;
+            $key     = fn (?string $plate) => preg_replace('/\s+/', '', strtoupper(trim((string) $plate)));
+            if ($current && $key($current->plate) === $key($this->plate)) {
+                [$vehicleId, $isSupport, $legacyPlate] = [$current->id, 0, null];
+            }
+
             $departure->update([
                 'is_support'     => $isSupport,
                 'date'           => $this->date,

@@ -103,7 +103,9 @@ class Monthly extends Component
         if (Schema::hasColumn('vehicles', 'sort_order')) {
             $vehicles = DB::table('vehicles')
                 ->select('id', 'plate','sort_order')
-                ->where('status','active')
+                // Activos, más los dados de baja que todavía tuvieron salidas en el mes
+                ->where(fn ($q) => $q->where('status', 'active')->orWhereIn('id', DB::table('departures')
+                    ->select('vehicle_id')->whereNotNull('vehicle_id')->whereBetween($this->dateColumn, [$start, $end])))
                 ->orderByRaw('sort_order IS NULL, sort_order ASC')
                 ->orderBy('plate') // desempate
                 ->get();

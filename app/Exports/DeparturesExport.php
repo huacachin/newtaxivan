@@ -325,13 +325,13 @@ class DeparturesExport implements FromView, ShouldAutoSize, WithColumnWidths, Wi
 
     // =====================  QUERIES  =====================
 
+    /** Salidas vinculadas a un vehículo, activo o de baja (igual que la lista de Salidas). */
     private function baseExisting()
     {
         $q = DB::table('departures as d')
             ->join('vehicles as v', 'v.id', '=', 'd.vehicle_id')
             ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
-            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id')
-            ->where('v.status', 'active');
+            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id');
 
         // Restricción por rol (controller -> solo sus registros)
         $user = Auth::user();

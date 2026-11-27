@@ -31,13 +31,13 @@ class DeparturesMainExport implements
 
     public function title(): string { return 'Principal'; }
 
+    /** Salidas vinculadas a un vehículo, activo o de baja (igual que la lista de Salidas). */
     private function base(): Builder
     {
         $q = DB::table('departures as d')
             ->join('vehicles as v', 'v.id', '=', 'd.vehicle_id')
             ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
-            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id')
-            ->whereIn(DB::raw("LOWER(TRIM(v.status))"), ['active','activo']);
+            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id');
 
         // Rango de fechas
         if ($this->fromDate && $this->toDate)       $q->whereBetween('d.date', [$this->fromDate, $this->toDate]);

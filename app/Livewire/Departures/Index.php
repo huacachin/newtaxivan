@@ -563,7 +563,6 @@ class Index extends Component
     /**
      * Base genérica con joins para listar departures + vehículo/usuario/sede.
      * Aplica filtros de fecha y de búsqueda (placa/usuario/sede).
-     * Descarta vehículos inactivos.
      *
      * @return \Illuminate\Database\Query\Builder
      */
@@ -595,7 +594,7 @@ class Index extends Component
     {
         $emptyTotals = (object)['records'=>0,'times_total'=>0,'price_total'=>0,'passengers_total'=>0,'passage_total'=>0,'total_pasaje_total'=>0];
 
-        // ====== PRINCIPAL (vehículos existentes activos) — 1 sola query ======
+        // ====== PRINCIPAL (salidas vinculadas a un vehículo) — 1 sola query ======
         if ($this->groupMode) {
             $rows = $this->existingBase()
                 ->selectRaw('
@@ -796,7 +795,9 @@ class Index extends Component
     }
 
     /**
-     * Base de registros con vehicle_id (JOIN vehicles) y vehicles.status='active'.
+     * Base de registros con vehicle_id (JOIN vehicles), esté el vehículo activo o
+     * de baja: sus salidas de antes del cese se siguen viendo (lo que se registra
+     * después del cese se guarda como apoyo y sale en la otra lista).
      * Aplica filtros de fecha y de búsqueda (placa/usuario/sede).
      *
      * @return \Illuminate\Database\Query\Builder
@@ -806,8 +807,7 @@ class Index extends Component
         $q = DB::table('departures as d')
             ->join('vehicles as v', 'v.id', '=', 'd.vehicle_id')
             ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
-            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id')
-            ->where('v.status', 'active');
+            ->leftJoin('headquarters as h', 'h.id', '=', 'd.headquarter_id');
 
         // Fechas
         if ($this->fromDate && $this->toDate)       $q->whereBetween('d.date', [$this->fromDate, $this->toDate]);

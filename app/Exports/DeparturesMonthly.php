@@ -462,13 +462,16 @@ class DeparturesMonthly implements FromArray, WithStyles, WithEvents
         $this->daysInMonth = (int) $start->daysInMonth;
         $this->days        = range(1, $this->daysInMonth);
 
-        // 1) Active vehicles in order (same as Livewire view)
+        // 1) Vehicles in order (same as Livewire view): activos, más los dados de baja
+        //    que todavía tuvieron salidas en el mes
         $vehCols = ['id', 'plate'];
         if (Schema::hasColumn('vehicles', 'sort_order')) $vehCols[] = 'sort_order';
 
         $vehQ = DB::table('vehicles')->select($vehCols);
         if (Schema::hasColumn('vehicles', 'status')) {
-            $vehQ->where('status', 'active');
+            $vehQ->where(fn ($q) => $q->where('status', 'active')->orWhereIn('id', DB::table('departures')
+                ->select('vehicle_id')->whereNotNull('vehicle_id')
+                ->whereBetween($this->dateColumn, [$start->toDateString(), $end->toDateString()])));
         }
         $vehicles = $vehQ
             ->orderByRaw('sort_order IS NULL, sort_order ASC')
