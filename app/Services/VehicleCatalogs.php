@@ -27,7 +27,7 @@ class VehicleCatalogs
         'class' => ['M1', 'M1-C3', 'M2', 'MICROBUS', 'M3.C3', 'M3.C1 OMNIBUS', 'M3-C3', 'M2-C3'],
         'brand' => [
             'Changan', 'Changhe', 'Chevrolet', 'County', 'DFSK', 'Faw', 'Hyundai', 'Jac',
-            'Mercedes Benz', 'Mitsubishi', 'Nissan', 'Scama', 'Suzuki', 'Toyota', 'Volkswagen',
+            'Mercedes Benz', 'Mitsubishi', 'Nissan', 'Suzuki', 'Toyota', 'Volkswagen',
         ],
         'model' => [],
         'bodywork' => ['MULTIPROPOSITO', 'MICROBUS', 'Minibus'],
