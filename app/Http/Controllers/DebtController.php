@@ -16,7 +16,7 @@ class DebtController extends Controller
         ]);
 
         $this->middleware(['auth','permission:debts.monthly'])->only([
-            'monthly','exportMonthly','exportDetail'
+            'monthly','monthlyDetail','exportMonthly','exportDetail'
         ]);
     }
 

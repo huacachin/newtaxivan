@@ -24,6 +24,7 @@ class DebtDayDetail extends Model
         'detail',
         'user_id',
         'date',
+        'batch_id',   // exoneración masiva: tanda a la que pertenece (App\Services\MassExoneration)
     ];
 
     protected $casts = [

@@ -99,6 +99,41 @@
                             </div>
                         </div>
                     </div>
+                    {{-- ════════ Exoneración masiva (solo director y administrador) ════════ --}}
+                    @if($canExonerate)
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2" x-data>
+                            <button type="button" class="btn btn-sm btn-outline-dark" wire:click="selectPending">
+                                <i class="ti ti-checkbox f-s-12"></i> Marcar las que tienen pendiente
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" x-show="$wire.selected.length > 0" wire:click="clearSelection">
+                                Quitar marcas
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger" x-bind:disabled="$wire.selected.length === 0"
+                                    wire:click="openBulk" wire:loading.attr="disabled" wire:target="openBulk">
+                                <i class="ti ti-discount f-s-12"></i> Exonerar seleccionadas (<span x-text="$wire.selected.length">0</span>)
+                            </button>
+                        </div>
+
+                        @if($batches)
+                            <div class="border rounded p-2 mb-2 small" style="background:#f8fafc">
+                                <div class="fw-semibold mb-1">Exoneraciones masivas de este mes</div>
+                                @foreach($batches as $batch)
+                                    <div class="d-flex flex-wrap align-items-center gap-2 py-1" wire:key="batch-{{ $batch['id'] }}">
+                                        <span>
+                                            {{ $batch['at'] }} · {{ $batch['user'] ?: '—' }} · “{{ $batch['reason'] }}” ·
+                                            <strong>{{ $batch['plates'] }} placa(s)</strong> · <strong>S/ {{ number_format($batch['total'], 2) }}</strong>
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0"
+                                                wire:click="undoBatch('{{ $batch['id'] }}')"
+                                                wire:confirm="¿Deshacer la exoneración de {{ $batch['plates'] }} placa(s) por S/ {{ number_format($batch['total'], 2) }}? Ese monto vuelve a quedar pendiente en cada placa.">
+                                            Deshacer
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    @endif
+
                     {{-- ════════ MOBILE: cards de deuda mensual ════════ --}}
                     <div class="d-md-none list-cards">
                         @forelse($rows as $r)
@@ -110,6 +145,9 @@
                             <article class="{{ $cardClass }}" wire:key="card-{{ $r['item'] }}">
                                 <header class="list-card__head">
                                     <div class="list-card__title-wrap">
+                                        @if($canExonerate && $hasPending)
+                                            <input type="checkbox" class="form-check-input" value="{{ $r['id'] }}" wire:model="selected" aria-label="Marcar para exonerar">
+                                        @endif
                                         <span class="list-card__index">{{ $loop->iteration }}</span>
                                         <span class="list-card__title list-card__title--plate">{{ $r['plate'] }}</span>
                                         @if(! empty($r['retired']))
@@ -217,7 +255,10 @@
                             {{-- filas --}}
                             @forelse($rows as $r)
                                 <tr wire:key="row-{{ $r['item'] }}" @class(['fila-pendiente' => round((float) ($r['pending'] ?? 0), 2) > 0])>
-                                    <td>
+                                    <td class="text-nowrap">
+                                        @if($canExonerate && round((float) ($r['pending'] ?? 0), 2) > 0)
+                                            <input type="checkbox" class="form-check-input me-1" value="{{ $r['id'] }}" wire:model="selected" title="Marcar para exonerar">
+                                        @endif
                                         @hasanyrole('director|gerente|administrador')
                                         @if(($r['total'] ?? 0) > 0)
                                             <a href="{{ route('debts.monthly.detail', ['id' => $r['id']]) }}" target="_blank" rel="noopener" title="Editar">
@@ -284,6 +325,127 @@
                 </div>
             </div>
         </div>
+
+    {{-- ════════ Exoneración masiva: vista previa antes de guardar ════════ --}}
+    @if($canExonerate && $bulkOpen)
+        @php
+            $toNumber = fn ($value) => is_numeric($n = str_replace(',', '.', trim((string) $value))) ? (float) $n : 0.0;
+            $bulkPending = collect($bulkRows)->sum('pending');
+            $bulkTotal = collect($bulkRows)->sum(fn ($row) => $toNumber($row['amount']));
+        @endphp
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Exonerar {{ count($bulkRows) }} placa(s) · {{ $months[$month] ?? '' }} {{ $year }}</h5>
+                        <button type="button" class="btn-close" aria-label="Cerrar" wire:click="closeBulk"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label mb-1" for="bulkReason">Motivo (el mismo para todas)</label>
+                            <input id="bulkReason" type="text" class="form-control form-control-sm" maxlength="{{ \App\Services\MassExoneration::REASON_MAX }}"
+                                   list="bulk-reasons" placeholder="Ej.: Exonerado no trabajó" autocomplete="off" wire:model="bulkReason">
+                            <datalist id="bulk-reasons">
+                                @foreach($bulkReasons as $reason)
+                                    <option value="{{ $reason }}"></option>
+                                @endforeach
+                            </datalist>
+                            @error('bulkReason') <span class="title-modules">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label mb-1 d-block">Qué exonerar a cada placa</label>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="radio" id="bulkModePending" value="pending" wire:model.live="bulkMode">
+                                    <label class="form-check-label ms-1" for="bulkModePending">Todo el pendiente</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="radio" id="bulkModeFixed" value="fixed" wire:model.live="bulkMode">
+                                    <label class="form-check-label ms-1" for="bulkModeFixed">Un monto fijo</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="radio" id="bulkModeDays" value="days" wire:model.live="bulkMode">
+                                    <label class="form-check-label ms-1" for="bulkModeDays">Días</label>
+                                </div>
+
+                                @if($bulkMode === 'fixed')
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span>S/</span>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm text-end" style="width:90px" placeholder="15.00"
+                                               aria-label="Monto fijo por placa" wire:model.live.debounce.400ms="bulkAmount">
+                                        <span class="text-muted">por placa</span>
+                                    </div>
+                                @elseif($bulkMode === 'days')
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="number" min="1" step="1" class="form-control form-control-sm text-end" style="width:70px"
+                                               aria-label="Días por placa" wire:model.live.debounce.400ms="bulkDays">
+                                        <span class="text-muted">día(s) por placa, al costo por día de cada una</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered align-middle mb-2">
+                            <thead>
+                            <tr>
+                                <th>Placa</th>
+                                <th class="text-end">Costo por día</th>
+                                <th class="text-end">Pendiente</th>
+                                <th class="text-end">Exonerar (S/)</th>
+                                <th class="text-end">Queda</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($bulkRows as $i => $row)
+                                @php $amount = $toNumber($row['amount']); @endphp
+                                <tr wire:key="bulk-{{ $row['id'] }}">
+                                    <td><strong>{{ $row['plate'] }}</strong></td>
+                                    <td class="text-end">{{ $row['unit'] > 0 ? number_format($row['unit'], 2) : '—' }}</td>
+                                    <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
+                                    <td style="width:130px">
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm text-end"
+                                               aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount">
+                                    </td>
+                                    <td class="text-end">{{ number_format(max(0, $row['pending'] - $amount), 2) }}</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0" title="Quitar de la lista" wire:click="removeBulkRow({{ $i }})">
+                                            <i class="ti ti-x"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <th colspan="2">Total</th>
+                                <th class="text-end">{{ number_format($bulkPending, 2) }}</th>
+                                <th class="text-end">{{ number_format($bulkTotal, 2) }}</th>
+                                <th class="text-end">{{ number_format(max(0, $bulkPending - $bulkTotal), 2) }}</th>
+                                <th></th>
+                            </tr>
+                            </tfoot>
+                        </table>
+
+                        <small class="text-muted">
+                            Puedes cambiar el monto de una placa o quitarla de la lista. Se guarda todo o nada, y la tanda completa se puede deshacer después.
+                        </small>
+
+                        @error('bulk') <div class="alert alert-danger py-2 mt-2 mb-0">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" wire:click="closeBulk">Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-danger" wire:click="confirmBulk" wire:loading.attr="disabled" wire:target="confirmBulk">
+                            Exonerar {{ count($bulkRows) }} placa(s) por S/ {{ number_format($bulkTotal, 2) }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @include('partials.image-lightbox')
 </div>

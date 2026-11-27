@@ -4,6 +4,7 @@ namespace App\Livewire\Debts;
 
 use App\Models\DebtDay;
 use App\Models\Vehicle;
+use App\Services\MassExoneration;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
@@ -37,6 +38,32 @@ class MonthlyDebt extends Component
         'pending'    => 0.0,
     ];
 
+    // ======= Exoneración masiva (solo director y administrador; ver MassExoneration) =======
+    /** @var list<int|string> Deudas marcadas (ids de debt_days) */
+    public array $selected = [];
+
+    public bool $bulkOpen = false;
+
+    /** Qué exonerar a cada placa: todo el pendiente, un monto fijo o N días. */
+    public string $bulkMode = MassExoneration::MODE_PENDING;
+
+    /** Monto fijo por placa (modo "monto fijo"). */
+    public $bulkAmount = null;
+
+    /** Días por placa (modo "días"). */
+    public $bulkDays = 1;
+
+    public string $bulkReason = '';
+
+    /** @var list<array{id: int, plate: string, pending: float, unit: float, amount: string}> Vista previa editable */
+    public array $bulkRows = [];
+
+    /** @var list<string> Motivos más usados, para sugerirlos */
+    public array $bulkReasons = [];
+
+    /** @var list<array{id: string, plates: int, total: float, at: string, reason: string, user: string}> Tandas del mes */
+    public array $batches = [];
+
     // ======= Ciclo de vida =======
     public function mount(): void
     {
@@ -64,7 +91,173 @@ class MonthlyDebt extends Component
 
     public function render()
     {
-        return view('livewire.debts.monthly-debt');
+        return view('livewire.debts.monthly-debt', ['canExonerate' => $this->canExonerate()]);
+    }
+
+    // ======= Exoneración masiva =======
+    private function canExonerate(): bool
+    {
+        return (bool) auth()->user()?->hasAnyRole(MassExoneration::ROLES);
+    }
+
+    /** Marca todas las deudas de la lista que tienen pendiente (respeta los filtros). */
+    public function selectPending(): void
+    {
+        abort_unless($this->canExonerate(), 403);
+
+        $this->selected = collect($this->rows)
+            ->filter(fn (array $row) => round((float) $row['pending'], 2) > 0)
+            ->map(fn (array $row) => (string) $row['id'])
+            ->values()->all();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+    }
+
+    /** Abre la vista previa con las deudas marcadas que todavía tienen pendiente. */
+    public function openBulk(): void
+    {
+        abort_unless($this->canExonerate(), 403);
+
+        $this->loadData(); // pendientes al día (pudo entrar un pago)
+        $marked = array_map('strval', $this->selected);
+
+        $this->bulkRows = collect($this->rows)
+            ->filter(fn (array $row) => in_array((string) $row['id'], $marked, true) && round((float) $row['pending'], 2) > 0)
+            ->map(fn (array $row) => [
+                'id' => (int) $row['id'],
+                'plate' => (string) $row['plate'],
+                'pending' => round((float) $row['pending'], 2),
+                'unit' => (float) $row['unit'],
+                'amount' => '',
+            ])->values()->all();
+
+        if ($this->bulkRows === []) {
+            $this->dispatch('errorAlert', ['message' => 'Marca al menos una placa con deuda pendiente.']);
+
+            return;
+        }
+
+        $this->resetErrorBag();
+        $this->bulkMode = MassExoneration::MODE_PENDING;
+        $this->bulkAmount = null;
+        $this->bulkDays = 1;
+        $this->bulkReason = '';
+        $this->bulkReasons = MassExoneration::frequentReasons();
+        $this->fillBulkAmounts();
+        $this->bulkOpen = true;
+    }
+
+    public function closeBulk(): void
+    {
+        $this->bulkOpen = false;
+        $this->bulkRows = [];
+        $this->resetErrorBag();
+    }
+
+    public function updatedBulkMode(): void
+    {
+        $this->fillBulkAmounts();
+    }
+
+    public function updatedBulkAmount(): void
+    {
+        $this->fillBulkAmounts();
+    }
+
+    public function updatedBulkDays(): void
+    {
+        $this->fillBulkAmounts();
+    }
+
+    /** Propone el monto de cada placa según el modo elegido (pisa lo escrito a mano). */
+    private function fillBulkAmounts(): void
+    {
+        $amount = self::toNumber($this->bulkAmount);
+        $days = (int) self::toNumber($this->bulkDays);
+
+        foreach ($this->bulkRows as $i => $row) {
+            $proposed = MassExoneration::proposed($this->bulkMode, (float) $row['pending'], (float) $row['unit'], $amount, $days);
+            $this->bulkRows[$i]['amount'] = number_format($proposed, 2, '.', '');
+        }
+    }
+
+    public function removeBulkRow(int $index): void
+    {
+        unset($this->bulkRows[$index]);
+        $this->bulkRows = array_values($this->bulkRows);
+
+        if ($this->bulkRows === []) {
+            $this->closeBulk();
+        }
+    }
+
+    /** Guarda la tanda: todo o nada. */
+    public function confirmBulk(MassExoneration $exoneration): void
+    {
+        abort_unless($this->canExonerate(), 403);
+
+        $this->resetErrorBag();
+        $this->bulkReason = trim($this->bulkReason);
+        $this->validate(
+            ['bulkReason' => 'required|string|max:'.MassExoneration::REASON_MAX],
+            [],
+            ['bulkReason' => 'motivo'],
+        );
+
+        $rows = array_map(fn (array $row) => [
+            'id' => (int) $row['id'],
+            'plate' => (string) $row['plate'],
+            'pending' => (float) $row['pending'],
+            'amount' => round(self::toNumber($row['amount']), 2),
+        ], $this->bulkRows);
+
+        if ($problems = MassExoneration::problems($rows)) {
+            $this->addError('bulk', implode(' ', $problems));
+
+            return;
+        }
+
+        try {
+            $done = $exoneration->apply(array_column($rows, 'amount', 'id'), $this->bulkReason, (int) auth()->id());
+        } catch (\DomainException $e) {
+            $this->addError('bulk', $e->getMessage());
+            $this->loadData();
+
+            return;
+        }
+
+        $this->closeBulk();
+        $this->selected = [];
+        $this->loadData();
+        $this->dispatch('successAlert', ['message' => "Se exoneraron {$done['count']} placa(s) por S/ ".number_format($done['total'], 2).'.']);
+    }
+
+    /** Deshace una tanda completa: lo exonerado vuelve al pendiente de cada placa. */
+    public function undoBatch(string $batchId, MassExoneration $exoneration): void
+    {
+        abort_unless($this->canExonerate(), 403);
+
+        $undone = $exoneration->undo($batchId);
+        $this->loadData();
+
+        if ($undone['count'] === 0) {
+            $this->dispatch('errorAlert', ['message' => 'Esa exoneración masiva ya no existe.']);
+
+            return;
+        }
+
+        $this->dispatch('successAlert', ['message' => "Se deshizo la exoneración de {$undone['count']} placa(s) por S/ ".number_format($undone['total'], 2).'.']);
+    }
+
+    /** Número escrito con punto o coma decimal (vacío o inválido = 0). */
+    private static function toNumber(mixed $value): float
+    {
+        $value = str_replace(',', '.', trim((string) $value));
+
+        return is_numeric($value) ? (float) $value : 0.0;
     }
 
     // ======= Sync helpers =======
@@ -245,6 +438,7 @@ class MonthlyDebt extends Component
                 'to_pay'         => $toPay,
                 'amortized'      => $amort,
                 'pending'        => $pending,
+                'unit'           => MassExoneration::unitCost($total, $daysLate), // costo de un día de esta deuda
                 'images'         => $images,
             ];
 
@@ -264,6 +458,21 @@ class MonthlyDebt extends Component
             'amortized'  => $tt_amort,
             'pending'    => $tt_pend,
         ];
+
+        // Exoneración masiva: solo siguen marcadas las deudas visibles con pendiente
+        $markable = collect($out)->filter(fn (array $r) => round((float) $r['pending'], 2) > 0)->map(fn (array $r) => (string) $r['id'])->all();
+        $this->selected = array_values(array_intersect(array_map('strval', $this->selected), $markable));
+
+        $this->batches = $this->canExonerate()
+            ? MassExoneration::batchesBetween($from, $to)->map(fn (object $batch) => [
+                'id' => (string) $batch->batch_id,
+                'plates' => (int) $batch->plates,
+                'total' => (float) $batch->total,
+                'at' => Carbon::parse($batch->created_at)->format('d/m/Y H:i'),
+                'reason' => (string) $batch->reason,
+                'user' => (string) $batch->user_name,
+            ])->all()
+            : [];
     }
 
 

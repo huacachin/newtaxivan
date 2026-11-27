@@ -8,6 +8,7 @@ use App\Models\DebtDayDetailImage;
 use App\Models\Payment;
 use App\Services\DebtPaymentAllocator;
 use App\Traits\NormalizesDecimals;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\On;
@@ -115,7 +116,7 @@ class MonthlyDetail extends Component
                 'exonerated'   => round($ex, 2),
                 'amortized'    => round($am, 2),
                 'detail'       => trim($this->detailInput),
-                'user_id'      => 1, // TODO: usa Auth::id() cuando corresponda
+                'user_id'      => Auth::id(),
                 'date'         => now()->toDateString(),
             ]);
 
