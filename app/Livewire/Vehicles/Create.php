@@ -11,6 +11,7 @@ use App\Services\CostPerPlateGenerator;
 use App\Services\Factiliza;
 use App\Services\SupportRecordRelinker;
 use App\Services\VehicleCatalogs;
+use App\Services\VehicleOrder;
 use App\Traits\ConvertsBlankToNull;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -122,7 +123,7 @@ class Create extends Component
             'detail' => 'nullable|string',
             'new_images' => 'nullable|array|max:10',
             'new_images.*' => 'image|max:5120',
-            'sort_order' => 'required|integer',
+            'sort_order' => 'required|integer|min:1',
             'seats' => 'nullable|integer',
             'passengers' => 'nullable|integer',
         ];
@@ -207,6 +208,7 @@ class Create extends Component
     }
 
     protected $validationAttributes = [
+        'sort_order' => 'orden',
         'plate' => 'placa',
         'headquarter' => 'sede',
         'class' => 'categoria',
@@ -230,6 +232,8 @@ class Create extends Component
         $this->certificate_date = $today;
         $this->soat_date = $today;
         $this->technical_review = $today;
+        // Un vehículo nuevo va al final del orden; si se escribe otro número, los demás se corren
+        $this->sort_order = VehicleOrder::next();
         $this->listOwners = Owner::all();
         $this->listDrivers = Driver::all();
         $this->listHeadquarters = Headquarter::all();
@@ -283,9 +287,13 @@ class Create extends Component
             $costGenerator = app(CostPerPlateGenerator::class);
             $relinked = null;
             $costs = null;
+            $moved = 0;
 
-            DB::transaction(function () use ($payload, $relinker, $costGenerator, &$relinked, &$costs) {
+            DB::transaction(function () use ($payload, $relinker, $costGenerator, &$relinked, &$costs, &$moved) {
                 $vehicle = Vehicle::create($payload);
+
+                // Los activos van del 1 al último: entra en el orden escrito y los que siguen se corren
+                $moved = VehicleOrder::arrange($vehicle, (int) $payload['sort_order']);
 
                 foreach ($this->image_files as $file) {
                     $path = $file->storePublicly('vehicles', 'public');
@@ -305,7 +313,7 @@ class Create extends Component
                 VehicleCatalogs::rememberFrom($payload);
             });
 
-            $message = 'Vehículo creado correctamente.';
+            $message = 'Vehículo creado correctamente.'.VehicleOrder::movedMessage($moved);
             if ($relinked && ($summary = $relinker->summaryMessage($relinked))) {
                 $message .= ' '.$summary;
             }

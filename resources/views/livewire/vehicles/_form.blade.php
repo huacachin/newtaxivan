@@ -203,7 +203,7 @@
     {{-- Sort Order --}}
     <div class="col-6 col-md-1">
         <label for="sort_order" class="form-label {{ $lockForController ? 'text-muted' : '' }}">Orden</label>
-        <input id="sort_order" type="number" inputmode="numeric" class="form-control form-control-sm"  wire:model="sort_order" min="1" step="1" @if($lockForController) disabled @endif>
+        <input id="sort_order" type="number" inputmode="numeric" class="form-control form-control-sm"  wire:model="sort_order" min="1" step="1" title="Los activos van del 1 al último: si cambias este número, los demás se corren solos." @if($lockForController) disabled @endif>
         @error('sort_order') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 

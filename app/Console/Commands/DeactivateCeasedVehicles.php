@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\VehicleOrder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,7 @@ class DeactivateCeasedVehicles extends Command
 {
     protected $signature = 'vehicles:deactivate-ceased';
 
-    protected $description = 'Marca como inactive los vehículos cuya fecha de cese (termination_date) es hoy o ya pasó';
+    protected $description = 'Marca como inactive los vehículos cuya fecha de cese (termination_date) es hoy o ya pasó y cierra los huecos que dejan en el orden';
 
     public function handle(): int
     {
@@ -24,8 +25,11 @@ class DeactivateCeasedVehicles extends Command
             ->where('termination_date', '<=', $today)
             ->update(['status' => 'inactive', 'updated_at' => now()]);
 
-        Log::info("Vehículos desactivados: {$affected}");
-        $this->info("Vehículos desactivados: {$affected}");
+        // Los que seguían en el orden bajan para cerrar los huecos (y de paso se corrige cualquier otro)
+        $moved = VehicleOrder::arrange();
+
+        Log::info("Vehículos desactivados: {$affected}. Orden corrido en {$moved}.");
+        $this->info("Vehículos desactivados: {$affected}. Orden corrido en {$moved}.");
 
         return self::SUCCESS;
     }

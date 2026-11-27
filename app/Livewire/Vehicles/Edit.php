@@ -12,6 +12,7 @@ use App\Services\CostPerPlateGenerator;
 use App\Services\DrawService;
 use App\Services\SupportRecordRelinker;
 use App\Services\VehicleCatalogs;
+use App\Services\VehicleOrder;
 use App\Traits\ConvertsBlankToNull;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -132,7 +133,7 @@ class Edit extends Component
     public function rules()
     {
         return [
-            'sort_order' => 'required|integer',
+            'sort_order' => 'required|integer|min:1',
             'plate' => 'required|string|min:6|max:20|unique:vehicles,plate,'.$this->vehicle->id,
             'entry_date' => 'nullable|date',
             'termination_date' => 'nullable|date',
@@ -170,6 +171,7 @@ class Edit extends Component
     }
 
     protected $validationAttributes = [
+        'sort_order' => 'orden',
         'plate' => 'placa',
         'headquarter' => 'sede',
         'class' => 'categoria',
@@ -286,8 +288,13 @@ class Edit extends Component
             return;
         }
 
-        $vehicle->delete();
-        session()->flash('vehicle_success', "Vehículo {$vehicle->plate} eliminado correctamente.");
+        // Si estaba activo deja un hueco en el orden: los que siguen bajan un número
+        $moved = DB::transaction(function () use ($vehicle): int {
+            $vehicle->delete();
+
+            return VehicleOrder::arrange();
+        });
+        session()->flash('vehicle_success', "Vehículo {$vehicle->plate} eliminado correctamente.".VehicleOrder::movedMessage($moved));
         $this->redirectRoute('settings.vehicles.index');
     }
 
@@ -325,6 +332,7 @@ class Edit extends Component
             $html .= '<br><small>Tenía la baja para el '.$vehicle->termination_date->format('d/m/Y').'; se adelanta a hoy.</small>';
         }
         $html .= '<br><small>Lo que se registre de esta placa desde ahora irá como apoyo.</small>';
+        $html .= '<br><small>Su número de orden se cierra solo: los vehículos que siguen bajan un número.</small>';
         $relations = $this->historyRelations($vehicle);
         if ($relations) {
             $html .= '<br><small class="text-muted">No se puede eliminar porque tiene historial: '.e(implode(', ', $relations)).'.</small>';
@@ -351,11 +359,16 @@ class Edit extends Component
             return;
         }
 
-        // Dar de baja es en el acto: fecha de baja hoy e inactiva ya (no espera a la tarea nocturna)
+        // Dar de baja es en el acto: fecha de baja hoy e inactiva ya (no espera a la tarea nocturna),
+        // y los que le siguen en el orden bajan un número (VehicleOrder)
         $from = $this->retireDate($vehicle, Carbon::today()->toDateString());
-        $vehicle->update(['termination_date' => $from, 'status' => 'inactive']);
+        $moved = DB::transaction(function () use ($vehicle, $from): int {
+            $vehicle->update(['termination_date' => $from, 'status' => 'inactive']);
 
-        session()->flash('vehicle_success', "Vehículo {$vehicle->plate} dado de baja: ya está inactivo y no entra a ningún sorteo que falte hacer.");
+            return VehicleOrder::arrange();
+        });
+
+        session()->flash('vehicle_success', "Vehículo {$vehicle->plate} dado de baja: ya está inactivo y no entra a ningún sorteo que falte hacer.".VehicleOrder::movedMessage($moved));
         if ($warning = DrawService::retiredInDrawsWarning(DrawService::drawsFrom($vehicle->id, $from))) {
             session()->flash('vehicle_warning', "{$vehicle->plate}: {$warning}");
         }
@@ -371,9 +384,10 @@ class Edit extends Component
     }
 
     /**
-     * Reactivar: quita la fecha de baja y la vuelve a activar; recupera los
-     * registros que se fueron a apoyo mientras estuvo de baja y genera sus
-     * costos del mes (como al guardar el formulario).
+     * Reactivar: quita la fecha de baja y la vuelve a activar, al final del
+     * orden (su número anterior ya lo tiene otro); recupera los registros que
+     * se fueron a apoyo mientras estuvo de baja y genera sus costos del mes
+     * (como al guardar el formulario).
      */
     #[On('register_activate')]
     public function reactivate(int $id): void
@@ -394,12 +408,13 @@ class Edit extends Component
 
         DB::transaction(function () use ($vehicle, $relinker, $costGenerator, &$relinked, &$costs) {
             $vehicle->update(['termination_date' => null, 'status' => 'active']);
+            VehicleOrder::arrange($vehicle);
             $vehicle->refresh();
             $relinked = $relinker->relink($vehicle);
             $costs = $costGenerator->generateForVehicle($vehicle);
         });
 
-        session()->flash('vehicle_success', $this->withRelinkSummary("Vehículo {$vehicle->plate} reactivado.", $relinker, $relinked, $costs));
+        session()->flash('vehicle_success', $this->withRelinkSummary("Vehículo {$vehicle->plate} reactivado: quedó al final, con el orden {$vehicle->sort_order}.", $relinker, $relinked, $costs));
         $this->redirectRoute('settings.vehicles.index');
     }
 
@@ -488,9 +503,22 @@ class Edit extends Component
             $costGenerator = app(CostPerPlateGenerator::class);
             $relinked = null;
             $costs = null;
+            $moved = 0;
 
-            DB::transaction(function () use ($payload, $relinker, $costGenerator, &$relinked, &$costs) {
+            $wasActive = $this->vehicle->status === 'active';
+            $orderChanged = array_key_exists('sort_order', $payload) && (int) $payload['sort_order'] !== (int) $this->vehicle->sort_order;
+
+            DB::transaction(function () use ($payload, $relinker, $costGenerator, $wasActive, $orderChanged, &$relinked, &$costs, &$moved) {
                 $this->vehicle->update($payload);
+
+                // El orden de los activos va del 1 al último (VehicleOrder): la baja cierra su
+                // hueco, la reactivación va al final y un orden escrito a mano corre a los demás
+                $isActive = $this->vehicle->status === 'active';
+                if ($wasActive && ! $isActive) {
+                    $moved = VehicleOrder::arrange();
+                } elseif ($isActive && (! $wasActive || $orderChanged)) {
+                    $moved = VehicleOrder::arrange($this->vehicle, $orderChanged ? (int) $payload['sort_order'] : null);
+                }
 
                 // Si el vehículo quedó activo y sin cese vigente (p. ej. reactivación),
                 // recupera registros que se fueron a apoyo mientras estuvo cesado
@@ -523,7 +551,11 @@ class Edit extends Component
                 }
             });
 
-            session()->flash('vehicle_success', $this->withRelinkSummary('Vehículo actualizado correctamente.', $relinker, $relinked, $costs));
+            $message = 'Vehículo actualizado correctamente.';
+            if (! $wasActive && ! $orderChanged && $this->vehicle->status === 'active') {
+                $message .= " Quedó al final, con el orden {$this->vehicle->sort_order}.";
+            }
+            session()->flash('vehicle_success', $this->withRelinkSummary($message.VehicleOrder::movedMessage($moved), $relinker, $relinked, $costs));
             if ($terminationChanged && $newTermination !== null
                 && ($warning = DrawService::retiredInDrawsWarning(DrawService::drawsFrom($this->vehicle->id, $newTermination)))) {
                 session()->flash('vehicle_warning', "{$this->vehicle->plate}: {$warning}");
