@@ -2,9 +2,15 @@
     <style>
         .draws-module .dr-table { font-size: 13px; }
         .draws-module .dr-table th, .draws-module .dr-table td { padding: 4px 6px; vertical-align: middle; white-space: nowrap; word-break: normal; overflow-wrap: normal; }
-        .draws-module .dr-sticky { position: sticky; left: 0; z-index: 2; background: #fff; }
+        .draws-module .dr-sticky { position: sticky; left: -1px; z-index: 2; background: #fff; }
         .draws-module .dr-table thead tr, .draws-module .dr-table tfoot tr,
         .draws-module thead .dr-sticky, .draws-module tfoot .dr-sticky { background-color: inherit; }
+        /* La grilla tiene su propio scroll para no mover toda la página: los días quedan fijos arriba
+           y PLACA a la izquierda. El alto lo calcula fitGrid(); 70vh es el respaldo si no corriera.
+           Van a -1px porque el borde de la tabla no viaja con la celda fija y por ese pixel se veían las filas. */
+        .draws-module .dr-scroll { overflow: auto; -webkit-overflow-scrolling: touch; max-width: 100%; max-height: 70vh; }
+        .draws-module .dr-table thead th { position: sticky; top: -1px; z-index: 3; background-color: inherit; }
+        .draws-module .dr-table thead th.dr-sticky { z-index: 4; }
         .draws-module .dr-day { min-width: 46px; text-align: center; line-height: 1.15; }
         .draws-module .dr-day-open { background: #fff7d6 !important; color: #1b2430 !important; }
         .draws-module .dr-day-meta { font-size: 11px; opacity: .9; }
@@ -76,6 +82,24 @@
     toBlock: [],
     days: [],
     q: '',
+    init() {
+        this.fitGrid();
+        // Lo de arriba cambia de alto (barra de selección, aviso de simulación, filtros en dos líneas)
+        new ResizeObserver(() => requestAnimationFrame(() => this.fitGrid())).observe(this.$el)
+    },
+    fitGrid() {
+        const box = this.$el.querySelector('.dr-scroll');
+        if (! box) { return }
+        // Franja visible: entre la cabecera y el pie fijos del sistema (en celular no hay pie)
+        const edge = (selector, side, fallback) => {
+            const el = document.querySelector(selector);
+            return el && el.offsetHeight && getComputedStyle(el).position === 'fixed' ? el.getBoundingClientRect()[side] : fallback
+        };
+        const top = edge('header.header-main', 'bottom', 0), bottom = edge('.app-wrapper > footer', 'top', window.innerHeight);
+        // La grilla llega justo hasta el pie; si arriba queda poco sitio, un mínimo que igual entra en la franja
+        const room = bottom - (box.getBoundingClientRect().top + window.scrollY) - 12;
+        box.style.maxHeight = Math.round(Math.max(room, Math.min(240, bottom - top - 24))) + 'px'
+    },
     startSelecting() { this.selecting = true; this.$nextTick(() => this.$refs.selSearch?.focus()) },
     stopSelecting() { this.selecting = false; this.toBlock = []; this.q = '' },
     words() { return this.selecting ? window.listSearchWords(this.q) : [] },
@@ -186,7 +210,7 @@
             cancelButtonText: 'Cancelar',
         }).then((result) => { if (result.isConfirmed) { action() } })
     }
-}" x-on:draw-confirm.window="ask($event.detail)" x-on:draw-done.window="done($event.detail)">
+}" x-on:draw-confirm.window="ask($event.detail)" x-on:draw-done.window="done($event.detail)" x-on:resize.window.debounce.100ms="fitGrid()">
 
     {{-- Header --}}
     <div class="row">
@@ -322,8 +346,9 @@
                         </div>
                     @endif
 
-                    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table class="table table-bordered table-hover dr-table mb-2">
+                    {{-- wire:ignore.self: el alto lo pone fitGrid() y el morph de Livewire no debe quitarlo --}}
+                    <div class="dr-scroll mb-2" wire:ignore.self>
+                        <table class="table table-bordered table-hover dr-table mb-0">
                             <thead class="bg-primary">
                             <tr>
                                 <th class="dr-sel" x-show="selecting" x-cloak title="Marcar todas las que entran al sorteo">
