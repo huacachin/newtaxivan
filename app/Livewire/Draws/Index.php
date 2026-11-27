@@ -10,6 +10,7 @@ use App\Models\DrawSanction;
 use App\Models\Holiday;
 use App\Models\Vehicle;
 use App\Services\DrawService;
+use App\Services\SanctionReasons;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -999,15 +1000,16 @@ class Index extends Component
 
     /**
      * Datos del formulario "Sancionar placas": las placas, cuántas sanciones
-     * acumula cada una (sin suspensión todavía) y los días que tocaría una
-     * suspensión si se generara ahora.
+     * acumula cada una (sin suspensión todavía), los días que tocaría una
+     * suspensión si se generara ahora y los motivos que puede elegir quien
+     * sanciona, según sus sucursales (SanctionReasons).
      *
-     * @return array{sanctionable: \Illuminate\Support\Collection<int, Vehicle>, pendingSanctions: \Illuminate\Support\Collection<int, int>, suspensionPreview: string}
+     * @return array{sanctionable: \Illuminate\Support\Collection<int, Vehicle>, pendingSanctions: \Illuminate\Support\Collection<int, int>, suspensionPreview: string, sanctionReasons: list<array{stop: string, reasons: list<string>}>}
      */
     protected function sanctionData(): array
     {
         if (! $this->canBlock()) {
-            return ['sanctionable' => collect(), 'pendingSanctions' => collect(), 'suspensionPreview' => ''];
+            return ['sanctionable' => collect(), 'pendingSanctions' => collect(), 'suspensionPreview' => '', 'sanctionReasons' => []];
         }
 
         $today = Carbon::today();
@@ -1018,6 +1020,7 @@ class Index extends Component
             'sanctionable' => DrawService::gridVehicles()->with('driver:id,name')->get(['id', 'sort_order', 'plate', 'driver_id']),
             'pendingSanctions' => DrawSanction::pending()->selectRaw('vehicle_id, count(*) as total')->groupBy('vehicle_id')->pluck('total', 'vehicle_id')->map(fn ($n) => (int) $n),
             'suspensionPreview' => implode(', ', array_map(fn (string $date) => DrawBlock::dayLabel($date), $dates)),
+            'sanctionReasons' => SanctionReasons::forUser(auth()->user()),
         ];
     }
 

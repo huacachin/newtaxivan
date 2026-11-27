@@ -3,7 +3,9 @@
      (sin domingos). Lo usan la grilla y el celular. La selección vive en Alpine; la foto sube
      con Livewire ($sanctionPhoto), achicada antes en el navegador (data-compress-image); mientras
      se procesa o sube, no se puede guardar (uploading).
-     Requiere $canBlock, $sanctionable, $pendingSanctions, $suspensionPreview y $sanctionPhoto. --}}
+     El motivo se elige de las listas de las sucursales de quien sanciona ($sanctionReasons, ver
+     App\Services\SanctionReasons) o se escribe con "Otro motivo"; sin listas, solo se escribe.
+     Requiere $canBlock, $sanctionable, $pendingSanctions, $suspensionPreview, $sanctionReasons y $sanctionPhoto. --}}
 @if($canBlock)
     @once
         @push('styles')
@@ -20,6 +22,11 @@
                 #sanctionModal .ds-who { flex: 1 1 auto; min-width: 0; line-height: 1.2; }
                 #sanctionModal .ds-plate { display: block; font-size: 17px; font-weight: 800; letter-spacing: .5px; }
                 #sanctionModal .ds-driver { display: block; font-size: 13px; color: #64748b; }
+                #sanctionModal .ds-reasons-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #64748b; margin: 8px 2px 4px; }
+                #sanctionModal .ds-reason { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #f1f5f9; margin: 0; cursor: pointer; font-size: 15px; font-weight: 500; line-height: 1.25; }
+                #sanctionModal .ds-reason:last-child { border-bottom: 0; }
+                #sanctionModal .ds-reason:has(input:checked) { background: #fff1f2; font-weight: 700; }
+                #sanctionModal .ds-reason .form-check-input { width: 22px !important; height: 22px !important; margin: 0 !important; flex: none; }
                 #sanctionModal .ds-count { flex: none; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #fef3c7; color: #92400e; text-align: center; line-height: 1.2; }
                 #sanctionModal .ds-photo-btn { flex: 1; min-height: 48px; border-radius: 12px; font-weight: 600; font-size: 15px !important;
                     display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; margin: 0; }
@@ -34,6 +41,7 @@
              picked: [],
              q: '',
              reason: '',
+             other: {{ $sanctionReasons ? 'false' : 'true' }},
              saving: false,
              uploading: false,
              save() {
@@ -41,7 +49,7 @@
                  this.saving = true;
                  $wire.sanctionVehicles([...this.picked], this.reason).then((ok) => {
                      this.saving = false;
-                     if (ok) { this.picked = []; this.reason = ''; this.q = ''; hideModal('sanctionModal') }
+                     if (ok) { this.picked = []; this.reason = ''; this.other = {{ $sanctionReasons ? 'false' : 'true' }}; this.q = ''; hideModal('sanctionModal') }
                  });
              },
          }"
@@ -87,7 +95,29 @@
                     </div>
 
                     <div class="ds-step">2. Motivo</div>
-                    <textarea class="form-control ds-input" rows="2" maxlength="255" x-model="reason" placeholder="¿Por qué se sanciona? (queda en el historial)"></textarea>
+                    @foreach($sanctionReasons as $group)
+                        <div class="ds-reasons-title">{{ $group['stop'] }}</div>
+                        <div class="bg-white rounded-3 border mb-2">
+                            @foreach($group['reasons'] as $text)
+                                <label class="ds-reason" wire:key="sanction-reason-{{ $loop->parent->index }}-{{ $loop->index }}">
+                                    <input type="radio" class="form-check-input" name="sanction_reason" value="{{ $text }}"
+                                           x-on:change="other = false; reason = $el.value" x-bind:checked="! other && reason === $el.value">
+                                    <span>{{ $text }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endforeach
+                    @if($sanctionReasons)
+                        <div class="bg-white rounded-3 border mb-2">
+                            <label class="ds-reason">
+                                <input type="radio" class="form-check-input" name="sanction_reason" value=""
+                                       x-on:change="other = true; reason = ''" x-bind:checked="other">
+                                <span>Otro motivo</span>
+                            </label>
+                        </div>
+                    @endif
+                    <textarea class="form-control ds-input" rows="2" maxlength="255" x-model="reason" x-show="other"
+                              placeholder="¿Por qué se sanciona? (queda en el historial)"></textarea>
 
                     <div class="ds-step">3. Foto <span class="text-muted fw-normal small">(opcional)</span></div>
                     @if($sanctionPhoto && $sanctionPhoto->isPreviewable())
