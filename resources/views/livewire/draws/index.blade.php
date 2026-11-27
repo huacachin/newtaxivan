@@ -15,12 +15,12 @@
         .draws-module .dr-day-open { background: #fff7d6 !important; color: #1b2430 !important; }
         .draws-module .dr-day-meta { font-size: 11px; opacity: .9; }
         .draws-module .dr-open { background: #fffbeb; }
-        /* Domingo: sorteo aparte, toda su columna va en lila (sorteado o no) para no confundirlo con lunes a sábado.
+        /* Domingo: sorteo aparte, toda su columna va en gris oscuro (sorteado o no) para no confundirlo con lunes a sábado.
            Las casillas con color propio (franja, candado, baja) lo conservan: sus reglas van más abajo. */
-        .draws-module thead .dr-day-sunday, .draws-module tfoot .dr-sunday-cell { background: #ede9fe !important; color: #4c1d95 !important; }
-        .draws-module thead .dr-day-sunday.dr-day-done, .draws-module tfoot .dr-sunday-done { background: #6d28d9 !important; color: #fff !important; }
-        .draws-module .dr-day-sunday, .draws-module .dr-sunday-cell { border-left: 2px solid #a78bfa; border-right: 2px solid #a78bfa; }
-        .draws-module .dr-sunday-cell { background: #f1ecff; }
+        .draws-module thead .dr-day-sunday, .draws-module tfoot .dr-sunday-cell { background: #cbd5e1 !important; color: #1e293b !important; }
+        .draws-module thead .dr-day-sunday.dr-day-done, .draws-module tfoot .dr-sunday-done { background: #334155 !important; color: #fff !important; }
+        .draws-module .dr-day-sunday, .draws-module .dr-sunday-cell { border-left: 2px solid #64748b; border-right: 2px solid #64748b; }
+        .draws-module .dr-sunday-cell { background: #e2e8f0; }
         .draws-module .dr-sunday-list { max-height: 55vh; overflow-y: auto; }
         .draws-module .dr-sunday-list label { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; margin: 0; }
         .draws-module .dr-sunday-list label:hover { background: #f8fafc; }
@@ -450,7 +450,7 @@
                                             $dayKey = $row['id'].'|'.$date;
                                             // Dada de baja: desde su fecha de baja (ese día incluido) ya no sale
                                             $retiredDay = $row['retired'] && $row['retiredFrom'] && $date >= $row['retiredFrom'];
-                                            // Domingo: toda la columna va en lila
+                                            // Domingo: toda la columna va en gris
                                             $sundayCell = ($day['sunday'] ?? false) ? 'dr-sunday-cell' : '';
                                         @endphp
                                         @if($retiredDay && $cell && $cell->number !== null)
@@ -531,7 +531,7 @@
                             <span><i class="ti ti-lock"></i> bloqueada: todos los días (abajo) o solo algunos días de la semana (candado en esos días)</span>
                             <span><span class="dr-swatch" style="outline: 2px solid #dc2626; outline-offset: -2px;"></span>número repetido en el mes</span>
                             @if(collect($days)->contains('sunday', true))
-                                <span><span class="dr-swatch" style="background: #6d28d9;"></span>domingo: sorteo aparte, no cuenta en B/M/A</span>
+                                <span><span class="dr-swatch" style="background: #334155;"></span>domingo: sorteo aparte, no cuenta en B/M/A</span>
                             @endif
                         </div>
                         <div>Cada vehículo rota bajo → medio → alto → bajo, nunca repite franja dos sorteos seguidos ni un número dentro del mes. Se sortea de lunes a sábado sin feriados; el domingo es opcional, solo con las placas que se elijan, y va aparte: tiene su propia rotación y sus propios números, y no cuenta para los de lunes a sábado. Los NT en rojo ({{ \App\Models\Vehicle::NOT_WORKING_DROP_DAYS }}+ días sin trabajar) no entran al sorteo.</div>
