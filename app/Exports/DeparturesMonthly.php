@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -464,7 +465,7 @@ class DeparturesMonthly implements FromArray, WithStyles, WithEvents
 
         // 1) Vehicles in order (same as Livewire view): activos, más los dados de baja
         //    que todavía tuvieron salidas en el mes
-        $vehCols = ['id', 'plate'];
+        $vehCols = ['id', 'plate', 'status', 'termination_date'];
         if (Schema::hasColumn('vehicles', 'sort_order')) $vehCols[] = 'sort_order';
 
         $vehQ = DB::table('vehicles')->select($vehCols);
@@ -474,15 +475,18 @@ class DeparturesMonthly implements FromArray, WithStyles, WithEvents
                 ->whereBetween($this->dateColumn, [$start->toDateString(), $end->toDateString()])));
         }
         $vehicles = $vehQ
+            ->orderByRaw("status = 'active' DESC")   // los de baja, al final
             ->orderByRaw('sort_order IS NULL, sort_order ASC')
             ->orderBy('plate')
             ->get();
 
         $this->rows = [];
         foreach ($vehicles as $v) {
+            // La placa de baja ya no tiene número en el orden: sale con su etiqueta "BAJA dd/mm"
+            $retired = Vehicle::retiredLabel($v->status ?? 'active', $v->termination_date ?? null);
             $this->rows[(int)$v->id] = [
-                'sort_order' => (string)($v->sort_order ?? ''),
-                'plate'      => (string)$v->plate,
+                'sort_order' => $retired ? '' : (string)($v->sort_order ?? ''),
+                'plate'      => (string)$v->plate.($retired ? " ({$retired})" : ''),
                 'daily'      => array_fill(1, $this->daysInMonth, 0),
                 'total'      => 0,
             ];

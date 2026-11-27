@@ -186,6 +186,9 @@
                                             <div class="list-card__title-wrap">
                                                 <span class="list-card__index">{{ $loop->iteration }}</span>
                                                 <span class="list-card__title list-card__title--plate">{{ $d->plate }}</span>
+                                                @if($retiredLabel = \App\Models\Vehicle::retiredLabel($d->vehicle_status ?? 'active', $d->vehicle_termination ?? null))
+                                                    <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: esta salida es de antes de la baja">{{ $retiredLabel }}</span>
+                                                @endif
                                             </div>
                                             @if(auth()->user()->hasRole('director') || (auth()->user()->hasAnyRole(['administrador','gerente']) && \Carbon\Carbon::parse($d->date)->isToday()))
                                                 <a href="{{ route('departures.edit', $d->id) }}" class="list-card__edit" aria-label="Editar">
@@ -280,7 +283,12 @@
                                             <td>{{ $loop->iteration }}</td>
                                         @endif
 
-                                        <td>{{ $d->plate }}</td>
+                                        <td>
+                                            {{ $d->plate }}
+                                            @if($retiredLabel = \App\Models\Vehicle::retiredLabel($d->vehicle_status ?? 'active', $d->vehicle_termination ?? null))
+                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: esta salida es de antes de la baja">{{ $retiredLabel }}</span>
+                                            @endif
+                                        </td>
                                         <td>{{ \Illuminate\Support\Carbon::parse($d->date)->format('d/m/Y') }}</td>
 
                                         {{-- Hora: Salida --}}

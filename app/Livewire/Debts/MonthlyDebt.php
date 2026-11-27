@@ -177,7 +177,7 @@ class MonthlyDebt extends Component
         // Lo dejo con COALESCE por si lo quieres mantener.
         $vehicles = Vehicle::query()
             ->whereIn('id', $vehicleIds)
-            ->get(['id','sort_order','plate','condition'])
+            ->get(['id','sort_order','plate','condition','status','termination_date'])
             ->keyBy('id');
 
         // Lookup por placa para legacy plates (sin vehicle_id)
@@ -185,7 +185,7 @@ class MonthlyDebt extends Component
         $vehiclesByPlate = $legacyPlates->isNotEmpty()
             ? Vehicle::query()
                 ->whereIn('plate', $legacyPlates)
-                ->get(['id','sort_order','plate','condition'])
+                ->get(['id','sort_order','plate','condition','status','termination_date'])
                 ->keyBy(fn($v) => strtoupper(trim($v->plate)))
             : collect();
 
@@ -206,7 +206,9 @@ class MonthlyDebt extends Component
             if (!$veh && $row->legacy_plate) {
                 $veh = $vehiclesByPlate[strtoupper(trim($row->legacy_plate))] ?? null;
             }
-            $cod      = $veh?->sort_order ?? '';
+            // La placa de baja ya no tiene número en el orden: sale con su etiqueta "BAJA dd/mm"
+            $retired  = $veh ? Vehicle::retiredLabel($veh->status, $veh->termination_date?->toDateString()) : null;
+            $cod      = $retired ? '' : ($veh?->sort_order ?? '');
             $plateStr = $veh ? $veh->plate : ($row->legacy_plate ?? '');
             $cond     = $row->condition ?: ($veh->condition ?? '');
 
@@ -233,6 +235,7 @@ class MonthlyDebt extends Component
                 'item'           => $item,
                 'cod'            => $cod,
                 'plate'          => $plateStr,
+                'retired'        => $retired,
                 'condition'      => $cond,
                 'days_text'      => $daysText,
                 'days_breakdown' => $daysBreakdown,

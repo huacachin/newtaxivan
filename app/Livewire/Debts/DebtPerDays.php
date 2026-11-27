@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Debts;
 
+use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
@@ -118,7 +119,7 @@ class DebtPerDays extends Component
 
         // --- Vehículos a considerar ---
         $vehiclesQ = DB::table('vehicles as v')
-            ->select('v.id','v.plate','v.sort_order','v.condition','v.status');
+            ->select('v.id','v.plate','v.sort_order','v.condition','v.status','v.termination_date');
 
         if ($this->onlyActive) {
             $vehiclesQ->where(function ($q) use ($from, $toMonthEnd) {
@@ -139,7 +140,9 @@ class DebtPerDays extends Component
             $vehiclesQ->where('v.condition', $this->condition);
         }
 
+        // Los de baja van al final: ya no tienen número en el orden
         $vehicles = $vehiclesQ
+            ->orderByRaw("v.status = 'active' DESC")
             ->orderByRaw('COALESCE(v.sort_order, 999999)')
             ->orderBy('v.plate')
             ->get();
@@ -226,13 +229,17 @@ class DebtPerDays extends Component
         foreach ($vehicles as $v) {
             $item++;
             $isExempt = Str::startsWith((string)$v->condition, 'EX'); // EX, EX5, ...
+            // De baja: sale con su etiqueta "BAJA dd/mm"; desde ese día ya no se marca NT
+            $retired = Vehicle::retiredLabel($v->status ?? 'active', $v->termination_date);
+            $retiredFrom = $retired && $v->termination_date ? substr((string) $v->termination_date, 0, 10) : null;
 
             $row = [
                 'item'        => $item,
-                'cod'         => $v->sort_order,
+                'cod'         => $retired ? '' : $v->sort_order,
                 'plate'       => $v->plate,
+                'retired'     => $retired,
                 'condition'   => $v->condition,
-                'is_legacy'   => ($v->status ?? 'active') !== 'active',
+                'is_legacy'   => false,
                 'cells'       => [],
                 'paid_days'   => 0,
                 'paid_amount' => 0.0,
@@ -289,8 +296,10 @@ class DebtPerDays extends Component
                         $dayTotals[$date]['debt_amount'] += $cost;
                     }
                 } else {
-                    // 3) Sin pago y sin salidas → NT
-                    $row['cells'][] = ['txt'=>'NT', 'class'=>'nopay'];
+                    // 3) Sin pago y sin salidas → NT (de baja: celda vacía)
+                    $row['cells'][] = $retiredFrom && $date >= $retiredFrom
+                        ? ['txt'=>'', 'class'=>'']
+                        : ['txt'=>'NT', 'class'=>'nopay'];
                 }
             }
 

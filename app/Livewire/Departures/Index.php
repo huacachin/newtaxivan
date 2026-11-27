@@ -599,6 +599,8 @@ class Index extends Component
             $rows = $this->existingBase()
                 ->selectRaw('
                     v.plate as plate,
+                    ANY_VALUE(v.status) as vehicle_status,
+                    ANY_VALUE(v.termination_date) as vehicle_termination,
                     ANY_VALUE(h.name) as headquarter_name,
                     ANY_VALUE(u.username) as user_name,
                     COALESCE(SUM(d.times), 0)  as k1,
@@ -624,7 +626,7 @@ class Index extends Component
                 ->selectRaw('
                     d.id, d.date, d.hour, d.times, d.price, d.passenger, d.passage,
                     d.latitude, d.longitude,
-                    v.plate as plate,
+                    v.plate as plate, v.status as vehicle_status, v.termination_date as vehicle_termination,
                     h.name as headquarter_name, u.username as user_name,
                     COALESCE(d.passenger,0)*COALESCE(d.passage,0) as total_pasaje,
                     LAG(CONCAT(d.date, " ", d.hour)) OVER (ORDER BY d.date, d.hour, d.id) as prev_dt

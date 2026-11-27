@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -53,13 +54,7 @@ class PaymentReportVehicles
      */
     public static function retiredLabel(object $vehicle): ?string
     {
-        if ($vehicle->status === 'active') {
-            return null;
-        }
-
-        return $vehicle->termination_date
-            ? 'BAJA '.CarbonImmutable::parse($vehicle->termination_date)->format('d/m')
-            : 'BAJA';
+        return Vehicle::retiredLabel($vehicle->status, $vehicle->termination_date);
     }
 
     /**

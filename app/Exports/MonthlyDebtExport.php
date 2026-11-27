@@ -54,7 +54,7 @@ class MonthlyDebtExport implements FromArray, WithHeadings, WithEvents, WithStyl
         $vehicleIds = $rows->pluck('vehicle_id')->filter()->unique()->values();
         $vehicles = Vehicle::query()
             ->whereIn('id', $vehicleIds)
-            ->get(['id','plate','condition','sort_order'])
+            ->get(['id','plate','condition','sort_order','status','termination_date'])
             ->keyBy('id');
 
         // Lookup por placa para legacy plates (sin vehicle_id)
@@ -62,7 +62,7 @@ class MonthlyDebtExport implements FromArray, WithHeadings, WithEvents, WithStyl
         $vehiclesByPlate = $legacyPlates->isNotEmpty()
             ? Vehicle::query()
                 ->whereIn('plate', $legacyPlates)
-                ->get(['id','plate','condition','sort_order'])
+                ->get(['id','plate','condition','sort_order','status','termination_date'])
                 ->keyBy(fn($v) => strtoupper(trim($v->plate)))
             : collect();
 
@@ -79,7 +79,9 @@ class MonthlyDebtExport implements FromArray, WithHeadings, WithEvents, WithStyl
             if (!$veh && $r->legacy_plate) {
                 $veh = $vehiclesByPlate[strtoupper(trim($r->legacy_plate))] ?? null;
             }
-            $plate = $veh?->plate ?? ($r->legacy_plate ?? '');
+            // La placa de baja ya no tiene número en el orden: sale con su etiqueta "BAJA dd/mm"
+            $retired = $veh ? Vehicle::retiredLabel($veh->status, $veh->termination_date?->toDateString()) : null;
+            $plate = ($veh?->plate ?? ($r->legacy_plate ?? '')).($retired ? " ({$retired})" : '');
             $cond  = $r->condition ?: ($veh->condition ?? '');
 
             [$x, $x1] = $this->splitDays($r, $this->daysInMonth);
@@ -98,7 +100,7 @@ class MonthlyDebtExport implements FromArray, WithHeadings, WithEvents, WithStyl
 
             $data[] = [
                 'item'       => $item,
-                'cod'        => $veh?->sort_order ?? '',
+                'cod'        => $retired ? '' : ($veh?->sort_order ?? ''),
                 'plate'      => $plate,
                 'condition'  => $cond,
                 'days_mix'   => $daysMixed, // RichText después

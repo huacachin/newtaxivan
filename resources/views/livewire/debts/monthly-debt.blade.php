@@ -112,6 +112,9 @@
                                     <div class="list-card__title-wrap">
                                         <span class="list-card__index">{{ $loop->iteration }}</span>
                                         <span class="list-card__title list-card__title--plate">{{ $r['plate'] }}</span>
+                                        @if(! empty($r['retired']))
+                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
+                                        @endif
                                         @if($r['condition'])
                                             <span class="list-chip">{{ $r['condition'] }}</span>
                                         @endif
@@ -225,7 +228,12 @@
                                     </td>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $r['cod'] }}</td>
-                                    <td><strong>{{ $r['plate'] }}</strong></td>
+                                    <td>
+                                        <strong>{{ $r['plate'] }}</strong>
+                                        @if(! empty($r['retired']))
+                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $r['condition'] }}</td>
                                     <td>{!! $r['days_text'] !!}</td>
                                     <td>{{ $r['days_late'] }}</td>

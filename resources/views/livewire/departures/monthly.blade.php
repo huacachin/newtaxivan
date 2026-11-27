@@ -114,7 +114,12 @@
                                 <tr class="text-center">
                                     <td>{{ $i }}</td>
                                     <td>{{ $row['sort_order'] }}</td>
-                                    <td class="text-start">{{ $row['plate'] }}</td>
+                                    <td class="text-start">
+                                        {{ $row['plate'] }}
+                                        @if(! empty($row['retired']))
+                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
+                                        @endif
+                                    </td>
                                     @foreach($days as $d)
                                         @php
                                             $count = $row['daily'][$d] ?? 0;
@@ -209,7 +214,12 @@
                                 @php $hi++; @endphp
                                 <tr class="text-center">
                                     <td>{{ $hi }}</td>
-                                    <td class="text-start">{{ $row['plate'] }}</td>
+                                    <td class="text-start">
+                                        {{ $row['plate'] }}
+                                        @if(! empty($row['retired']))
+                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
+                                        @endif
+                                    </td>
                                     @foreach($days as $d)
                                         @php
                                             $count = $row['daily'][$d] ?? 0;

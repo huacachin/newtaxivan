@@ -135,6 +135,9 @@
                                             <strong style="color:red;" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
                                         @else
                                             <strong>{{ $r['plate'] }}</strong>
+                                            @if(! empty($r['retired']))
+                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestra lo de antes de la baja">{{ $r['retired'] }}</span>
+                                            @endif
                                         @endif
                                     </td>
                                     <td>{{ $r['condition'] }}</td>

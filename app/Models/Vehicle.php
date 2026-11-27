@@ -145,6 +145,19 @@ class Vehicle extends Model
             && $this->termination_date->toDateString() <= $date;
     }
 
+    /**
+     * Etiqueta para listados y reportes de una placa de baja: "BAJA 27/11", o
+     * "BAJA" si no tiene fecha. Null si sigue activa (aunque tenga la baja programada).
+     */
+    public static function retiredLabel(?string $status, ?string $terminationDate): ?string
+    {
+        if ($status === 'active') {
+            return null;
+        }
+
+        return $terminationDate ? 'BAJA '.Carbon::parse($terminationDate)->format('d/m') : 'BAJA';
+    }
+
     public function scopeByCondition($q, ?string $cond)
     {
         if ($cond === null || $cond === '') {

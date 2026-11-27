@@ -41,11 +41,13 @@ class GenerateDebtsDays extends Command
         Storage::put($backupFile, json_encode($existing));
         $this->line("  Respaldo: {$backupFile} (" . count($existing) . " registros)");
 
-        // ===== 1) Vehículos activos (legacy: fechap='0000-00-00') =====
-        $this->line('- Cargando vehículos activos...');
+        // ===== 1) Vehículos activos (legacy: fechap='0000-00-00') y, después, los dados de baja
+        //          una vez empezado el mes: deben solo los días anteriores a su baja =====
+        $this->line('- Cargando vehículos activos y dados de baja en el mes...');
         $vehicles = DB::table('vehicles')
-            ->where('status', 'active')
-            ->select(['id', 'plate', 'sort_order', 'condition', 'entry_date'])
+            ->where(fn ($q) => $q->where('status', 'active')->orWhere('termination_date', '>', $start->toDateString()))
+            ->select(['id', 'plate', 'sort_order', 'condition', 'entry_date', 'status', 'termination_date'])
+            ->orderByRaw("status = 'active' DESC")
             ->orderBy('sort_order')
             ->get();
 
@@ -142,10 +144,13 @@ class GenerateDebtsDays extends Command
                 }
             }
 
+            // Con la baja dentro del mes, debe hasta el día anterior a su baja
+            $endDay = self::lastDebtDay($v->termination_date, $year, $month, $daysInMonth);
+
             // Tabla temporal (simula huaca_temdeuda del legacy)
             $tempDeuda = []; // [{date, sal}]
 
-            for ($day = $startDay; $day <= $daysInMonth; $day++) {
+            for ($day = $startDay; $day <= $endDay; $day++) {
                 $date = Carbon::create($year, $month, $day);
                 $dstr = $date->toDateString();
 
@@ -238,6 +243,11 @@ class GenerateDebtsDays extends Command
                 $row['amortized']         = (float) $prev->amortized;
             }
 
+            // El de baja que no quedó debiendo nada no necesita fila
+            if ($v->status !== 'active' && $daysCount === 0 && ! isset($prevData[$vid])) {
+                continue;
+            }
+
             $payload[] = $row;
         }
 
@@ -255,5 +265,22 @@ class GenerateDebtsDays extends Command
         $this->info("Para revertir: php artisan debt-days:rollback --year={$year} --month={$month}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Último día del mes que puede generar deuda: el anterior a la baja si la
+     * baja cae dentro del mes; si no, el último día del mes.
+     */
+    public static function lastDebtDay(?string $terminationDate, int $year, int $month, int $daysInMonth): int
+    {
+        if (! $terminationDate) {
+            return $daysInMonth;
+        }
+
+        $termination = Carbon::parse($terminationDate);
+
+        return $termination->year === $year && $termination->month === $month
+            ? $termination->day - 1
+            : $daysInMonth;
     }
 }

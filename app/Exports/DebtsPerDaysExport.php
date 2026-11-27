@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -54,7 +55,7 @@ class DebtsPerDaysExport implements FromView, ShouldAutoSize, WithEvents, WithTi
 
         // Vehículos: activos + inactivos que tengan datos en el mes
         $vehiclesQ = DB::table('vehicles as v')
-            ->select('v.id','v.plate','v.sort_order','v.condition','v.status');
+            ->select('v.id','v.plate','v.sort_order','v.condition','v.status','v.termination_date');
 
         if ($this->onlyActive) {
             $vehiclesQ->where(function ($q) use ($from, $toMonthEnd) {
@@ -73,7 +74,9 @@ class DebtsPerDaysExport implements FromView, ShouldAutoSize, WithEvents, WithTi
         }
         if ($this->condition !== '') $vehiclesQ->where('v.condition', $this->condition);
 
+        // Los de baja van al final: ya no tienen número en el orden
         $vehicles = $vehiclesQ
+            ->orderByRaw("v.status = 'active' DESC")
             ->orderByRaw('COALESCE(v.sort_order, 999999)')
             ->orderBy('v.plate')
             ->get();
@@ -143,11 +146,14 @@ class DebtsPerDaysExport implements FromView, ShouldAutoSize, WithEvents, WithTi
         foreach ($vehicles as $v) {
             $item++;
             $isExempt = Str::startsWith((string)$v->condition, 'EX'); // EX, EX5, ...
+            // De baja: sale con su etiqueta "BAJA dd/mm"; desde ese día ya no se marca NT
+            $retired = Vehicle::retiredLabel($v->status ?? 'active', $v->termination_date);
+            $retiredFrom = $retired && $v->termination_date ? substr((string) $v->termination_date, 0, 10) : null;
 
             $row = [
                 'item'        => $item,
-                'cod'         => $v->sort_order,
-                'plate'       => $v->plate,
+                'cod'         => $retired ? '' : $v->sort_order,
+                'plate'       => $v->plate.($retired ? " ({$retired})" : ''),
                 'condition'   => $v->condition,
                 'cells'       => [],
                 'paid_days'   => 0,
@@ -195,8 +201,10 @@ class DebtsPerDaysExport implements FromView, ShouldAutoSize, WithEvents, WithTi
                         $row['debt_amount'] += $cost;
                     }
                 } else {
-                    // 3) Sin pago y sin salidas → NT
-                    $row['cells'][] = ['txt'=>'NT', 'type'=>'nopay'];
+                    // 3) Sin pago y sin salidas → NT (de baja: celda vacía)
+                    $row['cells'][] = $retiredFrom && $date >= $retiredFrom
+                        ? ['txt'=>'', 'type'=>'']
+                        : ['txt'=>'NT', 'type'=>'nopay'];
                 }
             }
 
