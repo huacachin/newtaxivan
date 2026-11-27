@@ -5,9 +5,12 @@ namespace App\Livewire\Departures;
 use App\Models\Departure;
 use App\Models\Headquarter;
 use App\Models\Vehicle;
+use App\Services\DepartureRepeat;
 use App\Traits\NormalizesDecimals;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -396,21 +399,45 @@ class AddDeparture extends Component
         $now    = now(config('app.timezone','America/Lima'));
         $hour   = $this->hour ?: $now->format('H:i:s');
 
-        \App\Models\Departure::create([
-            'is_support'     => $isSupport,
-            'date'           => $this->date,
-            'hour'           => $hour,
-            'vehicle_id'     => $vehicleId,
-            'legacy_plate'   => $legacyPlate,
-            'headquarter_id' => $this->headquarter_id,
-            'user_id'        => $userId,
-            'times'          => 1,
-            'price'          => $this->price,
-            'passenger'      => $this->passenger,
-            'passage'        => $this->passage,
-            'latitude'       => $this->latitude,
-            'longitude'      => $this->longitude,
-        ]);
+        // Misma placa y paradero: no antes de una hora. Se revisa aquí, contra la base y con la hora
+        // real, porque la ventana puede llevar rato abierta sin actualizar (DepartureRepeat). El candado
+        // hace que dos envíos simultáneos de la misma placa y paradero pasen de uno en uno.
+        $plate         = preg_replace('/\s+/', '', mb_strtoupper(trim((string) $this->plate)));
+        $headquarterId = (int) $this->headquarter_id;
+
+        try {
+            $repeat = Cache::lock("departure-add:{$headquarterId}:{$plate}", 10)->block(5, function () use ($vehicleId, $isSupport, $legacyPlate, $plate, $headquarterId, $userId, $now, $hour) {
+                if ($repeat = DepartureRepeat::find($vehicleId, $plate, $headquarterId, $now)) {
+                    return $repeat;
+                }
+
+                \App\Models\Departure::create([
+                    'is_support'     => $isSupport,
+                    'date'           => $this->date,
+                    'hour'           => $hour,
+                    'vehicle_id'     => $vehicleId,
+                    'legacy_plate'   => $legacyPlate,
+                    'headquarter_id' => $this->headquarter_id,
+                    'user_id'        => $userId,
+                    'times'          => 1,
+                    'price'          => $this->price,
+                    'passenger'      => $this->passenger,
+                    'passage'        => $this->passage,
+                    'latitude'       => $this->latitude,
+                    'longitude'      => $this->longitude,
+                ]);
+
+                return null;
+            });
+        } catch (LockTimeoutException) {
+            $this->addError('plate', 'Se está registrando otra salida de esta placa en este momento. Inténtalo de nuevo.');
+            return;
+        }
+
+        if ($repeat) {
+            $this->addError('plate', DepartureRepeat::message($plate, (string) Headquarter::find($headquarterId)?->name, $repeat['hour'], $repeat['until']));
+            return;
+        }
 
         // Mostrar alert Bootstrap en la vista (sin redirección)
         session()->flash('departure_success', 'Salida creada correctamente.');
