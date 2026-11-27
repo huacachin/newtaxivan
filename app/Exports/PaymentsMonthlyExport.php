@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\PaymentReportVehicles;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -271,30 +272,19 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
         $endStr   = $end->toDateString();
         $laborables = $this->laborablesSinDomingo($start);
 
-        // Vehículos activos (misma lógica que la vista)
-        $vehCols = ['id','plate','status'];
-        if (Schema::hasColumn($this->vehiclesTable,'sort_order')) $vehCols[] = 'sort_order';
-        if (Schema::hasColumn($this->vehiclesTable,'condition'))  $vehCols[] = 'condition';
-
-        $orderCol = Schema::hasColumn($this->vehiclesTable,'sort_order')
-            ? 'sort_order'
-            : (Schema::hasColumn($this->vehiclesTable,'plate') ? 'plate' : 'id');
-
-        $vq = DB::table($this->vehiclesTable)->select($vehCols)->where('status','active');
-        if ($this->cond) {
-            $cf = strtoupper(trim($this->cond));
-            $vq->where(function($q) use ($cf) {
-                $q->where('condition', $cf)->orWhere('condition', 'like', $cf.'%');
-            });
-        }
-        $vehicles = $vq->orderBy($orderCol)->get();
+        // Vehículos activos y, después, los de baja con pagos propios en el mes (misma lógica que la vista)
+        $vehicles = PaymentReportVehicles::forPeriod('date_payment', ['PAGO','RETRASO'], $startStr, $endStr, $this->cond ? strtoupper(trim($this->cond)) : null);
         if ($vehicles->isEmpty()) return;
 
         $map = [];
         foreach ($vehicles as $v) {
+            $retired = PaymentReportVehicles::retiredLabel($v);
+            $until   = PaymentReportVehicles::owesUntil($v);   // de baja: debe solo los días anteriores
             $map[(int)$v->id] = [
-                'order'           => (string)($v->sort_order ?? ''),
-                'plate'           => (string)$v->plate,
+                'order'           => $retired ? '' : (string)($v->sort_order ?? ''),
+                'plate'           => (string)$v->plate.($retired ? " ({$retired})" : ''),
+                'until'           => $until,
+                'laborable'       => $until ? PaymentReportVehicles::laborableDays($start, $until) : $laborables,
                 'condition'       => (string)($v->condition ?? ''),
                 'prev_debt'       => 0.0,
                 'prev_exonerated' => 0.0,
@@ -357,7 +347,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
 
         // DNT
         foreach ($map as $vid => &$row) {
-            $row['dnt_days'] = max(0, $laborables - (int)$row['dt_days']);
+            $row['dnt_days'] = max(0, $row['laborable'] - (int)$row['dt_days']);
         }
         unset($row);
 
@@ -405,6 +395,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
             $cond      = strtoupper(trim($row['condition'] ?? ''));
             $paidTotal = (float)$row['month_amount'];
             $kt        = (int)$row['dt_days'];
+            $until     = $row['until'];
 
             if ($cond === 'EX') {
                 $row['tdebt'] = 0.0;
@@ -419,6 +410,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                         ->whereMonth('date', $start->month)
                         ->whereIn('date', $depDates)
                         ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                        ->when($until, fn ($w) => $w->where('date', '<', $until))
                         ->sum('amount');
                     $row['tdebt'] = round(max(0.0, $costOnDepDays - $paidTotal), 2);
                 }
@@ -428,13 +420,14 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                     ->where('vehicle_id', $vid)
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
-                    ->whereRaw("DAYOFWEEK(`date`) <> 1");
+                    ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                    ->when($until, fn ($w) => $w->where('date', '<', $until));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
                 $row['tdebt'] = round((float) $q->sum('amount'), 2);
             } elseif ($cond === 'EX5') {
-                $dnt = $laborables - $kt;
+                $dnt = $row['laborable'] - $kt;
                 if (($dnt - 5) <= 0) {
                     $row['tdebt'] = 0.0;
                 } else {
@@ -458,7 +451,8 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                     ->where('vehicle_id', $vid)
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
-                    ->whereRaw("DAYOFWEEK(`date`) <> 1");
+                    ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                    ->when($until, fn ($w) => $w->where('date', '<', $until));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
@@ -485,6 +479,8 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
             $map[$negKey] = [
                 'order'           => '',
                 'plate'           => $plate,
+                'until'           => null,
+                'laborable'       => $laborables,
                 'condition'       => '',
                 'prev_debt'       => 0.0,
                 'prev_exonerated' => 0.0,
@@ -520,7 +516,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                 round((float)$r['prev_exonerated'], 2),
                 round((float)$r['prev_paid_debt'], 2),
                 round((float)$r['month_amount'], 2),
-                $laborables,
+                (int)$r['laborable'],
                 (int)$r['dt_days'],
                 (int)$r['dnt_days'],
                 strtoupper(trim($r['condition'] ?? '')) ?: '-',

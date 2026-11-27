@@ -145,7 +145,12 @@
                                         @if($vid < 0)
                                             <strong style="color:red;" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
                                         @else
-                                            <a href="{{ route('settings.vehicles.index', ['search' => $r['plate'], 'filter' => 'plate']) }}" target="_blank">{{ $r['plate'] }}</a>
+                                            @if(! empty($r['retired']))
+                                                <a href="{{ route('settings.vehicles.index', ['search' => $r['plate'], 'filter' => 'plate', 'status' => 'inactive']) }}" target="_blank">{{ $r['plate'] }}</a>
+                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
+                                            @else
+                                                <a href="{{ route('settings.vehicles.index', ['search' => $r['plate'], 'filter' => 'plate']) }}" target="_blank">{{ $r['plate'] }}</a>
+                                            @endif
                                         @endif
                                     </td>
 
@@ -158,7 +163,7 @@
                                     <td class="green_modules">
                                         <a href="{{ route('payments.index', ['q' => $r['plate'], 'filter' => '1', 'from' => $year.'-'.str_pad($month,2,'0',STR_PAD_LEFT).'-01', 'to' => \Carbon\Carbon::create($year,$month,1)->endOfMonth()->format('Y-m-d')]) }}" target="_blank">{{ number_format($r['month_amount'], 2) }}</a>
                                     </td>
-                                    <td>{{ $laborableDays }}</td>
+                                    <td>{{ $r['laborable'] ?? $laborableDays }}</td>
                                     <td>{{ $r['dt_days'] }}</td>
                                     <td>{{ $r['dnt_days'] }}</td>
                                     <td><span class="{{ $condClass }}">{{ $cond ?: '-' }}</span></td>

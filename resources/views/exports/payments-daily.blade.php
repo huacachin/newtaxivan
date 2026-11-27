@@ -77,7 +77,7 @@
         @php $i++; $isLegacy = !empty($r['is_legacy']); @endphp
         <tr>
             <td style="{{ $grey }}">{{ $i }}</td>
-            <td style="{{ $grey }}{{ $isLegacy ? 'color:red;font-weight:bold;' : '' }}">{{ $r['plate'] }}</td>
+            <td style="{{ $grey }}{{ $isLegacy ? 'color:red;font-weight:bold;' : '' }}">{{ $r['plate'] }}{{ ! empty($r['retired']) ? ' ('.$r['retired'].')' : '' }}</td>
             <td style="{{ $grey }}">{{ strtoupper($r['cond'] ?? '') ?: '-' }}</td>
 
             @for($d = 1; $d <= $daysInMonth; $d++)

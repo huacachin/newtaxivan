@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\PaymentReportVehicles;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -76,7 +77,7 @@ class PaymentsDailyExport implements FromArray, WithHeadings, WithEvents, WithTi
             $i++;
             $line = [];
             $line[] = $i;
-            $line[] = $row['plate'];
+            $line[] = $row['plate'].(! empty($row['retired']) ? ' ('.$row['retired'].')' : '');
             $line[] = $row['cond'] ?: '-';
 
             for ($d = 1; $d <= $this->daysInMonth; $d++) {
@@ -339,17 +340,18 @@ class PaymentsDailyExport implements FromArray, WithHeadings, WithEvents, WithTi
         $startStr = $start->toDateString();
         $endStr   = $end->toDateString();
 
-        // Vehículos activos (misma lógica que la vista)
-        $vehicles = DB::table('vehicles')
-            ->where('status', 'active')
-            ->select(['id', 'plate', 'sort_order', 'condition'])
-            ->orderBy('sort_order')
-            ->get();
+        $dateCol    = $this->mode === 'Pago' ? 'date_payment' : 'date_register';
+        $typeFilter = $this->mode === 'Pago' ? ['PAGO','RETRASO'] : ['PAGO','RETRASO','DEUDA'];
+
+        // Vehículos activos y, después, los de baja con pagos propios en el mes (misma lógica que la vista)
+        $vehicles = PaymentReportVehicles::forPeriod($dateCol, $typeFilter, $startStr, $endStr);
 
         foreach ($vehicles as $v) {
+            $retired = PaymentReportVehicles::retiredLabel($v);
             $this->rows[(int)$v->id] = [
-                'order'            => (string)($v->sort_order ?? ''),
+                'order'            => $retired ? '' : (string)($v->sort_order ?? ''),
                 'plate'            => (string)$v->plate,
+                'retired'          => $retired,   // "BAJA 27/11" o null
                 'cond'             => (string)($v->condition ?? ''),
                 'days'             => array_fill(1, $this->daysInMonth, 0.0),
                 'total'            => 0.0,
@@ -360,9 +362,6 @@ class PaymentsDailyExport implements FromArray, WithHeadings, WithEvents, WithTi
                 'real_debt_amount' => 0.0,
             ];
         }
-
-        $dateCol    = $this->mode === 'Pago' ? 'date_payment' : 'date_register';
-        $typeFilter = $this->mode === 'Pago' ? ['PAGO','RETRASO'] : ['PAGO','RETRASO','DEUDA'];
 
         // Importes por día (misma query que la vista)
         $aggs = DB::table('payments')
@@ -397,13 +396,15 @@ class PaymentsDailyExport implements FromArray, WithHeadings, WithEvents, WithTi
             $paidSumByVehicle[$vid] = (float) $pt->montox;
         }
 
-        // Costos por vehículo (sin domingos)
-        $costTotals = DB::table('cost_per_plate_days')
-            ->selectRaw("vehicle_id, COUNT(*) as dias, SUM(amount) as total_costo")
-            ->where('year', $this->year)
-            ->where('month', $this->month)
-            ->whereRaw("DAYOFWEEK(`date`) <> 1")
-            ->groupBy('vehicle_id')
+        // Costos por vehículo (sin domingos); el de baja debe solo los días anteriores a su baja
+        $costTotals = DB::table('cost_per_plate_days as c')
+            ->join('vehicles as v', 'v.id', '=', 'c.vehicle_id')
+            ->selectRaw("c.vehicle_id, COUNT(*) as dias, SUM(c.amount) as total_costo")
+            ->where('c.year', $this->year)
+            ->where('c.month', $this->month)
+            ->whereRaw("DAYOFWEEK(c.`date`) <> 1")
+            ->where(fn ($q) => $q->where('v.status', 'active')->orWhereNull('v.termination_date')->orWhereColumn('c.date', '<', 'v.termination_date'))
+            ->groupBy('c.vehicle_id')
             ->get();
 
         $costDaysByVehicle = [];

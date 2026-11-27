@@ -170,6 +170,9 @@
                                             <span style="color:red;font-weight:bold;" data-bs-toggle="tooltip" data-bs-placement="top" title="Cesado">{{ $r['plate'] }}</span>
                                         @else
                                             {{ $r['plate'] }}
+                                            @if(! empty($r['retired']))
+                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
+                                            @endif
                                         @endif
                                     </td>
                                     <td style="background:#D0CECE">
@@ -242,7 +245,8 @@
                         * Días Pag. cuenta PAGO/RETRASO ({{ $mode === 'Pago' ? 'date_payment' : 'date_register' }}) excluyendo domingos.<br>
                         * TOTAL PAGOS muestra días trabajados y monto del mes.<br>
                         * TOTAL DEUDA y TOTAL D. REAL muestran días y montos según las reglas de condición (EX, GN, DT, etc.).<br>
-                        * Domingos resaltados en rojo no computan para deuda ni días pagados.
+                        * Domingos resaltados en rojo no computan para deuda ni días pagados.<br>
+                        * BAJA dd/mm: placa dada de baja ese día. Sale al final con sus pagos del mes; su deuda cuenta solo los días anteriores a la baja.
                     </small>
                 </div>
             </div>

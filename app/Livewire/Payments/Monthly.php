@@ -3,6 +3,7 @@
 
 namespace App\Livewire\Payments;
 
+use App\Services\PaymentReportVehicles;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -82,33 +83,17 @@ class Monthly extends Component
         $this->daysInMonth  = (int) $start->daysInMonth;
         $this->laborableDays = $this->countLaborableDays($start, $end);
 
-        // ===== Vehículos activos (+ filtro condición) =====
-        $orderCol = Schema::hasColumn($this->vehiclesTable,'sort_order')
-            ? 'sort_order'
-            : (Schema::hasColumn($this->vehiclesTable,'plate') ? 'plate' : 'id');
-
-        $vehCols = ['id','plate','status'];
-        if (Schema::hasColumn($this->vehiclesTable,'sort_order')) $vehCols[] = 'sort_order';
-        if (Schema::hasColumn($this->vehiclesTable,'condition'))  $vehCols[] = 'condition';
-
-        $vehiclesQ = DB::table($this->vehiclesTable)
-            ->select($vehCols)
-            ->where('status', 'active');
-
-        if ($this->cond) {
-            $vehiclesQ->where(function ($q) {
-                $q->where('condition', $this->cond)
-                    ->orWhere('condition', 'like', $this->cond.'%');
-            });
-        }
-
-        $vehicles = $vehiclesQ->orderBy($orderCol)->get();
+        // ===== Vehículos activos y, después, los de baja con pagos propios en el mes (+ filtro condición) =====
+        $vehicles = PaymentReportVehicles::forPeriod('date_payment', ['PAGO','RETRASO'], $start->toDateString(), $end->toDateString(), $this->cond ?: null);
         if ($vehicles->isEmpty()) return;
 
         foreach ($vehicles as $v) {
+            $retired = PaymentReportVehicles::retiredLabel($v);
             $this->rows[(int)$v->id] = [
-                'order'            => (string)($v->sort_order ?? ''),
+                'order'            => $retired ? '' : (string)($v->sort_order ?? ''),
                 'plate'            => (string)$v->plate,
+                'retired'          => $retired,                                 // "BAJA 27/11" o null
+                'until'            => PaymentReportVehicles::owesUntil($v),      // de baja: debe solo los días anteriores
                 'condition'        => (string)($v->condition ?? ''),
                 // Deuda mes anterior (debt_days)
                 'prev_debt'        => 0.0,
@@ -157,6 +142,8 @@ class Monthly extends Component
                 $this->rows[$negKey] = [
                     'order'            => '',
                     'plate'            => $plate,
+                    'retired'          => null,
+                    'until'            => null,
                     'condition'        => '',
                     'prev_debt'        => 0.0,
                     'prev_exonerated'  => 0.0,
@@ -170,9 +157,10 @@ class Monthly extends Component
             }
         }
 
-        // Totales + DNT
+        // Totales + DNT (el de baja cuenta solo los días laborables anteriores a su baja)
         foreach ($this->rows as $vid => &$row) {
-            $row['dnt_days'] = max(0, $this->laborableDays - (int)$row['dt_days']);
+            $row['laborable'] = empty($row['until']) ? $this->laborableDays : PaymentReportVehicles::laborableDays($start, $row['until']);
+            $row['dnt_days'] = max(0, $row['laborable'] - (int)$row['dt_days']);
 
             $this->sumPrevDebt       += (float)$row['prev_debt'];
             $this->sumPrevExonerated += (float)$row['prev_exonerated'];
@@ -338,6 +326,9 @@ class Monthly extends Component
             $cond = strtoupper(trim($row['condition'] ?? ''));
             $paidTotal = (float)$row['month_amount'];
             $kt = (int)$row['dt_days'];
+            // De baja: debe solo los días anteriores a su baja
+            $until = $row['until'] ?? null;
+            $laborable = $until ? PaymentReportVehicles::laborableDays($start, $until) : $this->laborableDays;
 
             if ($cond === 'EX') {
                 $row['tdebt'] = 0.0;
@@ -353,6 +344,7 @@ class Monthly extends Component
                         ->whereMonth('date', $start->month)
                         ->whereIn('date', $depDates)
                         ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                        ->when($until, fn ($w) => $w->where('date', '<', $until))
                         ->sum('amount');
                     $row['tdebt'] = round(max(0.0, $costOnDepDays - $paidTotal), 2);
                 }
@@ -363,17 +355,19 @@ class Monthly extends Component
                     ->where('vehicle_id', $vid)
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
-                    ->whereRaw("DAYOFWEEK(`date`) <> 1");
+                    ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                    ->when($until, fn ($w) => $w->where('date', '<', $until));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
                 $row['tdebt'] = round((float) $q->sum('amount'), 2);
             } elseif ($cond === 'EX5') {
                 // EX5: ((laborable - dt) - 5) * costo unitario, si <= 0 entonces 0
-                $dnt = $this->laborableDays - $kt;
+                $dnt = $laborable - $kt;
                 if (($dnt - 5) <= 0) {
                     $row['tdebt'] = 0.0;
                 } else {
+                    // El costo por día sale del mes completo (no cambia con la baja)
                     $costTotal = $costTotalByVid[$vid] ?? 0.0;
                     $costDias = 0;
                     if (isset($costTotalByVid[$vid])) {
@@ -394,7 +388,8 @@ class Monthly extends Component
                     ->where('vehicle_id', $vid)
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
-                    ->whereRaw("DAYOFWEEK(`date`) <> 1");
+                    ->whereRaw("DAYOFWEEK(`date`) <> 1")
+                    ->when($until, fn ($w) => $w->where('date', '<', $until));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
