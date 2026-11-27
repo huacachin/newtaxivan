@@ -15,9 +15,12 @@
         .draws-module .dr-day-open { background: #fff7d6 !important; color: #1b2430 !important; }
         .draws-module .dr-day-meta { font-size: 11px; opacity: .9; }
         .draws-module .dr-open { background: #fffbeb; }
-        /* Domingo: sorteo opcional, columna con otro tono */
-        .draws-module thead .dr-day-sunday:not(.dr-day-done) { background: #ede9fe !important; color: #4c1d95 !important; }
-        .draws-module .dr-sunday-cell { background: #f5f3ff; }
+        /* Domingo: sorteo aparte, toda su columna va en lila (sorteado o no) para no confundirlo con lunes a sábado.
+           Las casillas con color propio (franja, candado, baja) lo conservan: sus reglas van más abajo. */
+        .draws-module thead .dr-day-sunday, .draws-module tfoot .dr-sunday-cell { background: #ede9fe !important; color: #4c1d95 !important; }
+        .draws-module thead .dr-day-sunday.dr-day-done, .draws-module tfoot .dr-sunday-done { background: #6d28d9 !important; color: #fff !important; }
+        .draws-module .dr-day-sunday, .draws-module .dr-sunday-cell { border-left: 2px solid #a78bfa; border-right: 2px solid #a78bfa; }
+        .draws-module .dr-sunday-cell { background: #f1ecff; }
         .draws-module .dr-sunday-list { max-height: 55vh; overflow-y: auto; }
         .draws-module .dr-sunday-list label { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; margin: 0; }
         .draws-module .dr-sunday-list label:hover { background: #f8fafc; }
@@ -447,27 +450,29 @@
                                             $dayKey = $row['id'].'|'.$date;
                                             // Dada de baja: desde su fecha de baja (ese día incluido) ya no sale
                                             $retiredDay = $row['retired'] && $row['retiredFrom'] && $date >= $row['retiredFrom'];
+                                            // Domingo: toda la columna va en lila
+                                            $sundayCell = ($day['sunday'] ?? false) ? 'dr-sunday-cell' : '';
                                         @endphp
                                         @if($retiredDay && $cell && $cell->number !== null)
-                                            <td class="text-center dr-retired-day" title="Le tocó el {{ $cell->number }}, pero está de baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}: ese número se salta"><s>{{ $cell->number }}</s></td>
+                                            <td class="text-center dr-retired-day {{ $sundayCell }}" title="Le tocó el {{ $cell->number }}, pero está de baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}: ese número se salta"><s>{{ $cell->number }}</s></td>
                                         @elseif($retiredDay)
-                                            <td class="text-center dr-retired-day" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}">baja</td>
+                                            <td class="text-center dr-retired-day {{ $sundayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}">baja</td>
                                         @elseif(! $cell && $lock && $canBlock && ! $simulating && $date >= $firstOpen && ! isset($frozenDays[$row['id']][$date]))
-                                            <td class="text-center dr-locked dr-locked-open" data-day="{{ $dayKey }}" data-label="{{ $row['plate'] }} {{ \App\Models\DrawBlock::dayLabel($date) }}"
+                                            <td class="text-center dr-locked dr-locked-open {{ $sundayCell }}" data-day="{{ $dayKey }}" data-label="{{ $row['plate'] }} {{ \App\Models\DrawBlock::dayLabel($date) }}"
                                                 :class="days.includes('{{ $dayKey }}') && 'dr-day-sel'" x-on:click="toggleDay('{{ $dayKey }}')"
                                                 data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml().'<small class="dr-tip-hint">Clic para marcar este día y desbloquearlo</small>' }}">
                                                 <i class="ti" :class="days.includes('{{ $dayKey }}') ? 'ti-lock-open' : 'ti-lock'"></i>
                                             </td>
                                         @elseif(! $cell && $lock)
-                                            <td class="text-center dr-locked" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml() }}"><i class="ti ti-lock"></i></td>
+                                            <td class="text-center dr-locked {{ $sundayCell }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml() }}"><i class="ti ti-lock"></i></td>
                                         @elseif(isset($results[$date]))
                                             @if(! $cell)
-                                                <td></td>
+                                                <td class="{{ $sundayCell }}"></td>
                                             @elseif($cell->number === null)
-                                                <td class="text-center text-muted" title="No participó">—</td>
+                                                <td class="text-center text-muted {{ $sundayCell }}" title="No participó">—</td>
                                             @else
                                                 @php $isRepeated = in_array($cell->number, $row['repeatedNumbers'][($day['sunday'] ?? false) ? 'sunday' : 'week'], true); @endphp
-                                                <td class="text-center dr-{{ $cell->band }} {{ $isRepeated ? 'dr-repeat' : '' }}"
+                                                <td class="text-center dr-{{ $cell->band }} {{ $isRepeated ? 'dr-repeat' : '' }} {{ $sundayCell }}"
                                                     title="{{ $bandLabels[$cell->band] }}@if($cell->deviated) · no siguió el ciclo: venía de {{ \Illuminate\Support\Str::lower($bandLabels[$cell->previous_band]) }} y le tocaba {{ \Illuminate\Support\Str::lower($bandLabels[\App\Models\DrawEntry::nextBand($cell->previous_band)]) }}@endif @if($isRepeated) · número repetido en el mes @endif">
                                                     {{ $cell->number }}@if($cell->deviated)<sup>*</sup>@endif
                                                 </td>
@@ -485,9 +490,9 @@
                                                        title="Desmarca para que no participe el {{ $drawableLabels[$date] }}">
                                             </td>
                                         @elseif($row['active'] && $row['retiredFrom'] && $date >= $row['retiredFrom'] && in_array($date, $drawable, true))
-                                            <td class="text-center text-muted" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}"><i class="ti ti-user-off"></i></td>
+                                            <td class="text-center text-muted {{ $sundayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}"><i class="ti ti-user-off"></i></td>
                                         @else
-                                            <td></td>
+                                            <td class="{{ $sundayCell }}"></td>
                                         @endif
                                     @endforeach
 
@@ -507,7 +512,7 @@
                                 <td class="dr-sticky">PARTICIPAN</td>
                                 <td></td>
                                 @foreach($days as $day)
-                                    <td class="text-center">{{ $results[$day['date']]['participants'] ?? '' }}</td>
+                                    <td @class(['text-center', 'dr-sunday-cell' => $day['sunday'] ?? false, 'dr-sunday-done' => ($day['sunday'] ?? false) && isset($results[$day['date']])])>{{ $results[$day['date']]['participants'] ?? '' }}</td>
                                 @endforeach
                                 <td colspan="3"></td>
                             </tr>
@@ -525,6 +530,9 @@
                             <span><b>—</b> no participó</span>
                             <span><i class="ti ti-lock"></i> bloqueada: todos los días (abajo) o solo algunos días de la semana (candado en esos días)</span>
                             <span><span class="dr-swatch" style="outline: 2px solid #dc2626; outline-offset: -2px;"></span>número repetido en el mes</span>
+                            @if(collect($days)->contains('sunday', true))
+                                <span><span class="dr-swatch" style="background: #6d28d9;"></span>domingo: sorteo aparte, no cuenta en B/M/A</span>
+                            @endif
                         </div>
                         <div>Cada vehículo rota bajo → medio → alto → bajo, nunca repite franja dos sorteos seguidos ni un número dentro del mes. Se sortea de lunes a sábado sin feriados; el domingo es opcional, solo con las placas que se elijan, y va aparte: tiene su propia rotación y sus propios números, y no cuenta para los de lunes a sábado. Los NT en rojo ({{ \App\Models\Vehicle::NOT_WORKING_DROP_DAYS }}+ días sin trabajar) no entran al sorteo.</div>
                         @if($monthHolidays->isNotEmpty())
