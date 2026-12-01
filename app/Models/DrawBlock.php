@@ -114,11 +114,16 @@ class DrawBlock extends Model
     /** Los que cubren $date (sin contar los días desbloqueados). Ver coversDate para el domingo. */
     public function scopeOnDate(Builder $q, string $date): Builder
     {
+        $day = Carbon::parse($date);
+
         return $q->where('starts_on', '<=', $date)
             ->where(fn (Builder $w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', $date))
-            ->where(fn (Builder $w) => $w->whereNull('dates')->orWhere(fn (Builder $d) => Carbon::parse($date)->isSunday()
-                ? $d->whereJsonContains('dates', Carbon::parse($date)->subDay()->toDateString())->whereJsonContains('dates', Carbon::parse($date)->addDay()->toDateString())
-                : $d->whereJsonContains('dates', $date)))
+            ->where(fn (Builder $w) => $w->whereNull('dates')
+                ->orWhereJsonContains('dates', $date)
+                ->when($day->isSunday(), fn (Builder $sunday) => $sunday->orWhere(fn (Builder $s) => $s
+                    ->where('kind', self::KIND_SUSPENSION)
+                    ->whereJsonContains('dates', $day->copy()->subDay()->toDateString())
+                    ->whereJsonContains('dates', $day->copy()->addDay()->toDateString()))))
             ->whereDoesntHave('exceptions', fn (Builder $e) => $e->where('date', $date));
     }
 
@@ -148,11 +153,13 @@ class DrawBlock extends Model
     /**
      * ¿$date cae en el periodo? (sin mirar días desbloqueados ni si está vigente)
      *
-     * El domingo no se elige en "Días específicos" ni entra en la suspensión:
-     * esos bloqueos lo cubren solo si bloquean el sábado anterior Y el lunes
-     * siguiente (p. ej. una suspensión sáb-lun-mar). Con días sueltos (Veedor:
-     * mié, jue, lun...) el domingo queda libre. Los de periodo continuo (rango,
-     * mes, hasta desbloquear) cubren todos los domingos de su periodo.
+     * "Días específicos" bloquea exactamente los días marcados: el domingo
+     * solo si se marcó (una placa que solo entra los domingos se bloquea de
+     * lunes a sábado y sus domingos quedan libres). La suspensión por sanciones
+     * se arma sola con días de sorteo y no incluye domingos: cubre el domingo
+     * si suspende el sábado anterior Y el lunes siguiente (p. ej. sáb-lun-mar),
+     * para que la placa no trabaje el domingo del medio. Los de periodo
+     * continuo (rango, mes, hasta desbloquear) cubren todos sus domingos.
      */
     public function coversDate(string $date): bool
     {
@@ -166,11 +173,15 @@ class DrawBlock extends Model
             return true;
         }
 
+        if (in_array($date, $this->dates, true)) {
+            return true;
+        }
+
         $day = Carbon::parse($date);
 
-        return $day->isSunday()
-            ? in_array($day->copy()->subDay()->toDateString(), $this->dates, true) && in_array($day->copy()->addDay()->toDateString(), $this->dates, true)
-            : in_array($date, $this->dates, true);
+        return $this->kind === self::KIND_SUSPENSION && $day->isSunday()
+            && in_array($day->copy()->subDay()->toDateString(), $this->dates, true)
+            && in_array($day->copy()->addDay()->toDateString(), $this->dates, true);
     }
 
     /**

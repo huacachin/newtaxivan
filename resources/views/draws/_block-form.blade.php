@@ -10,7 +10,9 @@
     <script>
         // Formulario de "Bloquear" (modal #blockFormModal): todo el mes, rango de fechas (calendario),
         // días específicos (calendario, varios) o hasta desbloquearla, y el motivo.
-        // opts = { minDate, maxDate, holidays: [...], months: [{ value, label }] } (lo da el servidor).
+        // opts = { minDate, maxDate, holidays: [...], sundays: bool, months: [{ value, label }] } (lo da el servidor).
+        // En "días específicos" se bloquean exactamente los días marcados: con sorteo los domingos
+        // (opts.sundays) el domingo se marca como cualquier otro día; si no se marca, queda libre.
         // submit(form) devuelve una promesa con true si se guardó; recién ahí se cierra el modal.
         window.drawsBlockForm = (function () {
             var DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -25,6 +27,7 @@
             var calendars = {};
             var submitFn = null;
             var holidays = [];
+            var sundays = false;
 
             function $(name) { return document.querySelector('#blockFormModal [data-blk="' + name + '"]') }
             function pad(n) { return (n < 10 ? '0' : '') + n }
@@ -33,10 +36,11 @@
             function workingDays(from, to) {
                 var n = 0;
                 for (var d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
-                    if (d.getDay() !== 0 && holidays.indexOf(iso(d)) === -1) { n++ }
+                    if (! noDraw(d)) { n++ }
                 }
                 return n;
             }
+            function datesHint() { return sundays ? 'Marca uno o varios días. El domingo que no marques queda libre.' : 'Marca uno o varios días.' }
             function kind() { return document.querySelector('#blockFormModal input[name=blk-kind]:checked').value }
             function showPane() {
                 document.querySelectorAll('#blockFormModal [data-blk-pane]').forEach(function (p) { p.hidden = p.dataset.blkPane !== kind() });
@@ -44,7 +48,7 @@
             }
             function error(message) { $('error').textContent = message; $('error').hidden = false }
 
-            function noDraw(d) { return d.getDay() === 0 || holidays.indexOf(iso(d)) !== -1 }
+            function noDraw(d) { return (d.getDay() === 0 && ! sundays) || holidays.indexOf(iso(d)) !== -1 }
             function calendar(name, mode, opts, onChange) {
                 if (calendars[name]) { calendars[name].destroy() }
                 $(name + '-input').value = ''; // si no, flatpickr vuelve a marcar los días de la vez anterior
@@ -88,6 +92,7 @@
                 bindOnce();
                 submitFn = submit;
                 holidays = opts.holidays || [];
+                sundays = !! opts.sundays;
                 $('count').textContent = count;
                 $('plates').textContent = plates;
                 $('min-label').textContent = label(new Date(opts.minDate + 'T00:00:00'));
@@ -96,7 +101,7 @@
                 document.getElementById('blk-kind-month').checked = true;
                 document.getElementById('blk-reason').value = '';
                 $('range-text').textContent = 'Marca el primer y el último día.';
-                $('dates-text').textContent = 'Marca uno o varios días.';
+                $('dates-text').textContent = datesHint();
                 showPane();
 
                 calendar('range', 'range', opts, function (sel) {
@@ -104,7 +109,7 @@
                         : 'Del ' + label(sel[0]) + ' al ' + label(sel[1]) + ' · ' + workingDays(sel[0], sel[1]) + ' día(s) de sorteo';
                 });
                 calendar('dates', 'multiple', opts, function (sel) {
-                    $('dates-text').textContent = sel.length ? sel.slice().sort(function (a, b) { return a - b }).map(label).join(', ') : 'Marca uno o varios días.';
+                    $('dates-text').textContent = sel.length ? sel.slice().sort(function (a, b) { return a - b }).map(label).join(', ') : datesHint();
                 });
 
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('blockFormModal')).show();

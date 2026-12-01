@@ -379,6 +379,8 @@ class Index extends Component
             'minDate' => $firstOpen->toDateString(),
             'maxDate' => $maxDate->toDateString(),
             'holidays' => Holiday::datesBetween($firstOpen->toDateString(), $maxDate->toDateString()),
+            // Con sorteo los domingos, en "Días específicos" el domingo se marca como cualquier otro día
+            'sundays' => DrawService::sundayMode() === DrawService::SUNDAYS_ON,
             'months' => $months,
         ];
     }

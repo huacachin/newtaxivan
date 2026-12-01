@@ -83,29 +83,45 @@ class DrawBlockTest extends TestCase
         $this->assertSame('Mié 04/11, Sáb 07/11, Jue 12/11', $dates->periodLabel());
     }
 
-    public function test_a_dates_block_covers_a_sunday_only_between_a_blocked_saturday_and_monday(): void
+    public function test_a_dates_block_leaves_the_sunday_free_unless_it_is_marked(): void
     {
-        // BCM016 "Veedor": días sueltos del 11/11 al 01/12 (sáb 14 libre, lun 16 bloqueado; sáb 21 bloqueado, lun 23 libre)
-        $veedor = $this->block(['kind' => DrawBlock::KIND_DATES, 'starts_on' => '2026-11-11', 'ends_on' => '2026-12-01',
-            'dates' => ['2026-11-11', '2026-11-12', '2026-11-16', '2026-11-17', '2026-11-20', '2026-11-21', '2026-11-25', '2026-11-26', '2026-11-30', '2026-12-01']]);
+        // CER399 "Trabaja de lunes a sábado": sábado y lunes bloqueados, el domingo del medio queda libre
+        $weekdays = $this->block(['kind' => DrawBlock::KIND_DATES, 'starts_on' => '2026-12-02', 'ends_on' => '2026-12-14',
+            'dates' => ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-07', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-14']]);
 
-        $this->assertTrue($veedor->appliesOn('2026-11-16'));
-        $this->assertFalse($veedor->appliesOn('2026-11-15')); // sábado libre: el domingo también
-        $this->assertFalse($veedor->appliesOn('2026-11-22')); // lunes libre: el domingo también
-        $this->assertFalse($veedor->appliesOn('2026-11-29'));
+        $this->assertTrue($weekdays->appliesOn('2026-12-05'));  // sábado
+        $this->assertFalse($weekdays->appliesOn('2026-12-06')); // domingo: no se marcó
+        $this->assertTrue($weekdays->appliesOn('2026-12-07'));  // lunes
+        $this->assertFalse($weekdays->appliesOn('2026-12-13'));
+    }
 
-        // Sábado y lunes bloqueados: el domingo de en medio también, salvo que lo desbloqueen ese día
-        $aroundSunday = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-11-14', '2026-11-16'],
-            'starts_on' => '2026-11-14', 'ends_on' => '2026-11-16']);
-        $this->assertTrue($aroundSunday->appliesOn('2026-11-15'));
-        $unblocked = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-11-14', '2026-11-16'],
-            'starts_on' => '2026-11-14', 'ends_on' => '2026-11-16'], ['2026-11-15']);
-        $this->assertTrue($unblocked->coversDate('2026-11-15'));
-        $this->assertFalse($unblocked->appliesOn('2026-11-15'));
+    public function test_a_dates_block_covers_a_sunday_that_was_marked(): void
+    {
+        $withSunday = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-12-05', '2026-12-06', '2026-12-07'],
+            'starts_on' => '2026-12-05', 'ends_on' => '2026-12-07']);
+        $this->assertTrue($withSunday->appliesOn('2026-12-06'));
+        $this->assertSame('Sáb 05/12, Dom 06/12, Lun 07/12', $withSunday->periodLabel());
 
-        $saturdayOnly = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-11-14'],
-            'starts_on' => '2026-11-14', 'ends_on' => '2026-11-14']);
-        $this->assertFalse($saturdayOnly->appliesOn('2026-11-15')); // el domingo ya no está en el periodo
+        // Solo el domingo marcado: los demás días quedan libres
+        $onlySunday = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-12-06'],
+            'starts_on' => '2026-12-06', 'ends_on' => '2026-12-06']);
+        $this->assertTrue($onlySunday->appliesOn('2026-12-06'));
+        $this->assertFalse($onlySunday->appliesOn('2026-12-05'));
+
+        // Marcado y luego desbloqueado ese día
+        $unblocked = $this->block(['kind' => DrawBlock::KIND_DATES, 'dates' => ['2026-12-05', '2026-12-06', '2026-12-07'],
+            'starts_on' => '2026-12-05', 'ends_on' => '2026-12-07'], ['2026-12-06']);
+        $this->assertTrue($unblocked->coversDate('2026-12-06'));
+        $this->assertFalse($unblocked->appliesOn('2026-12-06'));
+    }
+
+    public function test_a_suspension_does_not_cover_a_sunday_next_to_a_free_saturday_or_monday(): void
+    {
+        // Suspendida vie, sáb y mar (lunes feriado): el lunes no está, el domingo queda libre
+        $suspension = $this->block(['kind' => DrawBlock::KIND_SUSPENSION, 'dates' => ['2026-12-04', '2026-12-05', '2026-12-08'],
+            'starts_on' => '2026-12-04', 'ends_on' => '2026-12-08']);
+
+        $this->assertFalse($suspension->appliesOn('2026-12-06'));
     }
 
     public function test_a_range_covers_every_sunday_of_its_period(): void
