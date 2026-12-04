@@ -291,6 +291,12 @@
                             <button class="btn btn-sm btn-outline-secondary" wire:click="openHolidays">
                                 <i class="ti ti-calendar-off"></i> Feriados
                             </button>
+                            @if($canEditRules)
+                                <button class="btn btn-sm btn-outline-secondary" title="Reglas de las amonestaciones"
+                                        x-on:click="bootstrap.Modal.getOrCreateInstance(document.getElementById('drawSettingsModal')).show()">
+                                    <i class="ti ti-settings"></i> Configuración
+                                </button>
+                            @endif
                         </div>
                     </div>
 
@@ -600,6 +606,67 @@
         </div>
     </div>
 
+    {{-- Modal: configuración de Sorteos (director, gerente y administrador): por ahora, las reglas de
+         las amonestaciones (SanctionRules). Lo escrito vuelve a lo guardado al cerrar sin guardar. --}}
+    @if($canEditRules)
+        <div class="modal fade" id="drawSettingsModal" tabindex="-1" aria-hidden="true" wire:ignore.self
+             x-data="{
+                 saved: { strikes: {{ $sanctionRules['strikes'] }}, distinct: {{ $sanctionRules['days_distinct'] }}, repeated: {{ $sanctionRules['days_repeated'] }} },
+                 strikes: {{ $sanctionRules['strikes'] }},
+                 distinct: {{ $sanctionRules['days_distinct'] }},
+                 repeated: {{ $sanctionRules['days_repeated'] }},
+                 saving: false,
+                 save() {
+                     if (this.saving) { return }
+                     this.saving = true;
+                     $wire.saveSanctionRules(this.strikes, this.distinct, this.repeated).then((ok) => {
+                         this.saving = false;
+                         if (ok) { this.saved = { strikes: this.strikes, distinct: this.distinct, repeated: this.repeated }; hideModal('drawSettingsModal') }
+                     });
+                 },
+             }"
+             x-on:hidden-bs-modal.dot="strikes = saved.strikes; distinct = saved.distinct; repeated = saved.repeated">
+            <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+                <form class="modal-content" x-on:submit.prevent="save()">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ti ti-settings"></i> Configuración de Sorteos</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h6 class="fw-bold mb-1"><i class="ti ti-hand-stop"></i> Amonestaciones</h6>
+                        <p class="small text-muted mb-3">La amonestación es una llamada de atención: sola no bloquea. Cuando la placa junta las que pide la regla, se suspende sola: menos días si los motivos son distintos, más si se repite un motivo (sin domingos ni feriados). Después la cuenta vuelve a empezar, aunque la nueva amonestación repita un motivo de antes.</p>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label mb-1" for="ruleStrikes">Amonestaciones para suspender</label>
+                                <input type="number" id="ruleStrikes" class="form-control" style="max-width: 120px;" x-model.number="strikes"
+                                       min="{{ \App\Services\SanctionRules::MIN_STRIKES }}" max="{{ \App\Services\SanctionRules::MAX_STRIKES }}">
+                                <div class="form-text">De {{ \App\Services\SanctionRules::MIN_STRIKES }} a {{ \App\Services\SanctionRules::MAX_STRIKES }}.</div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label mb-1" for="ruleDaysDistinct">Días si los motivos son distintos</label>
+                                <input type="number" id="ruleDaysDistinct" class="form-control" x-model.number="distinct"
+                                       min="{{ \App\Services\SanctionRules::MIN_DAYS }}" max="{{ \App\Services\SanctionRules::MAX_DAYS }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label mb-1" for="ruleDaysRepeated">Días si se repite el motivo</label>
+                                <input type="number" id="ruleDaysRepeated" class="form-control" x-model.number="repeated"
+                                       min="{{ \App\Services\SanctionRules::MIN_DAYS }}" max="{{ \App\Services\SanctionRules::MAX_DAYS }}">
+                            </div>
+                            <div class="col-12 form-text mt-0">Días de sorteo, de {{ \App\Services\SanctionRules::MIN_DAYS }} a {{ \App\Services\SanctionRules::MAX_DAYS }}.</div>
+                        </div>
+                        <div class="alert alert-light border small py-2 mt-3 mb-0">
+                            <i class="ti ti-info-circle"></i> Vale para las próximas suspensiones; las que ya están puestas no cambian.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" :disabled="saving"><i class="ti ti-device-floppy"></i> Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     {{-- Modal: simular --}}
     <div class="modal fade" id="simulateModal" tabindex="-1" aria-hidden="true" wire:ignore.self>
         <div class="modal-dialog modal-dialog-centered">
@@ -651,11 +718,15 @@
                                 <div class="mt-1"><i class="ti ti-alert-circle"></i> Como controlador solo puedes desbloquear los bloqueos que pusiste tú hoy; los demás los quita el director, el gerente o el administrador.</div>
                             @endunless
                             <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        x-on:click="hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
+                                <button type="button" class="btn btn-sm btn-outline-warning"
+                                        x-on:click="$dispatch('sanction-mode', 'warn'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
                                     <i class="ti ti-hand-stop"></i> Amonestar placas
                                 </button>
-                                <span class="text-muted">Amonestar no bloquea: es una llamada de atención. Con {{ $sanctionRules['strikes'] }} amonestaciones la placa se suspende sola {{ $sanctionRules['days'] }} {{ $sanctionRules['days'] === 1 ? 'día' : 'días' }} de sorteo (sin domingos). La regla se ve y se cambia arriba de la tabla, junto al semáforo.</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        x-on:click="$dispatch('sanction-mode', 'direct'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
+                                    <i class="ti ti-gavel"></i> Sancionar placas
+                                </button>
+                                <span class="text-muted">Amonestar no bloquea: es una llamada de atención. Pero {{ \App\Services\SanctionRules::ruleSentence($sanctionRules) }} (sin domingos). Sancionar suspende en el acto los días que elijas. La regla la cambian el director, el gerente y los administradores en Configuración.</span>
                             </div>
                         @else
                             Solo el director, el gerente, los administradores y los controladores pueden bloquear y amonestar placas. Desbloquear: el director, el gerente y los administradores (los controladores, solo los bloqueos que pusieron ellos mismos hoy).

@@ -319,16 +319,16 @@ class DrawServiceTest extends TestCase
         $friday = Carbon::parse('2026-11-06');
 
         // Mañana sábado sin sortear: sábado, (sin domingo) lunes y martes
-        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, '2026-11-06', []));
-        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, '2026-11-05', []));
+        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, '2026-11-06', [], 3));
+        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, '2026-11-05', [], 3));
         // El sábado ya se sorteó: pasa al lunes
-        $this->assertSame(['2026-11-09', '2026-11-10', '2026-11-11'], DrawService::suspensionDates($friday, '2026-11-07', []));
+        $this->assertSame(['2026-11-09', '2026-11-10', '2026-11-11'], DrawService::suspensionDates($friday, '2026-11-07', [], 3));
         // Ya se sorteó el domingo opcional: igual desde el lunes
-        $this->assertSame(['2026-11-09', '2026-11-10', '2026-11-11'], DrawService::suspensionDates(Carbon::parse('2026-11-07'), '2026-11-08', []));
+        $this->assertSame(['2026-11-09', '2026-11-10', '2026-11-11'], DrawService::suspensionDates(Carbon::parse('2026-11-07'), '2026-11-08', [], 3));
         // Los feriados tampoco cuentan
-        $this->assertSame(['2026-11-07', '2026-11-10', '2026-11-11'], DrawService::suspensionDates($friday, '2026-11-06', ['2026-11-09']));
+        $this->assertSame(['2026-11-07', '2026-11-10', '2026-11-11'], DrawService::suspensionDates($friday, '2026-11-06', ['2026-11-09'], 3));
         // Sin sorteos todavía
-        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, null, []));
+        $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'], DrawService::suspensionDates($friday, null, [], 3));
     }
 
     public function test_a_suspension_adds_up_to_the_days_the_plate_is_already_blocked(): void
@@ -338,19 +338,19 @@ class DrawServiceTest extends TestCase
 
         // Ya bloqueada lunes y martes: la suspensión toma sus siguientes días libres
         $this->assertSame(['2026-11-07', '2026-11-11', '2026-11-12'],
-            DrawService::suspensionDates($friday, '2026-11-06', [], alreadyBlocked: $blockedOn(['2026-11-09', '2026-11-10'])));
+            DrawService::suspensionDates($friday, '2026-11-06', [], 3, alreadyBlocked: $blockedOn(['2026-11-09', '2026-11-10'])));
         // Ya suspendida sáb, lun y mar (4 sanciones seguidas): la segunda va después de la primera
         $this->assertSame(['2026-11-11', '2026-11-12', '2026-11-13'],
-            DrawService::suspensionDates($friday, '2026-11-06', [], alreadyBlocked: $blockedOn(['2026-11-07', '2026-11-09', '2026-11-10'])));
+            DrawService::suspensionDates($friday, '2026-11-06', [], 3, alreadyBlocked: $blockedOn(['2026-11-07', '2026-11-09', '2026-11-10'])));
         // Bloqueada todo noviembre: se cumple al terminar el bloqueo (1 de diciembre en adelante)
         $this->assertSame(['2026-12-01', '2026-12-02', '2026-12-03'],
-            DrawService::suspensionDates($friday, '2026-11-06', [], alreadyBlocked: fn (string $date) => $date <= '2026-11-30'));
+            DrawService::suspensionDates($friday, '2026-11-06', [], 3, alreadyBlocked: fn (string $date) => $date <= '2026-11-30'));
         // Sin bloqueos, igual que siempre
         $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'],
-            DrawService::suspensionDates($friday, '2026-11-06', [], alreadyBlocked: fn (string $date) => false));
+            DrawService::suspensionDates($friday, '2026-11-06', [], 3, alreadyBlocked: fn (string $date) => false));
         // Bloqueada hasta que la desbloqueen: no hay dónde sumarla, van los días de siempre
         $this->assertSame(['2026-11-07', '2026-11-09', '2026-11-10'],
-            DrawService::suspensionDates($friday, '2026-11-06', [], alreadyBlocked: fn (string $date) => true));
+            DrawService::suspensionDates($friday, '2026-11-06', [], 3, alreadyBlocked: fn (string $date) => true));
     }
 
     public function test_order_shows_only_the_drivers_first_name(): void

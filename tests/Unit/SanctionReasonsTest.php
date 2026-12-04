@@ -17,8 +17,8 @@ class SanctionReasonsTest extends TestCase
 
         $this->assertCount(1, $groups);
         $this->assertSame('Huaycan', $groups[0]['stop']);
-        $this->assertCount(9, $groups[0]['reasons']);
-        $this->assertSame('No tomarse selfie y enviar al grupo de WhatsApp', $groups[0]['reasons'][0]);
+        $this->assertCount(6, $groups[0]['reasons']);
+        $this->assertSame('Vehículo sucio', $groups[0]['reasons'][0]);
     }
 
     public function test_several_stops_show_their_lists_in_the_given_order(): void
@@ -26,7 +26,7 @@ class SanctionReasonsTest extends TestCase
         $groups = SanctionReasons::groups(['H.Gamarra', 'Huaycan']);
 
         $this->assertSame(['H.Gamarra', 'Huaycan'], array_column($groups, 'stop'));
-        $this->assertCount(3, $groups[0]['reasons']);
+        $this->assertCount(2, $groups[0]['reasons']);
     }
 
     public function test_a_stop_without_defined_reasons_shows_no_list(): void

@@ -200,7 +200,7 @@ class DrawService
     }
 
     /**
-     * Días de una suspensión por sanciones: los $count primeros días hábiles
+     * Días de una suspensión por amonestaciones: los $count primeros días hábiles
      * (lunes a sábado sin feriados) después de hoy que todavía no se sortearon
      * y en los que la placa no está ya bloqueada ($alreadyBlocked): así la
      * suspensión se suma a sus bloqueos y a otras suspensiones en vez de
@@ -219,7 +219,7 @@ class DrawService
      * @param  (\Closure(string): bool)|null  $alreadyBlocked  ¿la placa ya está bloqueada ese día (Y-m-d)?
      * @return array<int, string> fechas Y-m-d
      */
-    public static function suspensionDates(Carbon $today, ?string $lastDrawDate, array $holidays, int $count = SanctionRules::DEFAULT_DAYS, ?\Closure $alreadyBlocked = null): array
+    public static function suspensionDates(Carbon $today, ?string $lastDrawDate, array $holidays, int $count, ?\Closure $alreadyBlocked = null): array
     {
         $limit = $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS)->toDateString();
 
@@ -815,9 +815,10 @@ class DrawService
 
     /**
      * Registra una sanción por placa (mismo motivo y foto). Cada vez que una
-     * placa junta las sanciones sin suspensión que piden las reglas
-     * (SanctionRules), se suspende sola los días de sorteo que piden, en las
-     * fechas de suspensionDates() (un bloqueo de tipo suspensión, como
+     * placa junta las amonestaciones sin suspensión que piden las reglas
+     * (SanctionRules), se suspende sola: los días de "motivos distintos" o,
+     * si alguno se repite, los de "mismo motivo", en las fechas de
+     * suspensionDates() (un bloqueo de tipo suspensión, como
      * cualquier otro: candado, lista e historial), y todas sus acumuladas
      * quedan ligadas a él (si bajaron la cantidad, también las de más); la
      * cuenta vuelve a empezar.
@@ -828,14 +829,7 @@ class DrawService
     public function sanction(array $vehicleIds, string $reason, ?string $photoPath, User $user): array
     {
         return DB::transaction(function () use ($vehicleIds, $reason, $photoPath, $user) {
-            // FOR UPDATE: dos sanciones a la vez a la misma placa no generan dos suspensiones
-            $vehicles = Vehicle::whereIn('id', array_map('intval', $vehicleIds))->orderBy('plate')->lockForUpdate()->get(['id', 'plate']);
-
-            $lastDate = Draw::active()->max('date');
-            $lastDate = $lastDate ? Carbon::parse($lastDate)->toDateString() : null;
-            $today = Carbon::today();
-            $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS + self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
-
+            ['vehicles' => $vehicles, 'suspend' => $suspend] = $this->suspensionContext($vehicleIds, $user);
             $rules = SanctionRules::current();
 
             $sanctions = new Collection;
@@ -852,26 +846,87 @@ class DrawService
                 if ($pending->count() < $rules['strikes']) {
                     continue;
                 }
-                $grouped = $pending;
-                // Sus días libres: los que ya tiene bloqueados (o suspendidos) no cuentan, la suspensión se suma
-                $blocks = DrawBlock::active()->where('vehicle_id', $vehicle->id)->with('exceptions')->get();
-                $suspensionDates = self::suspensionDates($today, $lastDate, $holidays, $rules['days'],
-                    alreadyBlocked: fn (string $date) => $blocks->contains(fn (DrawBlock $b) => $b->appliesOn($date)));
-                $block = DrawBlock::create([
-                    'vehicle_id' => $vehicle->id,
-                    'kind' => DrawBlock::KIND_SUSPENSION,
-                    'reason' => Str::limit('Suspensión por '.$grouped->count().' amonestaciones: '.$grouped->pluck('reason')->implode(' / '), 252),
-                    'starts_on' => $suspensionDates[0],
-                    'ends_on' => end($suspensionDates),
-                    'dates' => $suspensionDates,
-                    'blocked_by' => $user->id,
-                ]);
-                $grouped->each(fn (DrawSanction $sanction) => $sanction->update(['draw_block_id' => $block->id]));
-                $suspensions->push($block->setRelation('vehicle', $vehicle));
+                $reasons = $pending->pluck('reason')->all();
+                $block = $suspend($vehicle, SanctionRules::suspensionDaysFor($reasons, $rules), 'Suspensión por '.$pending->count().' amonestaciones ('
+                    .(SanctionRules::hasRepeatedReason($reasons) ? 'mismo motivo' : 'motivos distintos').'): '.implode(' / ', $reasons));
+                $pending->each(fn (DrawSanction $sanction) => $sanction->update(['draw_block_id' => $block->id]));
+                $suspensions->push($block);
             }
 
             return ['sanctions' => $sanctions, 'suspensions' => $suspensions];
         }, 3);
+    }
+
+    /**
+     * Sanción directa: suspende cada placa en el acto $days días de sorteo
+     * (mismas fechas que una suspensión por amonestaciones, sumándose a lo que
+     * ya tenga bloqueado), sin esperar amonestaciones. Queda una sanción
+     * (direct) ligada a su suspensión, con el motivo y la foto; no cambia las
+     * amonestaciones acumuladas de la placa.
+     *
+     * @param  array<int, int|string>  $vehicleIds
+     * @return array{sanctions: Collection<int, DrawSanction>, suspensions: Collection<int, DrawBlock>}
+     */
+    public function sanctionDirectly(array $vehicleIds, string $reason, ?string $photoPath, int $days, User $user): array
+    {
+        return DB::transaction(function () use ($vehicleIds, $reason, $photoPath, $days, $user) {
+            ['vehicles' => $vehicles, 'suspend' => $suspend] = $this->suspensionContext($vehicleIds, $user);
+
+            $sanctions = new Collection;
+            $suspensions = new Collection;
+            foreach ($vehicles as $vehicle) {
+                $block = $suspend($vehicle, $days, DrawSanction::DIRECT_LABEL.': '.$reason);
+                $sanctions->push(DrawSanction::create([
+                    'vehicle_id' => $vehicle->id,
+                    'reason' => $reason,
+                    'photo_path' => $photoPath,
+                    'draw_block_id' => $block->id,
+                    'direct' => true,
+                    'created_by' => $user->id,
+                ]));
+                $suspensions->push($block);
+            }
+
+            return ['sanctions' => $sanctions, 'suspensions' => $suspensions];
+        }, 3);
+    }
+
+    /**
+     * Lo que necesitan sanction() y sanctionDirectly(), dentro de su
+     * transacción: las placas (FOR UPDATE: dos sanciones a la vez a la misma
+     * placa no generan dos suspensiones en los mismos días) y una función que
+     * suspende una placa N días de sorteo con un motivo, en sus días libres
+     * (lo que ya tiene bloqueado o suspendido no cuenta: la suspensión se suma),
+     * a nombre de $user.
+     *
+     * @param  array<int, int|string>  $vehicleIds
+     * @return array{vehicles: Collection<int, Vehicle>, suspend: \Closure(Vehicle, int, string): DrawBlock}
+     */
+    private function suspensionContext(array $vehicleIds, User $user): array
+    {
+        $vehicles = Vehicle::whereIn('id', array_map('intval', $vehicleIds))->orderBy('plate')->lockForUpdate()->get(['id', 'plate']);
+
+        $lastDate = Draw::active()->max('date');
+        $lastDate = $lastDate ? Carbon::parse($lastDate)->toDateString() : null;
+        $today = Carbon::today();
+        $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS + self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
+        $suspend = function (Vehicle $vehicle, int $days, string $reason) use ($today, $lastDate, $holidays, $user): DrawBlock {
+            $blocks = DrawBlock::active()->where('vehicle_id', $vehicle->id)->with('exceptions')->get();
+            $dates = self::suspensionDates($today, $lastDate, $holidays, $days,
+                alreadyBlocked: fn (string $date) => $blocks->contains(fn (DrawBlock $b) => $b->appliesOn($date)));
+
+            return DrawBlock::create([
+                'vehicle_id' => $vehicle->id,
+                'kind' => DrawBlock::KIND_SUSPENSION,
+                'reason' => Str::limit($reason, 252),
+                'starts_on' => $dates[0],
+                'ends_on' => end($dates),
+                'dates' => $dates,
+                'blocked_by' => $user->id,
+            ])->setRelation('vehicle', $vehicle);
+        };
+
+        return ['vehicles' => $vehicles, 'suspend' => $suspend];
     }
 
     /**

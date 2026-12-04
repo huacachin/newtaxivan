@@ -233,7 +233,7 @@
                 <button type="button" class="btn btn-outline-secondary" x-on:click="setVisible(false)">Ninguna</button>
             </div>
 
-            @include('draws._light_legend', ['plates' => $vehicles->pluck('plate', 'id')->union($blockedVehicles->pluck('plate', 'id')), 'rules' => $sanctionRules, 'canEditRules' => false])
+            @include('draws._light_legend', ['plates' => $vehicles->pluck('plate', 'id')->union($blockedVehicles->pluck('plate', 'id')), 'rules' => $sanctionRules])
 
             <div class="dm-list" x-ref="list">
                 @forelse($vehicles as $vehicle)
@@ -314,10 +314,16 @@
                                 x-on:click="hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('pickBlockModal')).show(), 350)">
                             <i class="ti ti-lock"></i> Bloquear placas
                         </button>
-                        <button type="button" class="btn btn-outline-danger w-100 mb-3 dm-big"
-                                x-on:click="hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
-                            <i class="ti ti-hand-stop"></i> Amonestar placas
-                        </button>
+                        <div class="d-flex gap-2 mb-3">
+                            <button type="button" class="btn btn-outline-warning flex-fill dm-big"
+                                    x-on:click="$dispatch('sanction-mode', 'warn'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
+                                <i class="ti ti-hand-stop"></i> Amonestar
+                            </button>
+                            <button type="button" class="btn btn-outline-danger flex-fill dm-big"
+                                    x-on:click="$dispatch('sanction-mode', 'direct'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
+                                <i class="ti ti-gavel"></i> Sancionar
+                            </button>
+                        </div>
                     @endif
                     @include('draws._kind_legend')
                     @if($blocks->isNotEmpty())

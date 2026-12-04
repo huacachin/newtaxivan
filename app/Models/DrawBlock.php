@@ -18,8 +18,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *  - range:      de starts_on a ends_on
  *  - dates:      solo los días de `dates` (starts_on/ends_on = el primero y el último)
  *  - suspension: como dates, pero lo pone el sistema solo al juntarse las
- *                sanciones (DrawSanction) que piden las reglas (SanctionRules,
- *                2 y 3 si no se cambian): N días de sorteo sin domingos
+ *                amonestaciones (DrawSanction) que piden las reglas
+ *                (SanctionRules): 1 día de sorteo con motivos distintos, 2 si
+ *                se repite uno (si no se cambian), sin domingos; o al sancionar
+ *                directamente, los días que se elijan (el motivo lo dice)
  *
  * Dentro del periodo se pueden desbloquear días sueltos (exceptions), cada uno
  * con su motivo. Levantarlo completo guarda unblocked_at/unblocked_by y el
@@ -51,7 +53,7 @@ class DrawBlock extends Model
 
     /** Nombre de cada tipo en listas, historial y leyenda (incluye la suspensión por sanciones). */
     public const KIND_NAMES = self::KIND_LABELS + [
-        self::KIND_SUSPENSION => 'Suspensión por amonestaciones',
+        self::KIND_SUSPENSION => 'Suspensión',
     ];
 
     /** Color del motivo según el tipo, en la lista de Placas bloqueadas (sin rojo, que ya marca otras cosas). */

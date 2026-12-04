@@ -1,5 +1,5 @@
 {{-- Leyenda de colores del motivo según el tipo de bloqueo (DrawBlock::KIND_COLORS) y, en el
-     historial ($withSanction), el de las sanciones. Estilos en línea: también se usa fuera de
+     historial ($withSanction), el de las amonestaciones (la sanción directa va con el de la suspensión). Estilos en línea: también se usa fuera de
      Sorteos (ficha del vehículo). --}}
 @php
     $legend = collect(\App\Models\DrawBlock::KIND_NAMES)->map(fn (string $name, string $kind) => [$name, \App\Models\DrawBlock::KIND_COLORS[$kind]]);

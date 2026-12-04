@@ -6,32 +6,30 @@ use App\Models\Headquarter;
 use App\Models\User;
 
 /**
- * Motivos de sanción de Sorteos por sucursal. Al sancionar se ofrecen los de
- * las sucursales asignadas a quien sanciona; el director, el gerente y los
- * administradores ven los de todas. Siempre se puede escribir otro motivo.
+ * Motivos de amonestación y sanción de Sorteos por sucursal. Al amonestar o
+ * sancionar se ofrecen los de las sucursales asignadas a quien lo hace; el
+ * director, el gerente y los administradores ven los de todas. Siempre se
+ * puede escribir otro motivo.
  *
- * La lista la dio el cliente (Sanciones.docx, 27/11/2026). Las sucursales van
- * por su nombre en minúsculas, como las reglas de precio de Salidas.
+ * La lista la dio el cliente (Sanciones.docx, 27/11/2026; renovada el
+ * 04/12/2026). Las sucursales van por su nombre en minúsculas, como las
+ * reglas de precio de Salidas.
  */
 class SanctionReasons
 {
     /** @var array<string, list<string>> */
     public const BY_STOP = [
         'huaycan' => [
-            'No tomarse selfie y enviar al grupo de WhatsApp',
-            'Ingreso con el vehículo sucio',
-            'Cond. mal uniformado',
+            'Vehículo sucio',
+            'Cond. Mal uniformado',
             'Preferencia impuntual',
-            'Ingresar sin que le corresponda',
-            'No salir con los pasajeros indicados H.',
-            'Por no pagar retraso',
-            'Por no pagar deuda',
-            'Por no pagar salida G.',
+            'Ingresar sin que lo corresponda',
+            'No salir con los pasajeros indicados',
+            'Conductores que no ingresan C.N.A.V.',
         ],
         'h.gamarra' => [
-            'No salir en 30 min. o 5 a 6 pax. G.',
-            'G. 1, 2 y 3 en caso regresa',
-            'Veh. no quiere salir cuando no hay veh.',
+            'No salir en 30 min 1,2 y 3. 5-6 Psj.',
+            'No quiere salir cuando no hay veh.',
         ],
     ];
 

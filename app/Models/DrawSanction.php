@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Storage;
  * reglas (App\Services\SanctionRules) la placa se suspende sola
  * (DrawService::sanction); las que la generaron quedan con draw_block_id. Se
  * ve en el historial de la placa.
+ *
+ * La sanción directa (direct = true, DrawService::sanctionDirectly) suspende
+ * en el acto: nace ya ligada a su suspensión y no cuenta como acumulada.
  */
 class DrawSanction extends Model
 {
@@ -26,9 +29,16 @@ class DrawSanction extends Model
 
     public const COLOR = '#475569';
 
+    /** Nombre de la sanción directa; su motivo va con el color de la suspensión. */
+    public const DIRECT_LABEL = 'Sanción directa';
+
     protected $auditModule = 'Sorteos - Amonestaciones';
 
-    protected $fillable = ['vehicle_id', 'reason', 'photo_path', 'draw_block_id', 'created_by'];
+    protected $fillable = ['vehicle_id', 'reason', 'photo_path', 'draw_block_id', 'direct', 'created_by'];
+
+    protected $casts = [
+        'direct' => 'boolean',
+    ];
 
     public function vehicle(): BelongsTo
     {
@@ -46,10 +56,10 @@ class DrawSanction extends Model
         return $this->belongsTo(DrawBlock::class, 'draw_block_id');
     }
 
-    /** Acumuladas: todavía no generaron una suspensión. */
+    /** Amonestaciones acumuladas: todavía no generaron una suspensión (nunca una sanción directa). */
     public function scopePending(Builder $q): Builder
     {
-        return $q->whereNull('draw_block_id');
+        return $q->whereNull('draw_block_id')->where('direct', false);
     }
 
     public function photoUrl(): ?string
