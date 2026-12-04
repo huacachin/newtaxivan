@@ -280,11 +280,13 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
         foreach ($vehicles as $v) {
             $retired = PaymentReportVehicles::retiredLabel($v);
             $until   = PaymentReportVehicles::owesUntil($v);   // de baja: debe solo los días anteriores
+            $from    = PaymentReportVehicles::owesFrom($v, $start); // ingresó en el mes: debe desde su ingreso
             $map[(int)$v->id] = [
                 'order'           => $retired ? '' : (string)($v->sort_order ?? ''),
                 'plate'           => (string)$v->plate.($retired ? " ({$retired})" : ''),
                 'until'           => $until,
-                'laborable'       => $until ? PaymentReportVehicles::laborableDays($start, $until) : $laborables,
+                'from'            => $from,
+                'laborable'       => $until || $from ? PaymentReportVehicles::laborableDays($start, $until, $from) : $laborables,
                 'condition'       => (string)($v->condition ?? ''),
                 'prev_debt'       => 0.0,
                 'prev_exonerated' => 0.0,
@@ -396,6 +398,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
             $paidTotal = (float)$row['month_amount'];
             $kt        = (int)$row['dt_days'];
             $until     = $row['until'];
+            $from      = $row['from'];
 
             if ($cond === 'EX') {
                 $row['tdebt'] = 0.0;
@@ -411,6 +414,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                         ->whereIn('date', $depDates)
                         ->whereRaw("DAYOFWEEK(`date`) <> 1")
                         ->when($until, fn ($w) => $w->where('date', '<', $until))
+                        ->when($from, fn ($w) => $w->where('date', '>=', $from))
                         ->sum('amount');
                     $row['tdebt'] = round(max(0.0, $costOnDepDays - $paidTotal), 2);
                 }
@@ -421,7 +425,8 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
                     ->whereRaw("DAYOFWEEK(`date`) <> 1")
-                    ->when($until, fn ($w) => $w->where('date', '<', $until));
+                    ->when($until, fn ($w) => $w->where('date', '<', $until))
+                    ->when($from, fn ($w) => $w->where('date', '>=', $from));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
@@ -452,7 +457,8 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
                     ->whereRaw("DAYOFWEEK(`date`) <> 1")
-                    ->when($until, fn ($w) => $w->where('date', '<', $until));
+                    ->when($until, fn ($w) => $w->where('date', '<', $until))
+                    ->when($from, fn ($w) => $w->where('date', '>=', $from));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
@@ -480,6 +486,7 @@ class PaymentsMonthlyExport implements FromArray, WithHeadings, WithEvents, With
                 'order'           => '',
                 'plate'           => $plate,
                 'until'           => null,
+                'from'            => null,
                 'laborable'       => $laborables,
                 'condition'       => '',
                 'prev_debt'       => 0.0,

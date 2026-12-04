@@ -94,6 +94,7 @@ class Monthly extends Component
                 'plate'            => (string)$v->plate,
                 'retired'          => $retired,                                 // "BAJA 27/11" o null
                 'until'            => PaymentReportVehicles::owesUntil($v),      // de baja: debe solo los días anteriores
+                'from'             => PaymentReportVehicles::owesFrom($v, $start), // ingresó en el mes: debe desde su ingreso
                 'condition'        => (string)($v->condition ?? ''),
                 // Deuda mes anterior (debt_days)
                 'prev_debt'        => 0.0,
@@ -144,6 +145,7 @@ class Monthly extends Component
                     'plate'            => $plate,
                     'retired'          => null,
                     'until'            => null,
+                    'from'             => null,
                     'condition'        => '',
                     'prev_debt'        => 0.0,
                     'prev_exonerated'  => 0.0,
@@ -157,9 +159,11 @@ class Monthly extends Component
             }
         }
 
-        // Totales + DNT (el de baja cuenta solo los días laborables anteriores a su baja)
+        // Totales + DNT (el de baja cuenta solo los días laborables anteriores a su baja; el que ingresó en el mes, desde su ingreso)
         foreach ($this->rows as $vid => &$row) {
-            $row['laborable'] = empty($row['until']) ? $this->laborableDays : PaymentReportVehicles::laborableDays($start, $row['until']);
+            $row['laborable'] = empty($row['until']) && empty($row['from'])
+                ? $this->laborableDays
+                : PaymentReportVehicles::laborableDays($start, $row['until'] ?: null, $row['from'] ?: null);
             $row['dnt_days'] = max(0, $row['laborable'] - (int)$row['dt_days']);
 
             $this->sumPrevDebt       += (float)$row['prev_debt'];
@@ -326,9 +330,10 @@ class Monthly extends Component
             $cond = strtoupper(trim($row['condition'] ?? ''));
             $paidTotal = (float)$row['month_amount'];
             $kt = (int)$row['dt_days'];
-            // De baja: debe solo los días anteriores a su baja
+            // De baja: debe solo los días anteriores a su baja; si ingresó en el mes, desde su ingreso
             $until = $row['until'] ?? null;
-            $laborable = $until ? PaymentReportVehicles::laborableDays($start, $until) : $this->laborableDays;
+            $from = $row['from'] ?? null;
+            $laborable = $until || $from ? PaymentReportVehicles::laborableDays($start, $until, $from) : $this->laborableDays;
 
             if ($cond === 'EX') {
                 $row['tdebt'] = 0.0;
@@ -345,6 +350,7 @@ class Monthly extends Component
                         ->whereIn('date', $depDates)
                         ->whereRaw("DAYOFWEEK(`date`) <> 1")
                         ->when($until, fn ($w) => $w->where('date', '<', $until))
+                        ->when($from, fn ($w) => $w->where('date', '>=', $from))
                         ->sum('amount');
                     $row['tdebt'] = round(max(0.0, $costOnDepDays - $paidTotal), 2);
                 }
@@ -356,7 +362,8 @@ class Monthly extends Component
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
                     ->whereRaw("DAYOFWEEK(`date`) <> 1")
-                    ->when($until, fn ($w) => $w->where('date', '<', $until));
+                    ->when($until, fn ($w) => $w->where('date', '<', $until))
+                    ->when($from, fn ($w) => $w->where('date', '>=', $from));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }
@@ -389,7 +396,8 @@ class Monthly extends Component
                     ->whereYear('date', $start->year)
                     ->whereMonth('date', $start->month)
                     ->whereRaw("DAYOFWEEK(`date`) <> 1")
-                    ->when($until, fn ($w) => $w->where('date', '<', $until));
+                    ->when($until, fn ($w) => $w->where('date', '<', $until))
+                    ->when($from, fn ($w) => $w->where('date', '>=', $from));
                 if (!empty($paidDates)) {
                     $q->whereNotIn('date', $paidDates);
                 }

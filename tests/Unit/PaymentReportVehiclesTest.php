@@ -66,4 +66,28 @@ class PaymentReportVehiclesTest extends TestCase
         // Baja después del mes: cuenta el mes completo
         $this->assertSame(25, PaymentReportVehicles::laborableDays($november, '2026-12-31'));
     }
+
+    public function test_a_vehicle_that_entered_during_the_month_owes_from_its_entry(): void
+    {
+        $november = CarbonImmutable::create(2026, 11, 1);
+
+        // Como DCK353: ingresó el martes 24/11
+        $this->assertSame('2026-11-24', PaymentReportVehicles::owesFrom((object) ['entry_date' => '2026-11-24 00:00:00'], $november));
+        // Ya estaba desde antes, desde el día 1 o sin fecha: debe todo el mes
+        $this->assertNull(PaymentReportVehicles::owesFrom((object) ['entry_date' => '2025-03-10'], $november));
+        $this->assertNull(PaymentReportVehicles::owesFrom((object) ['entry_date' => '2026-11-01'], $november));
+        $this->assertNull(PaymentReportVehicles::owesFrom((object) ['entry_date' => null], $november));
+    }
+
+    public function test_a_vehicle_that_entered_during_the_month_counts_only_the_days_since_its_entry(): void
+    {
+        $november = CarbonImmutable::create(2026, 11, 1);
+
+        // Ingreso el 24: del 24 al 30 sin el domingo 29
+        $this->assertSame(6, PaymentReportVehicles::laborableDays($november, null, '2026-11-24'));
+        // Ingreso el 24 y baja el 28: 24, 25, 26 y 27
+        $this->assertSame(4, PaymentReportVehicles::laborableDays($november, '2026-11-28', '2026-11-24'));
+        // Ingresó en un mes posterior: ningún día de este mes
+        $this->assertSame(0, PaymentReportVehicles::laborableDays(CarbonImmutable::create(2026, 10, 1), null, '2026-11-24'));
+    }
 }
