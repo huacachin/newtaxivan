@@ -51,7 +51,6 @@ class CreateExpense extends Component
     public function mount(): void
     {
         $this->date  = now()->toDateString();
-        $this->in_charge = auth()->user()?->username ?? '';
         $this->loadExpenseSuggestions();
         $this->refreshConcepts();
         $this->loadControladores();
