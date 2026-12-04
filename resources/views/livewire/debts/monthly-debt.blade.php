@@ -363,17 +363,23 @@
                     </div>
 
                     <div class="modal-body">
-                        <label class="form-label mb-1" for="plateListText">Copia la columna Placa del Excel y pégala aquí (una por línea)</label>
+                        <label class="form-label mb-1" for="plateListText">
+                            Copia la columna Placa del Excel y pégala aquí (una por línea){{ $canExonerate ? ', o las columnas Placa y Monto' : '' }}
+                        </label>
                         <textarea id="plateListText" class="form-control form-control-sm font-monospace" rows="10"
-                                  maxlength="{{ \App\Services\PastedPlates::TEXT_MAX }}" placeholder="D0B155&#10;C7Y732&#10;BJY422 (BAJA 27/11)"
+                                  maxlength="{{ \App\Services\PastedPlates::TEXT_MAX }}"
+                                  placeholder="{{ $canExonerate ? "D0B155    45\nC7Y732    45\nBJY422 (BAJA 27/11)    75" : "D0B155\nC7Y732\nBJY422 (BAJA 27/11)" }}"
                                   x-init="$el.focus()" wire:model="plateListText"></textarea>
                         @error('plateListText') <span class="title-modules">{{ $message }}</span> @enderror
+                        @if($canExonerate)
+                            <small class="d-block text-muted mt-1">Si cada placa trae su monto, al filtrar se abre “Exonerar” con esos montos para que los revises.</small>
+                        @endif
 
                         <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cleanPlateList">
-                                <i class="ti ti-eraser f-s-12"></i> Dejar solo las placas
+                                <i class="ti ti-eraser f-s-12"></i> Limpiar texto
                             </button>
-                            <small class="text-muted">Borra lo que va entre paréntesis, como “(BAJA 27/11)”. Si no lo borras, igual se ignora al filtrar.</small>
+                            <small class="text-muted">Deja cada placa con su monto y borra lo que va entre paréntesis, como “(BAJA 27/11)”. Si no lo borras, igual se ignora.</small>
                         </div>
                     </div>
 
@@ -447,7 +453,20 @@
                                     </div>
                                 @endif
                             </div>
+                            @if($bulkMode === \App\Livewire\Debts\MonthlyDebt::BULK_MODE_PASTED)
+                                <small class="d-block mt-1" style="color:#0369a1">
+                                    <i class="ti ti-clipboard-check"></i> Montos tomados de lo pegado. Si eliges una de estas opciones, se reemplazan.
+                                </small>
+                            @endif
                         </div>
+
+                        @if($bulkNotes)
+                            <div class="alert alert-warning py-2 small mb-3">
+                                @foreach($bulkNotes as $note)
+                                    <div>{{ $note }}</div>
+                                @endforeach
+                            </div>
+                        @endif
 
                         <style>
                             /* Monto a exonerar mayor que el pendiente (ver x-data de cada fila) */

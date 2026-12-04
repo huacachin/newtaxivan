@@ -77,6 +77,13 @@ class MonthlyDebt extends Component
     /** @var list<string> Motivos más usados, para sugerirlos */
     public array $bulkReasons = [];
 
+    /** Modo de la vista previa cuando los montos vienen de lo pegado (ninguna opción marcada). */
+    public const BULK_MODE_PASTED = 'pasted';
+
+    /** @var list<string> Avisos de lo pegado que no entró a la exoneración (sin pendiente, sin monto...) */
+    #[Locked]
+    public array $bulkNotes = [];
+
     /** @var list<array{id: string, plates: int, total: float, at: string, reason: string, user: string}> Tandas del mes */
     public array $batches = [];
 
@@ -157,6 +164,7 @@ class MonthlyDebt extends Component
         }
 
         $this->resetErrorBag();
+        $this->bulkNotes = [];
         // Empieza en 0 por placa: el monto de cada una se escribe (o se elige "Todo el pendiente")
         $this->bulkMode = MassExoneration::MODE_FIXED;
         $this->bulkAmount = null;
@@ -167,10 +175,58 @@ class MonthlyDebt extends Component
         $this->bulkOpen = true;
     }
 
+    /**
+     * Abre la vista previa con los montos pegados (columnas Placa y Monto):
+     * las placas de la tabla que traen monto y tienen pendiente, cada una con
+     * su monto. Avisa de las que se quedan fuera.
+     *
+     * @param  array<string, float>  $amounts  placa => monto (PastedPlates::amounts)
+     */
+    private function openBulkWithAmounts(array $amounts): void
+    {
+        $withPending = [];
+        $noPending = [];
+        $noAmount = [];
+        foreach ($this->rows as $row) {
+            $hasPending = round((float) $row['pending'], 2) > 0;
+            if (! isset($amounts[PastedPlates::key((string) $row['plate'])])) {
+                if ($hasPending) {
+                    $noAmount[] = $row['plate'];
+                }
+            } elseif ($hasPending) {
+                $withPending[] = (string) $row['id'];
+            } else {
+                $noPending[] = $row['plate'];
+            }
+        }
+
+        $month = ($this->months[$this->month] ?? '').' '.$this->year;
+        if ($withPending === []) {
+            $this->dispatch('errorAlert', ['message' => "Ninguna de las placas pegadas con monto tiene deuda pendiente en {$month}."]);
+
+            return;
+        }
+
+        $this->selected = $withPending;
+        $this->openBulk();
+        $this->bulkMode = self::BULK_MODE_PASTED;
+        foreach ($this->bulkRows as $i => $row) {
+            $this->bulkRows[$i]['amount'] = number_format($amounts[PastedPlates::key($row['plate'])] ?? 0, 2, '.', '');
+        }
+
+        $notInTable = array_values(array_intersect($this->plateListMissing, array_keys($amounts)));
+        $this->bulkNotes = array_values(array_filter([
+            $noPending ? 'Sin deuda pendiente, no entran: '.implode(', ', $noPending).'.' : null,
+            $noAmount ? 'Sin monto en lo pegado, no entran: '.implode(', ', $noAmount).'.' : null,
+            $notInTable ? "No están en la tabla de {$month}: ".implode(', ', $notInTable).'.' : null,
+        ]));
+    }
+
     public function closeBulk(): void
     {
         $this->bulkOpen = false;
         $this->bulkRows = [];
+        $this->bulkNotes = [];
         $this->resetErrorBag();
     }
 
@@ -192,6 +248,10 @@ class MonthlyDebt extends Component
     /** Propone el monto de cada placa según el modo elegido (pisa lo escrito a mano). */
     private function fillBulkAmounts(): void
     {
+        if ($this->bulkMode === self::BULK_MODE_PASTED) {
+            return; // los montos pegados no se pisan hasta elegir una opción
+        }
+
         $amount = self::toNumber($this->bulkAmount);
         $days = (int) self::toNumber($this->bulkDays);
 
@@ -278,11 +338,13 @@ class MonthlyDebt extends Component
     }
 
     // ======= Placas pegadas =======
-    /** Abre el cuadro de pegar con la lista vigente, para cambiarla. */
+    /** Abre el cuadro de pegar con lo último pegado (o la lista vigente), para cambiarlo. */
     public function openPlateList(): void
     {
         $this->resetErrorBag('plateListText');
-        $this->plateListText = implode("\n", $this->plateList);
+        if (trim($this->plateListText) === '') {
+            $this->plateListText = implode("\n", $this->plateList);
+        }
         $this->plateListOpen = true;
     }
 
@@ -292,14 +354,18 @@ class MonthlyDebt extends Component
         $this->resetErrorBag('plateListText');
     }
 
-    /** Deja en el cuadro solo las placas, una por línea (quita "(BAJA 27/11)" y lo demás). */
+    /** Deja en el cuadro cada placa en su línea, con su monto si lo trae (quita "(BAJA 27/11)" y lo demás). */
     public function cleanPlateList(): void
     {
         $this->resetErrorBag('plateListText');
-        $this->plateListText = implode("\n", PastedPlates::parse($this->plateListText));
+        $this->plateListText = PastedPlates::clean($this->plateListText);
     }
 
-    /** Filtra la tabla por las placas pegadas (reemplaza la búsqueda de una placa). */
+    /**
+     * Filtra la tabla por las placas pegadas (reemplaza la búsqueda de una
+     * placa). Si traen monto, a quien puede exonerar le abre la exoneración
+     * con esos montos.
+     */
     public function applyPlateList(): void
     {
         $this->validate(['plateListText' => 'max:'.PastedPlates::TEXT_MAX], [], ['plateListText' => 'lista de placas']);
@@ -315,6 +381,11 @@ class MonthlyDebt extends Component
         $this->search = '';
         $this->plateListOpen = false;
         $this->loadData();
+
+        $amounts = PastedPlates::amounts($this->plateListText);
+        if ($amounts !== [] && $this->canExonerate()) {
+            $this->openBulkWithAmounts($amounts);
+        }
     }
 
     public function clearPlateList(): void
