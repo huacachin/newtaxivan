@@ -315,11 +315,11 @@
                             <i class="ti ti-lock"></i> Bloquear placas
                         </button>
                         <div class="d-flex gap-2 mb-3">
-                            <button type="button" class="btn btn-outline-warning flex-fill dm-big"
+                            <button type="button" class="btn btn-warning text-dark fw-bold flex-fill dm-big shadow-sm"
                                     x-on:click="$dispatch('sanction-mode', 'warn'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
                                 <i class="ti ti-hand-stop"></i> Amonestar
                             </button>
-                            <button type="button" class="btn btn-outline-danger flex-fill dm-big"
+                            <button type="button" class="btn btn-danger fw-bold flex-fill dm-big shadow-sm"
                                     x-on:click="$dispatch('sanction-mode', 'direct'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
                                 <i class="ti ti-gavel"></i> Sancionar
                             </button>

@@ -717,17 +717,18 @@
                             @unless($canUnblockAll)
                                 <div class="mt-1"><i class="ti ti-alert-circle"></i> Como controlador solo puedes desbloquear los bloqueos que pusiste tú hoy; los demás los quita el director, el gerente o el administrador.</div>
                             @endunless
-                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                                <button type="button" class="btn btn-sm btn-outline-warning"
+                            {{-- Sólidos y grandes: con borde solo casi no se veían --}}
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                <button type="button" class="btn btn-warning text-dark fw-bold px-4 shadow-sm"
                                         x-on:click="$dispatch('sanction-mode', 'warn'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
                                     <i class="ti ti-hand-stop"></i> Amonestar placas
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                <button type="button" class="btn btn-danger fw-bold px-4 shadow-sm"
                                         x-on:click="$dispatch('sanction-mode', 'direct'); hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
                                     <i class="ti ti-gavel"></i> Sancionar placas
                                 </button>
-                                <span class="text-muted">Amonestar no bloquea: es una llamada de atención. Pero {{ \App\Services\SanctionRules::ruleSentence($sanctionRules) }} (sin domingos). Sancionar suspende en el acto los días que elijas. La regla la cambian el director, el gerente y los administradores en Configuración.</span>
                             </div>
+                            <div class="text-muted mt-2">Amonestar no bloquea: es una llamada de atención. Pero {{ \App\Services\SanctionRules::ruleSentence($sanctionRules) }} (sin domingos). Sancionar suspende en el acto los días que elijas. La regla la cambian el director, el gerente y los administradores en Configuración.</div>
                         @else
                             Solo el director, el gerente, los administradores y los controladores pueden bloquear y amonestar placas. Desbloquear: el director, el gerente y los administradores (los controladores, solo los bloqueos que pusieron ellos mismos hoy).
                         @endif
