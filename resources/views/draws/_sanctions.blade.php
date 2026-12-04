@@ -5,8 +5,10 @@
      Se usa en el modal de Sorteos (grilla y celular) y en la ficha del vehículo. --}}
 @use('App\Models\DrawBlock')
 @use('App\Models\DrawSanction')
+@use('App\Services\SanctionRules')
 @php
     $sanctions = DrawSanction::historyFor($vehicle->id);
+    $rules = SanctionRules::current();
     // Posición de cada sanción acumulada (1 de 2…), de la más vieja a la más nueva
     $pendingPosition = $sanctions->whereNull('draw_block_id')->sortBy('id')->values()->pluck('id')->flip()->map(fn (int $i) => $i + 1);
     // Juntas por fecha; en el mismo segundo, cada suspensión va justo encima de la sanción que la generó
@@ -23,17 +25,22 @@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
     <span class="badge bg-light text-dark border">COD {{ $vehicle->sort_order ?? '—' }}</span>
     <span class="badge bg-dark">{{ $vehicle->plate }}</span>
+    @php
+        $pendingCount = $sanctions->whereNull('draw_block_id')->count();
+        $isSuspended = $history->contains(fn (DrawBlock $block) => $block->kind === DrawBlock::KIND_SUSPENSION && $block->status() === DrawBlock::STATUS_ACTIVE);
+    @endphp
+    @include('draws._light', ['light' => ['light' => SanctionRules::light($pendingCount, $rules['strikes'], $isSuspended), 'pending' => $pendingCount, 'suspended' => $isSuspended], 'rules' => $rules])
     @if($vehicle->driver?->name)
         <span class="text-muted" title="{{ $vehicle->driver->name }}">{{ \App\Services\DrawService::firstName($vehicle->driver->name) }}</span>
     @endif
     <span class="text-muted ms-auto">
-        {{ $history->count() }} {{ $history->count() === 1 ? 'bloqueo' : 'bloqueos' }} y {{ $sanctions->count() }} {{ $sanctions->count() === 1 ? 'sanción' : 'sanciones' }}, de lo más reciente a lo más antiguo.
+        {{ $history->count() }} {{ $history->count() === 1 ? 'bloqueo' : 'bloqueos' }} y {{ $sanctions->count() }} {{ $sanctions->count() === 1 ? 'amonestación' : 'amonestaciones' }}, de lo más reciente a lo más antiguo.
     </span>
 </div>
 @if($pendingPosition->isNotEmpty())
     <div class="alert alert-warning small py-2 mb-2">
-        <i class="ti ti-alert-triangle"></i> Tiene <b>{{ $pendingPosition->count() }} de {{ DrawSanction::SANCTIONS_TO_SUSPEND }}</b> sanciones acumuladas:
-        con {{ DrawSanction::SANCTIONS_TO_SUSPEND - $pendingPosition->count() }} más se suspende {{ DrawSanction::SUSPENSION_DAYS }} días de sorteo.
+        <i class="ti ti-alert-triangle"></i> Tiene <b>{{ $pendingPosition->count() }} de {{ $rules['strikes'] }}</b> amonestaciones acumuladas:
+        con {{ max($rules['strikes'] - $pendingPosition->count(), 1) }} más se suspende {{ $rules['days'] }} {{ $rules['days'] === 1 ? 'día' : 'días' }} de sorteo.
     </div>
 @endif
 @include('draws._kind_legend', ['withSanction' => true])
@@ -49,7 +56,7 @@
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td class="dr-date">{{ $sanction->created_at->format('d/m/Y H:i') }}</td>
                     <td>{{ DrawBlock::userLabel($sanction->createdBy) }}</td>
-                    <td><i class="ti ti-gavel"></i> {{ DrawSanction::LABEL }}</td>
+                    <td><i class="ti ti-hand-stop"></i> {{ DrawSanction::LABEL }}</td>
                     <td style="white-space: normal;">
                         @if($sanction->block)
                             Generó la suspensión: {{ $sanction->block->periodLabel() }}
@@ -60,14 +67,14 @@
                     <td style="white-space: normal;">
                         <span class="fw-semibold" style="color: {{ DrawSanction::COLOR }};">{{ $sanction->reason }}</span>
                         @if($url = $sanction->photoUrl())
-                            <div><a href="{{ $url }}" target="_blank" rel="noopener" class="dr-photo" title="Ver foto"><img src="{{ $url }}" alt="Foto de la sanción" loading="lazy"></a></div>
+                            <div><a href="{{ $url }}" target="_blank" rel="noopener" class="dr-photo" title="Ver foto"><img src="{{ $url }}" alt="Foto de la amonestación" loading="lazy"></a></div>
                         @endif
                     </td>
                     <td style="white-space: normal;">
                         @if($sanction->draw_block_id)
                             <span class="badge" style="background: {{ DrawBlock::KIND_COLORS[DrawBlock::KIND_SUSPENSION] }};">Suspendida</span>
                         @elseif(isset($pendingPosition[$sanction->id]))
-                            <span class="badge bg-warning text-dark">Acumulada {{ $pendingPosition[$sanction->id] }} de {{ DrawSanction::SANCTIONS_TO_SUSPEND }}</span>
+                            <span class="badge bg-warning text-dark">Acumulada {{ $pendingPosition[$sanction->id] }} de {{ $rules['strikes'] }}</span>
                         @endif
                     </td>
                 </tr>
@@ -101,7 +108,7 @@
                 </tr>
             @endif
         @empty
-            <tr><td colspan="7" class="text-center text-muted">Esta placa no tiene bloqueos ni sanciones registradas.</td></tr>
+            <tr><td colspan="7" class="text-center text-muted">Esta placa no tiene bloqueos ni amonestaciones registradas.</td></tr>
         @endforelse
         </tbody>
     </table>

@@ -10,27 +10,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Sanción de una placa en Sorteos (una falta), con motivo y foto opcional.
- * Cada SANCTIONS_TO_SUSPEND sanciones acumuladas (sin suspensión todavía) la
- * placa se suspende sola (DrawService::sanction); las que la generaron quedan
- * con draw_block_id. Se ve en el historial de la placa.
+ * Amonestación de una placa en Sorteos (una falta, en el código "sanción"),
+ * con motivo y foto opcional; sola no bloquea.
+ * Al juntar las sanciones acumuladas (sin suspensión todavía) que piden las
+ * reglas (App\Services\SanctionRules) la placa se suspende sola
+ * (DrawService::sanction); las que la generaron quedan con draw_block_id. Se
+ * ve en el historial de la placa.
  */
 class DrawSanction extends Model
 {
     use Auditable;
 
-    /** Sanciones acumuladas que generan una suspensión. */
-    public const SANCTIONS_TO_SUSPEND = 2;
-
-    /** Días de sorteo que dura la suspensión. */
-    public const SUSPENSION_DAYS = 3;
-
     /** Nombre y color del motivo en el historial (sin rojo, como los bloqueos). */
-    public const LABEL = 'Sanción';
+    public const LABEL = 'Amonestación';
 
     public const COLOR = '#475569';
 
-    protected $auditModule = 'Sorteos - Sanciones';
+    protected $auditModule = 'Sorteos - Amonestaciones';
 
     protected $fillable = ['vehicle_id', 'reason', 'photo_path', 'draw_block_id', 'created_by'];
 

@@ -1,6 +1,6 @@
 {{-- Sorteos en el celular (Draws\Mobile): por día, sin grilla. Día pendiente = tarjetas con
      interruptor + "Sortear" fijo abajo; día sorteado = orden de salida y Compartir PDF.
-     Bloquear, desbloquear (placa o día), sancionar e historial usan las mismas acciones que la grilla. --}}
+     Bloquear, desbloquear (placa o día), amonestar e historial usan las mismas acciones que la grilla. --}}
 @push('styles')
     <style>
         .quick-access, .go-top { display: none !important; }
@@ -233,6 +233,8 @@
                 <button type="button" class="btn btn-outline-secondary" x-on:click="setVisible(false)">Ninguna</button>
             </div>
 
+            @include('draws._light_legend', ['plates' => $vehicles->pluck('plate', 'id')->union($blockedVehicles->pluck('plate', 'id')), 'rules' => $sanctionRules, 'canEditRules' => false])
+
             <div class="dm-list" x-ref="list">
                 @forelse($vehicles as $vehicle)
                     @php $nt = \App\Models\Vehicle::notWorkingBadge($vehicle->not_working_since); @endphp
@@ -244,7 +246,7 @@
                             <span class="dm-cod">cod {{ $vehicle->sort_order }}</span>
                         </span>
                         <span class="dm-who">
-                            <span class="dm-plate">{{ $vehicle->plate }}</span>
+                            <span class="dm-plate">{{ $vehicle->plate }} @include('draws._light', ['light' => \App\Services\SanctionRules::lightOf($lights, $vehicle->id), 'rules' => $sanctionRules])</span>
                             <span class="dm-driver">
                                 {{ \App\Services\DrawService::firstName($vehicle->driver?->name) ?: '—' }}
                                 @if($vehicle->condition) · {{ $vehicle->condition }} @endif
@@ -272,7 +274,7 @@
                         <div class="dm-card dm-card--locked" wire:key="locked-{{ $day }}-{{ $vehicle->id }}">
                             <span class="dm-cod">{{ $vehicle->sort_order }}</span>
                             <span class="dm-who">
-                                <span class="dm-plate"><i class="ti ti-lock"></i> {{ $vehicle->plate }}</span>
+                                <span class="dm-plate"><i class="ti ti-lock"></i> {{ $vehicle->plate }} @include('draws._light', ['light' => \App\Services\SanctionRules::lightOf($lights, $vehicle->id), 'rules' => $sanctionRules])</span>
                                 <span class="dm-driver">{{ $block->periodLabel() }} · {{ \App\Models\DrawBlock::userLabel($block->blockedBy) }}</span>
                                 <span class="dm-reason" style="color: {{ $block->kindColor() }};">{{ $block->reason }}</span>
                             </span>
@@ -314,7 +316,7 @@
                         </button>
                         <button type="button" class="btn btn-outline-danger w-100 mb-3 dm-big"
                                 x-on:click="hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
-                            <i class="ti ti-gavel"></i> Sancionar placas
+                            <i class="ti ti-hand-stop"></i> Amonestar placas
                         </button>
                     @endif
                     @include('draws._kind_legend')
@@ -387,7 +389,7 @@
                                        x-show="! q || $el.dataset.search.includes(q.toLowerCase())">
                                     <input type="checkbox" class="form-check-input" value="{{ $vehicle->id }}" x-model.number="picked">
                                     <span class="text-muted small" style="width: 30px;">{{ $vehicle->sort_order }}</span>
-                                    <span class="dm-who"><span class="dm-plate" style="font-size: 17px;">{{ $vehicle->plate }}</span>
+                                    <span class="dm-who"><span class="dm-plate" style="font-size: 17px;">{{ $vehicle->plate }} @include('draws._light', ['light' => \App\Services\SanctionRules::lightOf($lights, $vehicle->id), 'rules' => $sanctionRules])</span>
                                         <span class="dm-driver">{{ \App\Services\DrawService::firstName($vehicle->driver?->name) }}</span></span>
                                 </label>
                             @endforeach

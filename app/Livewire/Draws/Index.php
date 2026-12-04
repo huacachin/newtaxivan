@@ -6,15 +6,16 @@ use App\Models\Draw;
 use App\Models\DrawBlock;
 use App\Models\DrawBlockException;
 use App\Models\DrawEntry;
-use App\Models\DrawSanction;
 use App\Models\Holiday;
 use App\Models\Vehicle;
 use App\Services\DrawService;
 use App\Services\SanctionReasons;
+use App\Services\SanctionRules;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Renderless;
@@ -43,8 +44,11 @@ use Random\Randomizer;
  * tiene su historial de sanciones (clic en la placa).
  *
  * Sancionar placas (los mismos que bloquean): motivo y foto opcional. Al
- * juntar 2 sanciones la placa se suspende sola 3 días de sorteo, sin contar
- * domingos (DrawService::sanction).
+ * juntar las sanciones que piden las reglas (2 si no se cambian) la placa se
+ * suspende sola los días de sorteo que piden (3), sin contar domingos
+ * (DrawService::sanction). Las reglas las cambian el director, el gerente y
+ * los administradores (SanctionRules). Cada placa lleva su semáforo de
+ * sanciones: verde, ámbar o rojo (a una de la suspensión o suspendida).
  *
  * Simular llena el mes en pantalla sin guardar nada: cada día participan al
  * azar entre simMin y simMax vehículos y al resto se le quita el check. Se
@@ -573,8 +577,9 @@ class Index extends Component
 
     /**
      * Sanciona las placas marcadas con un mismo motivo y la foto (si se subió).
-     * La que junta 2 sanciones queda suspendida 3 días de sorteo y deja de
-     * estar marcada esos días. Devuelve true si se guardó.
+     * La que junta las sanciones que piden las reglas queda suspendida los
+     * días de sorteo que piden y deja de estar marcada esos días. Devuelve
+     * true si se guardó.
      *
      * @param  array<int, int|string>  $vehicleIds
      */
@@ -600,7 +605,7 @@ class Index extends Component
 
         $vehicles = Vehicle::active()->whereIn('id', array_map('intval', $vehicleIds))->pluck('id')->all();
         if (! $vehicles) {
-            $this->dispatch('errorAlert', ['message' => 'Marca al menos una placa para sancionar.']);
+            $this->dispatch('errorAlert', ['message' => 'Marca al menos una placa para amonestar.']);
 
             return false;
         }
@@ -614,10 +619,10 @@ class Index extends Component
         }
 
         $plates = Vehicle::whereIn('id', $sanctions->pluck('vehicle_id'))->orderBy('plate')->pluck('plate');
-        $message = 'Sancionadas ('.$plates->count().'): '.$plates->implode(', ').'.';
+        $message = 'Amonestadas ('.$plates->count().'): '.$plates->implode(', ').'.';
         if ($suspensions->isNotEmpty()) {
             // Cada placa con sus días: si ya tenía días bloqueados, la suspensión va en los siguientes libres
-            $message .= ' Con 2 sanciones quedan suspendidas: '.$suspensions->groupBy(fn (DrawBlock $block) => $block->periodLabel())
+            $message .= ' Juntaron '.SanctionRules::current()['strikes'].' amonestaciones y quedan suspendidas: '.$suspensions->groupBy(fn (DrawBlock $block) => $block->periodLabel())
                 ->map(fn ($group, string $days) => $group->pluck('vehicle.plate')->implode(', ').' ('.$days.')')->implode('; ').'.';
         }
         $this->dispatch('successAlert', ['message' => $message]);
@@ -628,6 +633,33 @@ class Index extends Component
     public function removeSanctionPhoto(): void
     {
         $this->reset('sanctionPhoto');
+    }
+
+    /**
+     * Cambia las reglas de sanción: cuántas sanciones suspenden y cuántos días
+     * de sorteo dura la suspensión. Solo el director, el gerente y los
+     * administradores. Vale para las próximas suspensiones. Devuelve true si
+     * se guardó.
+     */
+    public function saveSanctionRules(mixed $strikes, mixed $days): bool
+    {
+        abort_unless(SanctionRules::canEdit(auth()->user()), 403);
+
+        $validator = Validator::make(['strikes' => $strikes, 'days' => $days], SanctionRules::validationRules(), [], [
+            'strikes' => 'amonestaciones para suspender',
+            'days' => 'días de suspensión',
+        ]);
+        if ($validator->fails()) {
+            $this->dispatch('errorAlert', ['message' => $validator->errors()->first()]);
+
+            return false;
+        }
+
+        SanctionRules::save((int) $strikes, (int) $days);
+        $this->dispatch('successAlert', ['message' => 'Reglas guardadas: con '.(int) $strikes.' amonestaciones la placa se suspende '
+            .(int) $days.' '.((int) $days === 1 ? 'día' : 'días').' de sorteo. Vale para las próximas suspensiones; las que ya están se quedan como están.']);
+
+        return true;
     }
 
     /* ---------- Feriados ---------- */
@@ -795,6 +827,8 @@ class Index extends Component
         $rowPositions = array_flip(array_column($rows, 'id'));
         $blocks = $blocks->sortBy(fn (DrawBlock $b) => [$rowPositions[$b->vehicle_id] ?? PHP_INT_MAX, $b->starts_on])->values();
 
+        $rules = SanctionRules::current();
+
         return view('livewire.draws.index', [
             'days' => $days,
             'rows' => $rows,
@@ -823,7 +857,8 @@ class Index extends Component
                 : collect(),
             'sundayTest' => DrawService::sundayMode() === DrawService::SUNDAYS_TEST,
             ...$this->historyData(),
-            ...$this->sanctionData(),
+            ...$this->sanctionData($rules),
+            ...$this->lightData($rules),
             'canBlock' => $this->canBlock(),
             'annulledDraws' => $simulating ? collect() : Draw::whereNotNull('annulled_at')->whereBetween('date', [$from, $to])
                 ->with('drawnBy:id,name', 'annulledBy:id,name')->orderBy('annulled_at')->get(),
@@ -1001,28 +1036,44 @@ class Index extends Component
     }
 
     /**
-     * Datos del formulario "Sancionar placas": las placas, cuántas sanciones
-     * acumula cada una (sin suspensión todavía), los días que tocaría una
-     * suspensión si se generara ahora y los motivos que puede elegir quien
-     * sanciona, según sus sucursales (SanctionReasons).
+     * Datos del formulario "Sancionar placas": las placas, los días que
+     * tocaría una suspensión si se generara ahora y los motivos que puede
+     * elegir quien sanciona, según sus sucursales (SanctionReasons).
      *
-     * @return array{sanctionable: \Illuminate\Support\Collection<int, Vehicle>, pendingSanctions: \Illuminate\Support\Collection<int, int>, suspensionPreview: string, sanctionReasons: list<array{stop: string, reasons: list<string>}>}
+     * @param  array{strikes: int, days: int}  $rules
+     * @return array{sanctionable: \Illuminate\Support\Collection<int, Vehicle>, suspensionPreview: string, sanctionReasons: list<array{stop: string, reasons: list<string>}>}
      */
-    protected function sanctionData(): array
+    protected function sanctionData(array $rules): array
     {
         if (! $this->canBlock()) {
-            return ['sanctionable' => collect(), 'pendingSanctions' => collect(), 'suspensionPreview' => '', 'sanctionReasons' => []];
+            return ['sanctionable' => collect(), 'suspensionPreview' => '', 'sanctionReasons' => []];
         }
 
         $today = Carbon::today();
         $lastDate = Draw::active()->max('date');
-        $dates = DrawService::suspensionDates($today, $lastDate ? Carbon::parse($lastDate)->toDateString() : null, DrawService::holidaysAround($today));
+        $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(60)->toDateString());
+        $dates = DrawService::suspensionDates($today, $lastDate ? Carbon::parse($lastDate)->toDateString() : null, $holidays, $rules['days']);
 
         return [
             'sanctionable' => DrawService::gridVehicles()->with('driver:id,name')->get(['id', 'sort_order', 'plate', 'driver_id']),
-            'pendingSanctions' => DrawSanction::pending()->selectRaw('vehicle_id, count(*) as total')->groupBy('vehicle_id')->pluck('total', 'vehicle_id')->map(fn ($n) => (int) $n),
             'suspensionPreview' => implode(', ', array_map(fn (string $date) => DrawBlock::dayLabel($date), $dates)),
             'sanctionReasons' => SanctionReasons::forUser(auth()->user()),
+        ];
+    }
+
+    /**
+     * Reglas de sanción y semáforo de las placas (SanctionRules). Lo ven todos
+     * los que entran a Sorteos, puedan sancionar o no.
+     *
+     * @param  array{strikes: int, days: int}  $rules
+     * @return array{sanctionRules: array{strikes: int, days: int}, lights: array<int, array{light: string, pending: int, suspended: bool}>, canEditRules: bool}
+     */
+    protected function lightData(array $rules): array
+    {
+        return [
+            'sanctionRules' => $rules,
+            'lights' => SanctionRules::lights($rules['strikes']),
+            'canEditRules' => SanctionRules::canEdit(auth()->user()),
         ];
     }
 

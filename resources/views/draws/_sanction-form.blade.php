@@ -1,11 +1,12 @@
 {{-- Sancionar placas (Draws\Index::sanctionVehicles): se eligen las placas, el motivo y, si se
-     quiere, una foto. Cada 2 sanciones acumuladas la placa se suspende sola 3 días de sorteo
-     (sin domingos). Lo usan la grilla y el celular. La selección vive en Alpine; la foto sube
+     quiere, una foto. Al juntar las sanciones que piden las reglas ($sanctionRules, ver
+     App\Services\SanctionRules) la placa se suspende sola esos días de sorteo (sin domingos);
+     cada placa lleva su semáforo. Lo usan la grilla y el celular. La selección vive en Alpine; la foto sube
      con Livewire ($sanctionPhoto), achicada antes en el navegador (data-compress-image); mientras
      se procesa o sube, no se puede guardar (uploading).
      El motivo se elige de las listas de las sucursales de quien sanciona ($sanctionReasons, ver
      App\Services\SanctionReasons) o se escribe con "Otro motivo"; sin listas, solo se escribe.
-     Requiere $canBlock, $sanctionable, $pendingSanctions, $suspensionPreview, $sanctionReasons y $sanctionPhoto. --}}
+     Requiere $canBlock, $sanctionable, $lights, $sanctionRules, $suspensionPreview, $sanctionReasons y $sanctionPhoto. --}}
 @if($canBlock)
     @once
         @push('styles')
@@ -27,7 +28,6 @@
                 #sanctionModal .ds-reason:last-child { border-bottom: 0; }
                 #sanctionModal .ds-reason:has(input:checked) { background: #fff1f2; font-weight: 700; }
                 #sanctionModal .ds-reason .form-check-input { width: 22px !important; height: 22px !important; margin: 0 !important; flex: none; }
-                #sanctionModal .ds-count { flex: none; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #fef3c7; color: #92400e; text-align: center; line-height: 1.2; }
                 #sanctionModal .ds-photo-btn { flex: 1; min-height: 48px; border-radius: 12px; font-weight: 600; font-size: 15px !important;
                     display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; margin: 0; }
                 #sanctionModal .ds-preview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid #e2e8f0; object-fit: contain; background: #fff; }
@@ -58,12 +58,12 @@
         <div class="modal-dialog modal-dialog-scrollable modal-lg modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="ti ti-gavel"></i> Sancionar placas</h5>
+                    <h5 class="modal-title"><i class="ti ti-hand-stop"></i> Amonestar placas</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-warning small py-2 mb-3">
-                        <i class="ti ti-alert-triangle"></i> La placa que junte <b>2 sanciones</b> se suspende sola <b>3 días de sorteo</b>,
+                        <i class="ti ti-alert-triangle"></i> La amonestación es solo una llamada de atención: no bloquea. La placa que junte <b>{{ $sanctionRules['strikes'] }} amonestaciones</b> se suspende sola <b>{{ $sanctionRules['days'] }} {{ $sanctionRules['days'] === 1 ? 'día' : 'días' }} de sorteo</b>,
                         desde el próximo día sin sortear y sin contar domingos ni feriados.
                         @if($suspensionPreview)
                             Si se suspende ahora: <b>{{ $suspensionPreview }}</b>.
@@ -75,7 +75,6 @@
                     <input type="search" class="form-control ds-input mb-2" style="min-height: 44px;" placeholder="Buscar placa, COD o conductor" x-model="q">
                     <div class="bg-white rounded-3 border ds-list">
                         @foreach($sanctionable as $vehicle)
-                            @php $accumulated = $pendingSanctions[$vehicle->id] ?? 0; @endphp
                             <label class="ds-pick" wire:key="sanction-pick-{{ $vehicle->id }}"
                                    data-search="{{ \Illuminate\Support\Str::lower($vehicle->plate.' '.$vehicle->sort_order.' '.$vehicle->driver?->name) }}"
                                    x-show="! q || $el.dataset.search.includes(q.toLowerCase())">
@@ -85,11 +84,7 @@
                                     <span class="ds-plate">{{ $vehicle->plate }}</span>
                                     <span class="ds-driver">{{ \App\Services\DrawService::firstName($vehicle->driver?->name) }}</span>
                                 </span>
-                                @if($accumulated > 0)
-                                    <span class="ds-count" title="Sanciones acumuladas: con {{ \App\Models\DrawSanction::SANCTIONS_TO_SUSPEND - $accumulated }} más se suspende">
-                                        {{ $accumulated }} de {{ \App\Models\DrawSanction::SANCTIONS_TO_SUSPEND }}<br><small>sanciones</small>
-                                    </span>
-                                @endif
+                                <span style="flex: none;">@include('draws._light', ['light' => \App\Services\SanctionRules::lightOf($lights, $vehicle->id), 'rules' => $sanctionRules])</span>
                             </label>
                         @endforeach
                     </div>
@@ -117,12 +112,12 @@
                         </div>
                     @endif
                     <textarea class="form-control ds-input" rows="2" maxlength="255" x-model="reason" x-show="other"
-                              placeholder="¿Por qué se sanciona? (queda en el historial)"></textarea>
+                              placeholder="¿Por qué se amonesta? (queda en el historial)"></textarea>
 
                     <div class="ds-step">3. Foto <span class="text-muted fw-normal small">(opcional)</span></div>
                     @if($sanctionPhoto && $sanctionPhoto->isPreviewable())
                         <div class="text-center">
-                            <img src="{{ $sanctionPhoto->temporaryUrl() }}" alt="Foto de la sanción" class="ds-preview">
+                            <img src="{{ $sanctionPhoto->temporaryUrl() }}" alt="Foto de la amonestación" class="ds-preview">
                             <div class="mt-2">
                                 <button type="button" class="btn btn-sm btn-outline-danger" wire:click="removeSanctionPhoto" wire:loading.attr="disabled">
                                     <i class="ti ti-trash"></i> Quitar foto
@@ -150,7 +145,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-danger w-100 ds-save" x-on:click="save()"
                             :disabled="saving || uploading || ! picked.length || reason.trim().length < 3">
-                        <i class="ti ti-gavel"></i> Sancionar (<span x-text="picked.length">0</span>)
+                        <i class="ti ti-hand-stop"></i> Amonestar (<span x-text="picked.length">0</span>)
                     </button>
                 </div>
             </div>

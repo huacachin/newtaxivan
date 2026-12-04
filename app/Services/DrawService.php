@@ -219,7 +219,7 @@ class DrawService
      * @param  (\Closure(string): bool)|null  $alreadyBlocked  ¿la placa ya está bloqueada ese día (Y-m-d)?
      * @return array<int, string> fechas Y-m-d
      */
-    public static function suspensionDates(Carbon $today, ?string $lastDrawDate, array $holidays, int $count = DrawSanction::SUSPENSION_DAYS, ?\Closure $alreadyBlocked = null): array
+    public static function suspensionDates(Carbon $today, ?string $lastDrawDate, array $holidays, int $count = SanctionRules::DEFAULT_DAYS, ?\Closure $alreadyBlocked = null): array
     {
         $limit = $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS)->toDateString();
 
@@ -815,10 +815,12 @@ class DrawService
 
     /**
      * Registra una sanción por placa (mismo motivo y foto). Cada vez que una
-     * placa junta DrawSanction::SANCTIONS_TO_SUSPEND sanciones sin suspensión,
-     * se suspende sola los días de suspensionDates() (un bloqueo de tipo
-     * suspensión, como cualquier otro: candado, lista e historial) y esas
-     * sanciones quedan ligadas a él; la cuenta vuelve a empezar.
+     * placa junta las sanciones sin suspensión que piden las reglas
+     * (SanctionRules), se suspende sola los días de sorteo que piden, en las
+     * fechas de suspensionDates() (un bloqueo de tipo suspensión, como
+     * cualquier otro: candado, lista e historial), y todas sus acumuladas
+     * quedan ligadas a él (si bajaron la cantidad, también las de más); la
+     * cuenta vuelve a empezar.
      *
      * @param  array<int, int|string>  $vehicleIds
      * @return array{sanctions: Collection<int, DrawSanction>, suspensions: Collection<int, DrawBlock>}
@@ -834,6 +836,8 @@ class DrawService
             $today = Carbon::today();
             $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS + self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
 
+            $rules = SanctionRules::current();
+
             $sanctions = new Collection;
             $suspensions = new Collection;
             foreach ($vehicles as $vehicle) {
@@ -845,18 +849,18 @@ class DrawService
                 ]));
 
                 $pending = DrawSanction::pending()->where('vehicle_id', $vehicle->id)->orderBy('id')->get();
-                if ($pending->count() < DrawSanction::SANCTIONS_TO_SUSPEND) {
+                if ($pending->count() < $rules['strikes']) {
                     continue;
                 }
-                $grouped = $pending->take(DrawSanction::SANCTIONS_TO_SUSPEND);
+                $grouped = $pending;
                 // Sus días libres: los que ya tiene bloqueados (o suspendidos) no cuentan, la suspensión se suma
                 $blocks = DrawBlock::active()->where('vehicle_id', $vehicle->id)->with('exceptions')->get();
-                $suspensionDates = self::suspensionDates($today, $lastDate, $holidays,
+                $suspensionDates = self::suspensionDates($today, $lastDate, $holidays, $rules['days'],
                     alreadyBlocked: fn (string $date) => $blocks->contains(fn (DrawBlock $b) => $b->appliesOn($date)));
                 $block = DrawBlock::create([
                     'vehicle_id' => $vehicle->id,
                     'kind' => DrawBlock::KIND_SUSPENSION,
-                    'reason' => Str::limit('Suspensión por '.$grouped->count().' sanciones: '.$grouped->pluck('reason')->implode(' / '), 252),
+                    'reason' => Str::limit('Suspensión por '.$grouped->count().' amonestaciones: '.$grouped->pluck('reason')->implode(' / '), 252),
                     'starts_on' => $suspensionDates[0],
                     'ends_on' => end($suspensionDates),
                     'dates' => $suspensionDates,

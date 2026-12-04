@@ -5,6 +5,7 @@ namespace App\Livewire\Draws;
 use App\Models\Draw;
 use App\Models\DrawBlock;
 use App\Services\DrawService;
+use App\Services\SanctionRules;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -70,7 +71,8 @@ class Mobile extends Index
             $draw = $this->day ? Draw::active()->whereDate('date', $this->day)->with('drawnBy:id,name,username')->first() : null;
         }
         $pending = ! $draw && $this->day && in_array($this->day, $drawable, true);
-        $sanctionData = $this->sanctionData();
+        $rules = SanctionRules::current();
+        $sanctionData = $this->sanctionData($rules);
 
         return view('livewire.draws.mobile', [
             'drawable' => $drawable,
@@ -92,6 +94,7 @@ class Mobile extends Index
                 ->sortBy(fn (DrawBlock $b) => [$b->vehicle?->sort_order ?? PHP_INT_MAX, $b->vehicle?->plate])->values(),
             ...$this->historyData(),
             ...$sanctionData,
+            ...$this->lightData($rules),
             'blockable' => $sanctionData['sanctionable'],
             'canBlock' => $this->canBlock(),
             'canUnblockAll' => $this->canUnblockAll(),

@@ -67,7 +67,7 @@ class DrawBlockTest extends TestCase
         $this->assertTrue($suspension->appliesOn('2026-11-08')); // domingo en medio: tampoco entra a ese sorteo
         $this->assertTrue($suspension->appliesOn('2026-11-10'));
         $this->assertSame('Sáb 07/11, Lun 09/11, Mar 10/11', $suspension->periodLabel());
-        $this->assertSame('Suspensión por sanciones', $suspension->kindName());
+        $this->assertSame('Suspensión por amonestaciones', $suspension->kindName());
         $this->assertArrayNotHasKey(DrawBlock::KIND_SUSPENSION, DrawBlock::KIND_LABELS); // no se elige en el formulario
     }
 

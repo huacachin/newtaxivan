@@ -349,6 +349,8 @@
                         </div>
                     @endif
 
+                    @include('draws._light_legend', ['plates' => collect($rows)->filter(fn (array $row) => $row['active'] || $row['blocked'])->pluck('plate', 'id'), 'rules' => $sanctionRules])
+
                     {{-- wire:ignore.self: el alto lo pone fitGrid() y el morph de Livewire no debe quitarlo --}}
                     <div class="dr-scroll mb-2" wire:ignore.self>
                         <table class="table table-bordered table-hover dr-table mb-0">
@@ -409,7 +411,7 @@
                                     </tr>
                                 @endif
                                 @php
-                                    $blockTip = $row['blocks']->map(fn ($b) => $b->tooltipHtml())->implode('').'<small class="dr-tip-hint">Clic para ver el historial de sanciones</small>';
+                                    $blockTip = $row['blocks']->map(fn ($b) => $b->tooltipHtml())->implode('').'<small class="dr-tip-hint">Clic para ver el historial de la placa</small>';
                                 @endphp
                                 <tr wire:key="row-{{ $row['id'] }}" data-search="{{ $row['search'] }}" @class(['dr-blocked' => $row['blocked']])>
                                     <td class="dr-sel" x-show="selecting" x-cloak>
@@ -423,13 +425,14 @@
                                     <td class="dr-sticky">
                                         @if($row['active'] || $row['blocked'])
                                             <a href="#" class="dr-plate" wire:click.prevent="openHistory({{ $row['id'] }})"
-                                               title="{{ $row['everBlocked'] ? 'Tiene sanciones en su historial · ' : '' }}Ver historial de sanciones"><strong @class(['text-danger' => $row['everBlocked']])>{{ $row['plate'] }}</strong></a>
+                                               title="{{ $row['everBlocked'] ? 'Tiene bloqueos en su historial · ' : '' }}Ver historial de bloqueos y amonestaciones"><strong @class(['text-danger' => $row['everBlocked']])>{{ $row['plate'] }}</strong></a>
+                                            @include('draws._light', ['light' => \App\Services\SanctionRules::lightOf($lights, $row['id']), 'rules' => $sanctionRules])
                                             @if($row['blocks']->isNotEmpty())
                                                 <span @class(['badge dr-lock', 'bg-secondary' => $row['blocked'], 'bg-light text-dark border' => ! $row['blocked']])
                                                       wire:click="openHistory({{ $row['id'] }})" x-on:click="window.bootstrap?.Tooltip.getInstance($el)?.hide()" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $blockTip }}"><i class="ti ti-lock"></i>@if($row['blocks']->count() > 1) {{ $row['blocks']->count() }}@endif</span>
                                             @endif
                                         @else
-                                            <a href="#" class="dr-plate" wire:click.prevent="openHistory({{ $row['id'] }})" title="Ya no entra al sorteo (inactivo o NT en rojo). Ver historial de sanciones"><strong class="text-danger">{{ $row['plate'] }}</strong></a>
+                                            <a href="#" class="dr-plate" wire:click.prevent="openHistory({{ $row['id'] }})" title="Ya no entra al sorteo (inactivo o NT en rojo). Ver historial de bloqueos y amonestaciones"><strong class="text-danger">{{ $row['plate'] }}</strong></a>
                                         @endif
                                         @if($row['nt'])
                                             <span class="badge {{ $row['nt']['class'] }} {{ $row['nt']['text'] }}" title="{{ $row['nt']['title'] }}">{{ $row['nt']['abbr'] }}</span>
@@ -650,12 +653,12 @@
                             <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                         x-on:click="hideModal('blocksModal'); setTimeout(() => bootstrap.Modal.getOrCreateInstance(document.getElementById('sanctionModal')).show(), 350)">
-                                    <i class="ti ti-gavel"></i> Sancionar placas
+                                    <i class="ti ti-hand-stop"></i> Amonestar placas
                                 </button>
-                                <span class="text-muted">Con 2 sanciones la placa se suspende sola 3 días de sorteo (sin domingos).</span>
+                                <span class="text-muted">Amonestar no bloquea: es una llamada de atención. Con {{ $sanctionRules['strikes'] }} amonestaciones la placa se suspende sola {{ $sanctionRules['days'] }} {{ $sanctionRules['days'] === 1 ? 'día' : 'días' }} de sorteo (sin domingos). La regla se ve y se cambia arriba de la tabla, junto al semáforo.</span>
                             </div>
                         @else
-                            Solo el director, el gerente, los administradores y los controladores pueden bloquear y sancionar placas. Desbloquear: el director, el gerente y los administradores (los controladores, solo los bloqueos que pusieron ellos mismos hoy).
+                            Solo el director, el gerente, los administradores y los controladores pueden bloquear y amonestar placas. Desbloquear: el director, el gerente y los administradores (los controladores, solo los bloqueos que pusieron ellos mismos hoy).
                         @endif
                     </div>
 
@@ -679,7 +682,7 @@
                                     <td class="text-center">{{ $loop->iteration }}</td>
                                     <td class="text-center">{{ $block->vehicle?->sort_order ?? '—' }}</td>
                                     <td class="dr-nowrap">
-                                        <a href="#" class="dr-plate" title="Ver historial de sanciones"
+                                        <a href="#" class="dr-plate" title="Ver historial de bloqueos y amonestaciones"
                                            x-on:click.prevent="hideModal('blocksModal'); $wire.openHistory({{ $block->vehicle_id }})"><strong>{{ $block->vehicle?->plate ?? '—' }}</strong></a>
                                     </td>
                                     <td title="{{ $block->vehicle?->driver?->name }}">{{ \App\Services\DrawService::firstName($block->vehicle?->driver?->name) ?: '—' }}</td>
@@ -729,7 +732,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="ti ti-history"></i> Historial de sanciones
+                        <i class="ti ti-history"></i> Historial de bloqueos y amonestaciones
                         @if($historyVehicle)
                             · <strong>{{ $historyVehicle->plate }}</strong>
                         @endif
