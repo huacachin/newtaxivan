@@ -449,6 +449,10 @@
                             </div>
                         </div>
 
+                        <style>
+                            /* Monto a exonerar mayor que el pendiente (ver x-data de cada fila) */
+                            .bulk-over > td { background-color: #fee2e2 !important; color: #b91c1c; --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; box-shadow: none; }
+                        </style>
                         <table class="table table-sm table-bordered align-middle mb-2">
                             <thead>
                             <tr>
@@ -462,15 +466,30 @@
                             </thead>
                             <tbody>
                             @foreach($bulkRows as $i => $row)
-                                @php $amount = $toNumber($row['amount']); @endphp
-                                <tr wire:key="bulk-{{ $row['id'] }}">
+                                @php
+                                    $amount = $toNumber($row['amount']);
+                                    $over = round($amount, 2) > round($row['pending'], 2);
+                                @endphp
+                                {{-- Monto mayor que el pendiente: la fila en rojo mientras se escribe (typed) y, ya enviado, con lo que tiene el servidor --}}
+                                <tr wire:key="bulk-{{ $row['id'] }}" @class(['bulk-over' => $over])
+                                    x-data="{
+                                        typed: null,
+                                        get over() {
+                                            const value = this.typed ?? (this.$wire.bulkRows.find(r => r.id === {{ $row['id'] }})?.amount ?? '');
+                                            const amount = parseFloat(String(value).replace(',', '.'));
+                                            return ! isNaN(amount) && Math.round(amount * 100) > {{ (int) round($row['pending'] * 100) }};
+                                        },
+                                    }"
+                                    x-bind:class="{ 'bulk-over': over }">
                                     <td><strong>{{ $row['plate'] }}</strong></td>
                                     <td class="text-end">{{ $row['unit'] > 0 ? number_format($row['unit'], 2) : '—' }}</td>
                                     <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
-                                    <td style="width:130px">
-                                        <input type="text" inputmode="decimal" class="form-control form-control-sm text-end"
+                                    <td style="width:150px">
+                                        <input type="text" inputmode="decimal" @class(['form-control form-control-sm text-end', 'is-invalid' => $over])
                                                aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount"
-                                               x-data x-on:focus="$el.select()">
+                                               x-bind:class="{ 'is-invalid': over }" x-bind:aria-invalid="over"
+                                               x-on:input="typed = $el.value" x-on:blur="typed = null" x-on:focus="$el.select()">
+                                        <div class="invalid-feedback">No puede pasar el pendiente (S/ {{ number_format($row['pending'], 2) }})</div>
                                     </td>
                                     <td class="text-end">{{ number_format(max(0, $row['pending'] - $amount), 2) }}</td>
                                     <td class="text-center">
