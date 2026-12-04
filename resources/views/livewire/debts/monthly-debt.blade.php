@@ -469,7 +469,8 @@
                                     <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
                                     <td style="width:130px">
                                         <input type="text" inputmode="decimal" class="form-control form-control-sm text-end"
-                                               aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount">
+                                               aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount"
+                                               x-data x-on:focus="$el.select()">
                                     </td>
                                     <td class="text-end">{{ number_format(max(0, $row['pending'] - $amount), 2) }}</td>
                                     <td class="text-center">

@@ -60,8 +60,8 @@ class MonthlyDebt extends Component
 
     public bool $bulkOpen = false;
 
-    /** Qué exonerar a cada placa: todo el pendiente, un monto fijo o N días. */
-    public string $bulkMode = MassExoneration::MODE_PENDING;
+    /** Qué exonerar a cada placa: todo el pendiente, un monto fijo o N días (abre en monto fijo vacío: 0 a cada una). */
+    public string $bulkMode = MassExoneration::MODE_FIXED;
 
     /** Monto fijo por placa (modo "monto fijo"). */
     public $bulkAmount = null;
@@ -157,7 +157,8 @@ class MonthlyDebt extends Component
         }
 
         $this->resetErrorBag();
-        $this->bulkMode = MassExoneration::MODE_PENDING;
+        // Empieza en 0 por placa: el monto de cada una se escribe (o se elige "Todo el pendiente")
+        $this->bulkMode = MassExoneration::MODE_FIXED;
         $this->bulkAmount = null;
         $this->bulkDays = 1;
         $this->bulkReason = '';
