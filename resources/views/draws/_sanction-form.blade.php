@@ -7,8 +7,10 @@
      cada placa lleva su semáforo. Lo usan la grilla y el celular. La selección vive en Alpine; la foto sube
      con Livewire ($sanctionPhoto), achicada antes en el navegador (data-compress-image); mientras
      se procesa o sube, no se puede guardar (uploading).
-     El motivo se elige de las listas de las sucursales de quien sanciona ($sanctionReasons, ver
-     App\Services\SanctionReasons) o se escribe con "Otro motivo"; sin listas, solo se escribe.
+     El motivo de la amonestación se elige de las listas de las sucursales de quien sanciona ($sanctionReasons, ver
+     App\Services\SanctionReasons) o se escribe con "Otro motivo"; sin listas, solo se escribe. La sanción
+     directa no usa esas listas: se escribe el detalle a mano, con los días de suspensión al costado.
+     Al cambiar de modo el motivo se borra.
      Requiere $canBlock, $sanctionable, $lights, $sanctionRules, $suspensionPreview, $suspensionDayLabels,
      $sanctionReasons y $sanctionPhoto. --}}
 @if($canBlock)
@@ -52,6 +54,10 @@
              other: {{ $sanctionReasons ? 'false' : 'true' }},
              saving: false,
              uploading: false,
+             init() {
+                 // El motivo de un modo no pasa al otro: la sanción se escribe a mano, desde vacío
+                 this.$watch('mode', () => { this.reason = ''; this.other = {{ $sanctionReasons ? 'false' : 'true' }} });
+             },
              save() {
                  if (this.saving) { return }
                  this.saving = true;
@@ -106,14 +112,7 @@
                     <div class="alert alert-danger small py-2 mb-3" x-show="mode === 'direct'" x-cloak>
                         {{-- Antes que la vista previa: el x-ref tiene que existir cuando Alpine la evalúa --}}
                         <span x-ref="dayLabels" class="d-none" data-labels="{{ json_encode($suspensionDayLabels) }}"></span>
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <label for="sanctionDays" class="fw-bold mb-0"><i class="ti ti-gavel"></i> Días de sorteo de suspensión:</label>
-                            <input type="number" id="sanctionDays" class="form-control form-control-sm" style="width: 80px; font-size: 16px;" x-model.number="days"
-                                   min="{{ \App\Services\SanctionRules::MIN_DAYS }}" max="{{ \App\Services\SanctionRules::MAX_DAYS }}">
-                            <span class="text-muted">(de {{ \App\Services\SanctionRules::MIN_DAYS }} a {{ \App\Services\SanctionRules::MAX_DAYS }})</span>
-                        </div>
-                        La placa queda suspendida en el acto, desde el próximo día sin sortear y sin contar domingos ni feriados.
-                        <span x-show="previewDays()">Si se sanciona ahora: <b x-text="previewDays()"></b>.</span>
+                        <i class="ti ti-gavel"></i> La placa queda suspendida en el acto los días de sorteo que pongas junto al detalle, desde el próximo día sin sortear y sin contar domingos ni feriados.
                         Si alguno de esos días ya está bloqueada, pasa a sus siguientes días libres. No cambia sus amonestaciones acumuladas.
                     </div>
 
@@ -135,30 +134,50 @@
                         @endforeach
                     </div>
 
-                    <div class="ds-step">2. Motivo</div>
-                    @foreach($sanctionReasons as $group)
-                        <div class="ds-reasons-title">{{ $group['stop'] }}</div>
-                        <div class="bg-white rounded-3 border mb-2">
-                            @foreach($group['reasons'] as $text)
-                                <label class="ds-reason" wire:key="sanction-reason-{{ $loop->parent->index }}-{{ $loop->index }}">
-                                    <input type="radio" class="form-check-input" name="sanction_reason" value="{{ $text }}"
-                                           x-on:change="other = false; reason = $el.value" x-bind:checked="! other && reason === $el.value">
-                                    <span>{{ $text }}</span>
+                    <div class="ds-step">
+                        <span x-show="mode === 'warn'">2. Motivo</span>
+                        <span x-show="mode === 'direct'" x-cloak>2. Detalle de la sanción y días</span>
+                    </div>
+                    {{-- Las listas de motivos son solo para amonestar --}}
+                    <div x-show="mode === 'warn'">
+                        @foreach($sanctionReasons as $group)
+                            <div class="ds-reasons-title">{{ $group['stop'] }}</div>
+                            <div class="bg-white rounded-3 border mb-2">
+                                @foreach($group['reasons'] as $text)
+                                    <label class="ds-reason" wire:key="sanction-reason-{{ $loop->parent->index }}-{{ $loop->index }}">
+                                        <input type="radio" class="form-check-input" name="sanction_reason" value="{{ $text }}"
+                                               x-on:change="other = false; reason = $el.value" x-bind:checked="! other && reason === $el.value">
+                                        <span>{{ $text }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endforeach
+                        @if($sanctionReasons)
+                            <div class="bg-white rounded-3 border mb-2">
+                                <label class="ds-reason">
+                                    <input type="radio" class="form-check-input" name="sanction_reason" value=""
+                                           x-on:change="other = true; reason = ''" x-bind:checked="other">
+                                    <span>Otro motivo</span>
                                 </label>
-                            @endforeach
+                            </div>
+                        @endif
+                    </div>
+                    <div class="d-flex gap-2 align-items-stretch">
+                        <textarea class="form-control ds-input flex-grow-1" rows="2" maxlength="255" x-model="reason" x-show="other || mode === 'direct'"
+                                  x-bind:placeholder="mode === 'direct' ? 'Detalle de la sanción (queda en el historial)' : '¿Por qué se amonesta? (queda en el historial)'"></textarea>
+                        {{-- Sanción: los días al costado del detalle --}}
+                        <div class="flex-shrink-0 text-center" style="width: 104px;" x-show="mode === 'direct'" x-cloak>
+                            <label for="sanctionDays" class="small fw-bold mb-1 d-block">Días de sorteo</label>
+                            <input type="number" id="sanctionDays" class="form-control ds-input text-center" x-model.number="days"
+                                   min="{{ \App\Services\SanctionRules::MIN_DAYS }}" max="{{ \App\Services\SanctionRules::MAX_DAYS }}"
+                                   x-bind:class="{ 'is-invalid': ! validDays() }">
                         </div>
-                    @endforeach
-                    @if($sanctionReasons)
-                        <div class="bg-white rounded-3 border mb-2">
-                            <label class="ds-reason">
-                                <input type="radio" class="form-check-input" name="sanction_reason" value=""
-                                       x-on:change="other = true; reason = ''" x-bind:checked="other">
-                                <span>Otro motivo</span>
-                            </label>
-                        </div>
-                    @endif
-                    <textarea class="form-control ds-input" rows="2" maxlength="255" x-model="reason" x-show="other"
-                              placeholder="¿Por qué se amonesta? (queda en el historial)"></textarea>
+                    </div>
+                    {{-- Sin d-block: su !important le ganaría al x-show --}}
+                    <div class="small text-muted mt-1" x-show="mode === 'direct'" x-cloak>
+                        De {{ \App\Services\SanctionRules::MIN_DAYS }} a {{ \App\Services\SanctionRules::MAX_DAYS }} días.
+                        <span x-show="previewDays()">Si se sanciona ahora: <b x-text="previewDays()"></b>.</span>
+                    </div>
 
                     <div class="ds-step">3. Foto <span class="text-muted fw-normal small">(opcional)</span></div>
                     @if($sanctionPhoto && $sanctionPhoto->isPreviewable())
