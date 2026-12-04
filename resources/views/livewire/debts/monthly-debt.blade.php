@@ -167,7 +167,8 @@
                                 $hasPending = $pending > 0;
                                 $cardClass = $hasPending ? 'list-card list-card--danger' : 'list-card';
                             @endphp
-                            <article class="{{ $cardClass }}" wire:key="card-{{ $r['item'] }}">
+                            {{-- Clave por deuda (no por posición): si al filtrar se reusara la casilla de otra placa, quedaría mal marcada --}}
+                            <article class="{{ $cardClass }}" wire:key="card-{{ $r['id'] }}">
                                 <header class="list-card__head">
                                     <div class="list-card__title-wrap">
                                         @if($canExonerate && $hasPending)
@@ -279,7 +280,8 @@
                             <tbody>
                             {{-- filas --}}
                             @forelse($rows as $r)
-                                <tr wire:key="row-{{ $r['item'] }}" @class(['fila-pendiente' => round((float) ($r['pending'] ?? 0), 2) > 0])>
+                                {{-- Clave por deuda (no por posición): si al filtrar se reusara la casilla de otra placa, quedaría mal marcada --}}
+                                <tr wire:key="row-{{ $r['id'] }}" @class(['fila-pendiente' => round((float) ($r['pending'] ?? 0), 2) > 0])>
                                     <td class="text-nowrap">
                                         @if($canExonerate && round((float) ($r['pending'] ?? 0), 2) > 0)
                                             <input type="checkbox" class="form-check-input me-1" value="{{ $r['id'] }}" wire:model="selected" title="Marcar para exonerar">
