@@ -402,10 +402,32 @@
             $bulkTotal = collect($bulkRows)->sum(fn ($row) => $toNumber($row['amount']));
         @endphp
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            {{-- Movible: se arrastra desde el título. wire:ignore.self para que Livewire no le quite la posición al refrescar --}}
+            <div class="modal-dialog modal-lg modal-dialog-scrollable" wire:ignore.self
+                 x-data="{
+                     x: 0, y: 0, drag: null,
+                     start(event) {
+                         if (event.button !== 0 || event.target.closest('button')) return;
+                         const box = this.$root.getBoundingClientRect();
+                         this.drag = { pointerX: event.clientX, pointerY: event.clientY, x: this.x, y: this.y, top: box.top, left: box.left, width: box.width };
+                         event.preventDefault();
+                     },
+                     move(event) {
+                         if (! this.drag) return;
+                         const d = this.drag;
+                         {{-- Que el título no se salga de la pantalla --}}
+                         const dx = Math.min(Math.max(event.clientX - d.pointerX, 120 - d.left - d.width), window.innerWidth - 120 - d.left);
+                         const dy = Math.min(Math.max(event.clientY - d.pointerY, -d.top), window.innerHeight - 56 - d.top);
+                         this.x = d.x + dx;
+                         this.y = d.y + dy;
+                     },
+                 }"
+                 x-bind:style="`transform: translate(${x}px, ${y}px); transition: none;`"
+                 x-on:pointermove.window="move($event)" x-on:pointerup.window="drag = null" x-on:pointercancel.window="drag = null">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Exonerar {{ count($bulkRows) }} placa(s) · {{ $months[$month] ?? '' }} {{ $year }}</h5>
+                    <div class="modal-header" style="cursor: move; user-select: none; touch-action: none;" title="Arrastra para mover"
+                         x-on:pointerdown="start($event)">
+                        <h5 class="modal-title"><i class="ti ti-arrows-move f-s-14 text-muted me-1"></i>Exonerar {{ count($bulkRows) }} placa(s) · {{ $months[$month] ?? '' }} {{ $year }}</h5>
                         <button type="button" class="btn-close" aria-label="Cerrar" wire:click="closeBulk"></button>
                     </div>
 
@@ -475,6 +497,7 @@
                         <table class="table table-sm table-bordered align-middle mb-2">
                             <thead>
                             <tr>
+                                <th class="text-center" style="width:40px">#</th>
                                 <th>Placa</th>
                                 <th class="text-end">Costo por día</th>
                                 <th class="text-end">Pendiente</th>
@@ -500,6 +523,7 @@
                                         },
                                     }"
                                     x-bind:class="{ 'bulk-over': over }">
+                                    <td class="text-center text-muted">{{ $loop->iteration }}</td>
                                     <td><strong>{{ $row['plate'] }}</strong></td>
                                     <td class="text-end">{{ $row['unit'] > 0 ? number_format($row['unit'], 2) : '—' }}</td>
                                     <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
@@ -521,7 +545,7 @@
                             </tbody>
                             <tfoot>
                             <tr>
-                                <th colspan="2">Total</th>
+                                <th colspan="3">Total</th>
                                 <th class="text-end">{{ number_format($bulkPending, 2) }}</th>
                                 <th class="text-end">{{ number_format($bulkTotal, 2) }}</th>
                                 <th class="text-end">{{ number_format(max(0, $bulkPending - $bulkTotal), 2) }}</th>
