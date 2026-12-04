@@ -406,7 +406,14 @@
             $bulkPending = collect($bulkRows)->sum('pending');
             $bulkTotal = collect($bulkRows)->sum(fn ($row) => $toNumber($row['amount']));
         @endphp
-        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);">
+        {{-- bulk-invalid (confirmBulk): lleva la vista al campo con error y lo enfoca (el motivo o la casilla de la placa) --}}
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);"
+             x-data x-on:bulk-invalid.window="setTimeout(() => {
+                 const field = document.getElementById($event.detail.target);
+                 if (! field) return;
+                 field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                 field.focus({ preventScroll: true });
+             }, 80)">
             {{-- Movible desde el título (draggableDialog en custom.js); wire:ignore.self para que Livewire no le quite la posición al refrescar --}}
             <div class="modal-dialog modal-lg modal-dialog-scrollable" wire:ignore.self x-data="draggableDialog" x-bind:style="dialogStyle()"
                  x-on:pointermove.window="move($event)" x-on:pointerup.window="stop()" x-on:pointercancel.window="stop()">
@@ -420,7 +427,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label mb-1" for="bulkReason">Motivo (el mismo para todas)</label>
-                            <input id="bulkReason" type="text" class="form-control form-control-sm" maxlength="{{ \App\Services\MassExoneration::REASON_MAX }}"
+                            <input id="bulkReason" type="text" @class(['form-control form-control-sm', 'is-invalid' => $errors->has('bulkReason')]) maxlength="{{ \App\Services\MassExoneration::REASON_MAX }}"
                                    list="bulk-reasons" placeholder="Ej.: Exonerado no trabajó" autocomplete="off" wire:model="bulkReason">
                             <datalist id="bulk-reasons">
                                 @foreach($bulkReasons as $reason)
@@ -519,7 +526,7 @@
                                     <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
                                     <td class="bulk-exonerate" style="width:150px">
                                         <input type="text" inputmode="decimal" @class(['form-control form-control-sm text-end', 'is-invalid' => $over])
-                                               aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount"
+                                               id="bulk-amount-{{ $row['id'] }}" aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount"
                                                x-bind:class="{ 'is-invalid': over }" x-bind:aria-invalid="over"
                                                x-on:input="typed = $el.value" x-on:blur="typed = null" x-on:focus="$el.select()">
                                         <div class="invalid-feedback">No puede pasar el pendiente (S/ {{ number_format($row['pending'], 2) }})</div>
@@ -552,6 +559,13 @@
                     </div>
 
                     <div class="modal-footer">
+                        {{-- Junto al botón, por si el aviso quedó fuera de la vista --}}
+                        @if($errors->has('bulkReason') || $errors->has('bulk'))
+                            <span class="text-danger small fw-semibold me-auto" role="alert">
+                                <i class="ti ti-alert-triangle"></i>
+                                No se guardó: {{ $errors->has('bulkReason') ? 'falta el motivo (arriba).' : 'revisa el aviso en rojo debajo de la lista.' }}
+                            </span>
+                        @endif
                         <button type="button" class="btn btn-sm btn-secondary" wire:click="closeBulk">Cancelar</button>
                         <button type="button" class="btn btn-sm btn-danger" wire:click="confirmBulk" wire:loading.attr="disabled" wire:target="confirmBulk">
                             Exonerar {{ count($bulkRows) }} placa(s) por S/ {{ number_format($bulkTotal, 2) }}

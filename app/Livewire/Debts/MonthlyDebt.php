@@ -8,6 +8,7 @@ use App\Services\MassExoneration;
 use App\Services\PastedPlates;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -278,11 +279,18 @@ class MonthlyDebt extends Component
 
         $this->resetErrorBag();
         $this->bulkReason = trim($this->bulkReason);
-        $this->validate(
-            ['bulkReason' => 'required|string|max:'.MassExoneration::REASON_MAX],
-            [],
-            ['bulkReason' => 'motivo'],
-        );
+        try {
+            $this->validate(
+                ['bulkReason' => 'required|string|max:'.MassExoneration::REASON_MAX],
+                [],
+                ['bulkReason' => 'motivo'],
+            );
+        } catch (ValidationException $e) {
+            // Con muchas placas el motivo queda fuera de la vista: el navegador lo enfoca
+            $this->dispatch('bulk-invalid', target: 'bulkReason');
+
+            throw $e;
+        }
 
         $rows = array_map(fn (array $row) => [
             'id' => (int) $row['id'],
@@ -293,6 +301,8 @@ class MonthlyDebt extends Component
 
         if ($problems = MassExoneration::problems($rows)) {
             $this->addError('bulk', implode(' ', $problems));
+            $first = collect($rows)->first(fn (array $row) => MassExoneration::problems([$row]) !== []);
+            $this->dispatch('bulk-invalid', target: 'bulk-amount-'.$first['id']);
 
             return;
         }
