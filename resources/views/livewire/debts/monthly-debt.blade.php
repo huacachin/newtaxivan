@@ -478,12 +478,13 @@
 
                         <style>
                             /* Monto a exonerar mayor que el pendiente (ver x-data de cada fila) */
-                            .bulk-over > td { background-color: #fee2e2 !important; color: #b91c1c; --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; box-shadow: none; }
+                            /* La cebra de Bootstrap pinta las celdas con un box-shadow interior encima del fondo: aquí se apaga para que el rojo no se tiña */
+                            .bulk-over > td { background-color: #fee2e2 !important; color: #b91c1c !important; box-shadow: none !important; }
                             /* Columna "Exonerar (S/)" en rojo, también en las filas que pasan el pendiente */
-                            .bulk-exonerate, .bulk-over > td.bulk-exonerate { background-color: #dc2626 !important; color: #fff !important; --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; box-shadow: none; }
+                            .bulk-exonerate, .bulk-over > td.bulk-exonerate { background-color: #dc2626 !important; color: #fff !important; box-shadow: none !important; }
                             .bulk-exonerate .invalid-feedback { color: #fff; font-weight: 600; }
                         </style>
-                        <table class="table table-sm table-bordered align-middle mb-2">
+                        <table class="table table-sm table-bordered table-striped align-middle mb-2">
                             <thead>
                             <tr>
                                 <th class="text-center" style="width:40px">#</th>
