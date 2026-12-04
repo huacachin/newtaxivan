@@ -6,14 +6,14 @@ use App\Models\Headquarter;
 use App\Models\User;
 
 /**
- * Motivos de amonestación y sanción de Sorteos por sucursal. Al amonestar o
- * sancionar se ofrecen los de las sucursales asignadas a quien lo hace; el
- * director, el gerente y los administradores ven los de todas. Siempre se
- * puede escribir otro motivo.
+ * Motivos de amonestación de Sorteos por sucursal. Al amonestar se ofrecen
+ * los de las sucursales asignadas a quien lo hace; el director, el gerente y
+ * los administradores ven los de todas. Siempre se puede escribir otro motivo
+ * (la sanción directa se escribe siempre a mano).
  *
  * La lista la dio el cliente (Sanciones.docx, 27/11/2026; renovada el
- * 04/12/2026). Las sucursales van por su nombre en minúsculas, como las
- * reglas de precio de Salidas.
+ * 04/12/2026, y ese mismo día Huaycán pasó a 8 motivos). Las sucursales van
+ * por su nombre en minúsculas, como las reglas de precio de Salidas.
  */
 class SanctionReasons
 {
@@ -22,10 +22,12 @@ class SanctionReasons
         'huaycan' => [
             'Vehículo sucio',
             'Cond. Mal uniformado',
-            'Preferencia impuntual',
+            'Preferencia fuera de hora',
             'Ingresar sin que lo corresponda',
             'No salir con los pasajeros indicados',
-            'Conductores que no ingresan C.N.A.V.',
+            'Vehículo que no ingresan C.N.A.V.',
+            'Por no tener billetera digital',
+            'Incumplimiento de recorrido 5:30-7:00',
         ],
         'h.gamarra' => [
             'No salir en 30 min 1,2 y 3. 5-6 Psj.',

@@ -17,8 +17,9 @@ class SanctionReasonsTest extends TestCase
 
         $this->assertCount(1, $groups);
         $this->assertSame('Huaycan', $groups[0]['stop']);
-        $this->assertCount(6, $groups[0]['reasons']);
+        $this->assertCount(8, $groups[0]['reasons']);
         $this->assertSame('Vehículo sucio', $groups[0]['reasons'][0]);
+        $this->assertSame('Incumplimiento de recorrido 5:30-7:00', $groups[0]['reasons'][7]);
     }
 
     public function test_several_stops_show_their_lists_in_the_given_order(): void
