@@ -41,6 +41,13 @@
                                            wire:model="search">
                                 </div>
 
+                                <!-- Pegar varias placas (columna de Excel) -->
+                                <button type="button" class="btn btn-sm btn-outline-dark flex-shrink-0 align-self-end"
+                                        title="Pegar una lista de placas (p. ej. la columna Placa de un Excel) para ver solo esas"
+                                        wire:click="openPlateList">
+                                    <i class="ti ti-clipboard-list f-s-12"></i> Pegar placas
+                                </button>
+
 
 
                                 <!-- Mes -->
@@ -99,6 +106,24 @@
                             </div>
                         </div>
                     </div>
+                    {{-- ════════ Filtro por placas pegadas ════════ --}}
+                    @if($plateList)
+                        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 px-3 mb-2 small">
+                            <i class="ti ti-filter"></i>
+                            <span>
+                                Viendo solo las <strong>{{ count($plateList) }}</strong> placas pegadas:
+                                <strong>{{ count($plateList) - count($plateListMissing) }}</strong> en la tabla de {{ $months[$month] ?? '' }} {{ $year }}.
+                                @if($plateListMissing)
+                                    <span class="text-danger">No aparecen: <strong>{{ implode(', ', $plateListMissing) }}</strong>.</span>
+                                @endif
+                            </span>
+                            <span class="ms-auto d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-dark py-0" wire:click="openPlateList">Cambiar lista</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0" wire:click="clearPlateList">Quitar filtro</button>
+                            </span>
+                        </div>
+                    @endif
+
                     {{-- ════════ Exoneración masiva (solo director y administrador) ════════ --}}
                     @if($canExonerate)
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2" x-data>
@@ -325,6 +350,43 @@
                 </div>
             </div>
         </div>
+
+    {{-- ════════ Pegar placas: filtra la tabla por una lista (ver PastedPlates) ════════ --}}
+    @if($plateListOpen)
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);"
+             x-data x-on:keydown.escape.window="$wire.closePlateList()">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Pegar placas</h5>
+                        <button type="button" class="btn-close" aria-label="Cerrar" wire:click="closePlateList"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <label class="form-label mb-1" for="plateListText">Copia la columna Placa del Excel y pégala aquí (una por línea)</label>
+                        <textarea id="plateListText" class="form-control form-control-sm font-monospace" rows="10"
+                                  maxlength="{{ \App\Services\PastedPlates::TEXT_MAX }}" placeholder="D0B155&#10;C7Y732&#10;BJY422 (BAJA 27/11)"
+                                  x-init="$el.focus()" wire:model="plateListText"></textarea>
+                        @error('plateListText') <span class="title-modules">{{ $message }}</span> @enderror
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cleanPlateList">
+                                <i class="ti ti-eraser f-s-12"></i> Dejar solo las placas
+                            </button>
+                            <small class="text-muted">Borra lo que va entre paréntesis, como “(BAJA 27/11)”. Si no lo borras, igual se ignora al filtrar.</small>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" wire:click="closePlateList">Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-dark" wire:click="applyPlateList" wire:loading.attr="disabled" wire:target="applyPlateList">
+                            <i class="ti ti-filter f-s-12"></i> Filtrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- ════════ Exoneración masiva: vista previa antes de guardar ════════ --}}
     @if($canExonerate && $bulkOpen)

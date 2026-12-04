@@ -5,8 +5,10 @@ namespace App\Livewire\Debts;
 use App\Models\DebtDay;
 use App\Models\Vehicle;
 use App\Services\MassExoneration;
+use App\Services\PastedPlates;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -27,6 +29,20 @@ class MonthlyDebt extends Component
     public int $year;             // p.ej. 2023..2028
     public array $months = [];    // [1=>'ENERO', ...]
     public array $years  = [];    // [2022,2023,2024,...]
+
+    // ======= Placas pegadas desde Excel (ver PastedPlates) =======
+    /** @var list<string> Placas del filtro (vacío = sin filtro); se mantiene al cambiar de mes */
+    #[Locked]
+    public array $plateList = [];
+
+    /** @var list<string> Placas pegadas que no salen en la tabla */
+    #[Locked]
+    public array $plateListMissing = [];
+
+    public bool $plateListOpen = false;
+
+    /** Texto del cuadro de pegar (se puede editar antes de filtrar). */
+    public string $plateListText = '';
 
     // Datos de salida
     public array $rows = [];
@@ -260,6 +276,53 @@ class MonthlyDebt extends Component
         return is_numeric($value) ? (float) $value : 0.0;
     }
 
+    // ======= Placas pegadas =======
+    /** Abre el cuadro de pegar con la lista vigente, para cambiarla. */
+    public function openPlateList(): void
+    {
+        $this->resetErrorBag('plateListText');
+        $this->plateListText = implode("\n", $this->plateList);
+        $this->plateListOpen = true;
+    }
+
+    public function closePlateList(): void
+    {
+        $this->plateListOpen = false;
+        $this->resetErrorBag('plateListText');
+    }
+
+    /** Deja en el cuadro solo las placas, una por línea (quita "(BAJA 27/11)" y lo demás). */
+    public function cleanPlateList(): void
+    {
+        $this->resetErrorBag('plateListText');
+        $this->plateListText = implode("\n", PastedPlates::parse($this->plateListText));
+    }
+
+    /** Filtra la tabla por las placas pegadas (reemplaza la búsqueda de una placa). */
+    public function applyPlateList(): void
+    {
+        $this->validate(['plateListText' => 'max:'.PastedPlates::TEXT_MAX], [], ['plateListText' => 'lista de placas']);
+
+        $plates = PastedPlates::parse($this->plateListText);
+        if ($plates === []) {
+            $this->addError('plateListText', 'No se encontró ninguna placa en lo pegado.');
+
+            return;
+        }
+
+        $this->plateList = $plates;
+        $this->search = '';
+        $this->plateListOpen = false;
+        $this->loadData();
+    }
+
+    public function clearPlateList(): void
+    {
+        $this->plateList = [];
+        $this->plateListText = '';
+        $this->loadData();
+    }
+
     // ======= Sync helpers =======
     private function syncMonthYearFromMonthDate(): void
     {
@@ -391,18 +454,30 @@ class MonthlyDebt extends Component
         $tt_amort = 0.0;
         $tt_pend  = 0.0;
 
+        // Placas pegadas: solo salen las de la lista (y se anota cuáles no están)
+        $listed = array_flip($this->plateList);
+        $found = [];
+
         $item = 0;
         foreach ($rows as $row) {
-            $item++;
-
             $veh      = $row->vehicle_id ? ($vehicles[$row->vehicle_id] ?? null) : null;
             if (!$veh && $row->legacy_plate) {
                 $veh = $vehiclesByPlate[strtoupper(trim($row->legacy_plate))] ?? null;
             }
+            $plateStr = $veh ? $veh->plate : ($row->legacy_plate ?? '');
+
+            if ($listed) {
+                $plateKey = PastedPlates::key($plateStr);
+                if (! isset($listed[$plateKey])) {
+                    continue;
+                }
+                $found[$plateKey] = true;
+            }
+            $item++;
+
             // La placa de baja ya no tiene número en el orden: sale con su etiqueta "BAJA dd/mm"
             $retired  = $veh ? Vehicle::retiredLabel($veh->status, $veh->termination_date?->toDateString()) : null;
             $cod      = $retired ? '' : ($veh?->sort_order ?? '');
-            $plateStr = $veh ? $veh->plate : ($row->legacy_plate ?? '');
             $cond     = $row->condition ?: ($veh->condition ?? '');
 
             $daysText      = $this->buildDaysLabel($row, $from);
@@ -451,6 +526,7 @@ class MonthlyDebt extends Component
         }
 
         $this->rows = collect($out)->values()->all();
+        $this->plateListMissing = array_values(array_diff($this->plateList, array_keys($found)));
         $this->totals = [
             'total'      => $tt_total,
             'exonerated' => $tt_ex,
