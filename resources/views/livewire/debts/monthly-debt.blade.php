@@ -357,10 +357,13 @@
     @if($plateListOpen)
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);"
              x-data x-on:keydown.escape.window="$wire.closePlateList()">
-            <div class="modal-dialog">
+            {{-- Movible desde el título (draggableDialog en custom.js) --}}
+            <div class="modal-dialog" wire:ignore.self x-data="draggableDialog" x-bind:style="dialogStyle()"
+                 x-on:pointermove.window="move($event)" x-on:pointerup.window="stop()" x-on:pointercancel.window="stop()">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Pegar placas</h5>
+                    <div class="modal-header" style="cursor: move; user-select: none; touch-action: none;" title="Arrastra para mover"
+                         x-on:pointerdown="start($event)">
+                        <h5 class="modal-title"><i class="ti ti-arrows-move f-s-14 text-muted me-1"></i>Pegar placas</h5>
                         <button type="button" class="btn-close" aria-label="Cerrar" wire:click="closePlateList"></button>
                     </div>
 
@@ -404,28 +407,9 @@
             $bulkTotal = collect($bulkRows)->sum(fn ($row) => $toNumber($row['amount']));
         @endphp
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15,23,42,.55);">
-            {{-- Movible: se arrastra desde el título. wire:ignore.self para que Livewire no le quite la posición al refrescar --}}
-            <div class="modal-dialog modal-lg modal-dialog-scrollable" wire:ignore.self
-                 x-data="{
-                     x: 0, y: 0, drag: null,
-                     start(event) {
-                         if (event.button !== 0 || event.target.closest('button')) return;
-                         const box = this.$root.getBoundingClientRect();
-                         this.drag = { pointerX: event.clientX, pointerY: event.clientY, x: this.x, y: this.y, top: box.top, left: box.left, width: box.width };
-                         event.preventDefault();
-                     },
-                     move(event) {
-                         if (! this.drag) return;
-                         const d = this.drag;
-                         {{-- Que el título no se salga de la pantalla --}}
-                         const dx = Math.min(Math.max(event.clientX - d.pointerX, 120 - d.left - d.width), window.innerWidth - 120 - d.left);
-                         const dy = Math.min(Math.max(event.clientY - d.pointerY, -d.top), window.innerHeight - 56 - d.top);
-                         this.x = d.x + dx;
-                         this.y = d.y + dy;
-                     },
-                 }"
-                 x-bind:style="`transform: translate(${x}px, ${y}px); transition: none;`"
-                 x-on:pointermove.window="move($event)" x-on:pointerup.window="drag = null" x-on:pointercancel.window="drag = null">
+            {{-- Movible desde el título (draggableDialog en custom.js); wire:ignore.self para que Livewire no le quite la posición al refrescar --}}
+            <div class="modal-dialog modal-lg modal-dialog-scrollable" wire:ignore.self x-data="draggableDialog" x-bind:style="dialogStyle()"
+                 x-on:pointermove.window="move($event)" x-on:pointerup.window="stop()" x-on:pointercancel.window="stop()">
                 <div class="modal-content">
                     <div class="modal-header" style="cursor: move; user-select: none; touch-action: none;" title="Arrastra para mover"
                          x-on:pointerdown="start($event)">
@@ -495,6 +479,9 @@
                         <style>
                             /* Monto a exonerar mayor que el pendiente (ver x-data de cada fila) */
                             .bulk-over > td { background-color: #fee2e2 !important; color: #b91c1c; --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; box-shadow: none; }
+                            /* Columna "Exonerar (S/)" en rojo, también en las filas que pasan el pendiente */
+                            .bulk-exonerate, .bulk-over > td.bulk-exonerate { background-color: #dc2626 !important; color: #fff !important; --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; box-shadow: none; }
+                            .bulk-exonerate .invalid-feedback { color: #fff; font-weight: 600; }
                         </style>
                         <table class="table table-sm table-bordered align-middle mb-2">
                             <thead>
@@ -503,7 +490,7 @@
                                 <th>Placa</th>
                                 <th class="text-end">Costo por día</th>
                                 <th class="text-end">Pendiente</th>
-                                <th class="text-end">Exonerar (S/)</th>
+                                <th class="text-end bulk-exonerate">Exonerar (S/)</th>
                                 <th class="text-end">Queda</th>
                                 <th></th>
                             </tr>
@@ -529,7 +516,7 @@
                                     <td><strong>{{ $row['plate'] }}</strong></td>
                                     <td class="text-end">{{ $row['unit'] > 0 ? number_format($row['unit'], 2) : '—' }}</td>
                                     <td class="text-end">{{ number_format($row['pending'], 2) }}</td>
-                                    <td style="width:150px">
+                                    <td class="bulk-exonerate" style="width:150px">
                                         <input type="text" inputmode="decimal" @class(['form-control form-control-sm text-end', 'is-invalid' => $over])
                                                aria-label="Monto a exonerar de {{ $row['plate'] }}" wire:model.blur="bulkRows.{{ $i }}.amount"
                                                x-bind:class="{ 'is-invalid': over }" x-bind:aria-invalid="over"
@@ -549,7 +536,7 @@
                             <tr>
                                 <th colspan="3">Total</th>
                                 <th class="text-end">{{ number_format($bulkPending, 2) }}</th>
-                                <th class="text-end">{{ number_format($bulkTotal, 2) }}</th>
+                                <th class="text-end bulk-exonerate">{{ number_format($bulkTotal, 2) }}</th>
                                 <th class="text-end">{{ number_format(max(0, $bulkPending - $bulkTotal), 2) }}</th>
                                 <th></th>
                             </tr>

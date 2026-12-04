@@ -805,6 +805,44 @@ document.addEventListener('alpine:init', function () {
             }
         };
     });
+
+    // Modal movible (Deuda mensual: Exonerar y Pegar placas): se arrastra desde el
+    // título, sin que este se salga de la pantalla. Va en el .modal-dialog, con
+    // wire:ignore.self para que Livewire no le quite la posición al refrescar:
+    //   x-data="draggableDialog" x-bind:style="dialogStyle()"
+    //   x-on:pointermove.window="move($event)" x-on:pointerup.window="stop()" x-on:pointercancel.window="stop()"
+    // y en el título: x-on:pointerdown="start($event)".
+    window.Alpine.data('draggableDialog', function () {
+        return {
+            x: 0,
+            y: 0,
+            drag: null,
+
+            start: function (event) {
+                if (event.button !== 0 || event.target.closest('button, a, input, textarea, select')) return;
+                var box = this.$root.getBoundingClientRect();
+                this.drag = { pointerX: event.clientX, pointerY: event.clientY, x: this.x, y: this.y, top: box.top, left: box.left, width: box.width };
+                event.preventDefault();
+            },
+
+            move: function (event) {
+                if (!this.drag) return;
+                var d = this.drag;
+                var dx = Math.min(Math.max(event.clientX - d.pointerX, 120 - d.left - d.width), window.innerWidth - 120 - d.left);
+                var dy = Math.min(Math.max(event.clientY - d.pointerY, -d.top), window.innerHeight - 56 - d.top);
+                this.x = d.x + dx;
+                this.y = d.y + dy;
+            },
+
+            stop: function () {
+                this.drag = null;
+            },
+
+            dialogStyle: function () {
+                return 'transform: translate(' + this.x + 'px, ' + this.y + 'px); transition: none;';
+            }
+        };
+    });
 });
 
 // ===== Historial de busqueda propio (datalist + localStorage) =====
