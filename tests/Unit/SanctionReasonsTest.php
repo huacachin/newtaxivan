@@ -24,22 +24,23 @@ class SanctionReasonsTest extends TestCase
 
     public function test_several_stops_show_their_lists_in_the_given_order(): void
     {
-        $groups = SanctionReasons::groups(['H.Gamarra', 'Huaycan']);
+        $groups = SanctionReasons::groups(['La victoria', 'Huaycan']);
 
-        $this->assertSame(['H.Gamarra', 'Huaycan'], array_column($groups, 'stop'));
-        $this->assertCount(2, $groups[0]['reasons']);
+        $this->assertSame(['La victoria', 'Huaycan'], array_column($groups, 'stop'));
+        $this->assertSame(['No salir en 30 min 1,2 y 3. 5-6 Psj.', 'No quiere salir cuando no hay veh.'], $groups[0]['reasons']);
     }
 
     public function test_a_stop_without_defined_reasons_shows_no_list(): void
     {
-        $this->assertSame([], SanctionReasons::groups(['La victoria', 'Sta Anita']));
-        $this->assertSame(['Huaycan'], array_column(SanctionReasons::groups(['La victoria', 'Huaycan']), 'stop'));
+        // H.Gamarra se quedó sin lista: sus motivos pasaron a La victoria
+        $this->assertSame([], SanctionReasons::groups(['H.Gamarra', 'Sta Anita']));
+        $this->assertSame(['Huaycan'], array_column(SanctionReasons::groups(['H.Gamarra', 'Huaycan']), 'stop'));
     }
 
     public function test_the_stop_name_is_matched_ignoring_case_and_spaces(): void
     {
         $this->assertSame(['HUAYCAN'], array_column(SanctionReasons::groups([' HUAYCAN ']), 'stop'));
-        $this->assertSame(['h.gamarra'], array_column(SanctionReasons::groups(['h.gamarra']), 'stop'));
+        $this->assertSame(['LA VICTORIA'], array_column(SanctionReasons::groups(['LA VICTORIA']), 'stop'));
     }
 
     public function test_a_stop_is_not_listed_twice(): void

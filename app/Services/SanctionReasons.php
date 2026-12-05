@@ -29,7 +29,8 @@ class SanctionReasons
             'Por no tener billetera digital',
             'Incumplimiento de recorrido 5:30-7:00',
         ],
-        'h.gamarra' => [
+        // Hasta el 05/12/2026 estaban en H.Gamarra; el usuario los pasó a La victoria
+        'la victoria' => [
             'No salir en 30 min 1,2 y 3. 5-6 Psj.',
             'No quiere salir cuando no hay veh.',
         ],
