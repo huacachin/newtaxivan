@@ -72,7 +72,7 @@
         .draws-module .dr-day-done { position: relative; cursor: pointer; }
         .draws-module .dr-day-done:hover { filter: brightness(1.12); }
         .draws-module .dr-day-done .dr-annul { position: relative; z-index: 2; }
-        /* Buscador de "Seleccionar varios" (las filas se ocultan con la regla que arma filterCss()) */
+        /* Buscador de "Bloqueo múltiple" (las filas se ocultan con la regla que arma filterCss()) */
         .draws-module .dr-selsearch { position: relative; flex: 0 1 260px; min-width: 180px; }
         .draws-module .dr-selsearch .ti { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; }
         .draws-module .dr-selsearch input { padding-left: 28px; border-radius: 8px; background: #fff; }
@@ -279,7 +279,7 @@
                             @if($canBlock && ! $simulating)
                                 <button class="btn btn-sm" :class="selecting ? 'btn-primary' : 'btn-outline-primary'" x-on:click="selecting ? stopSelecting() : startSelecting()"
                                         title="Marcar varias placas en la tabla para bloquearlas o desbloquearlas">
-                                    <i class="ti ti-checkbox"></i> <span x-text="selecting ? 'Terminar selección' : 'Seleccionar varios'">Seleccionar varios</span>
+                                    <i class="ti ti-checkbox"></i> <span x-text="selecting ? 'Terminar selección' : 'Bloqueo múltiple'">Bloqueo múltiple</span>
                                 </button>
                             @endif
                             <button class="btn btn-sm btn-outline-secondary" wire:click="openBlocks" title="Placas que no entran al sorteo hasta desbloquearlas">
@@ -712,7 +712,7 @@
 
                     <div class="alert alert-light border small py-2 mb-3">
                         @if($canBlock)
-                            <i class="ti ti-info-circle"></i> Para bloquear, usa <b>Seleccionar varios</b> en la tabla, marca las placas y pulsa <b>Bloquear</b>: todo el mes, un rango de fechas, días específicos o hasta desbloquearla.
+                            <i class="ti ti-info-circle"></i> Para bloquear, usa <b>Bloqueo múltiple</b> en la tabla, marca las placas y pulsa <b>Bloquear</b>: todo el mes, un rango de fechas, días específicos o hasta desbloquearla.
                             Para que entre un día suelto (por ejemplo un sábado), haz clic en sus candados de la grilla, puedes marcar varios, y pulsa <b>Desbloquear esos días</b> con el motivo.
                             @unless($canUnblockAll)
                                 <div class="mt-1"><i class="ti ti-alert-circle"></i> Como controlador solo puedes desbloquear los bloqueos que pusiste tú hoy; los demás los quita el director, el gerente o el administrador.</div>

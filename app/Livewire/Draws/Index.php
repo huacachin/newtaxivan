@@ -391,7 +391,7 @@ class Index extends Component
     }
 
     /**
-     * Bloquea las placas marcadas en la tabla ("Seleccionar varios") con un
+     * Bloquea las placas marcadas en la tabla ("Bloqueo múltiple") con un
      * mismo motivo y periodo: todo un mes, un rango de fechas, días
      * específicos o hasta desbloquearlas. Cada placa queda con su bloqueo
      * (los que ya tenía siguen igual). Devuelve true si se guardó.
@@ -872,7 +872,7 @@ class Index extends Component
                     'id' => $vehicle->id,
                     'cod' => $vehicle->sort_order,
                     'plate' => $vehicle->plate,
-                    // Buscador de "Seleccionar varios": placa, COD y conductor, en minúsculas y sin tildes
+                    // Buscador de "Bloqueo múltiple": placa, COD y conductor, en minúsculas y sin tildes
                     'search' => Str::lower(Str::ascii($vehicle->plate.' '.$vehicle->sort_order.' '.$vehicle->driver?->name)),
                     'condition' => $vehicle->condition,
                     'nt' => Vehicle::notWorkingBadge($vehicle->not_working_since),
