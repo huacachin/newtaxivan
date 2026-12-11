@@ -237,4 +237,79 @@ class DrawBlockTest extends TestCase
         $this->assertFalse($today->canBeLiftedBy($this->userWithRole(null)));
         $this->assertFalse($today->canBeLiftedBy(null));
     }
+
+    /**
+     * El caso de AVS727: bloqueada del martes 8 al sábado 12 de diciembre (el
+     * bloqueo se puso el 5), con el sábado 12 sorteado el viernes 11 a las 10:14.
+     */
+    private function decemberBlock(?string $liftedAt, array $unblockedDays = []): DrawBlock
+    {
+        $block = $this->block([
+            'kind' => DrawBlock::KIND_DATES, 'starts_on' => '2026-12-08', 'ends_on' => '2026-12-15',
+            'dates' => ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-15'],
+            'unblocked_at' => $liftedAt,
+        ], $unblockedDays);
+        $block->created_at = Carbon::parse('2026-12-05 10:23');
+
+        return $block;
+    }
+
+    public function test_a_day_already_drawn_keeps_its_lock_when_the_block_is_lifted_afterwards(): void
+    {
+        $liftedInTheAfternoon = $this->decemberBlock('2026-12-11 15:46');
+        $saturdayDrawnAt = Carbon::parse('2026-12-11 10:14');
+
+        $this->assertTrue($liftedInTheAfternoon->locksDay('2026-12-12', $saturdayDrawnAt));
+        $this->assertTrue($liftedInTheAfternoon->liftedAfterDrawOf('2026-12-12'));
+    }
+
+    public function test_a_day_not_drawn_yet_loses_its_lock_when_the_block_is_lifted(): void
+    {
+        $lifted = $this->decemberBlock('2026-12-11 15:46');
+
+        $this->assertFalse($lifted->locksDay('2026-12-15'));
+        $this->assertFalse($lifted->locksDay('2026-12-15', null));
+    }
+
+    public function test_a_block_lifted_before_the_draw_does_not_lock_that_day(): void
+    {
+        $liftedInTheMorning = $this->decemberBlock('2026-12-11 09:00');
+
+        $this->assertFalse($liftedInTheMorning->locksDay('2026-12-12', Carbon::parse('2026-12-11 10:14')));
+    }
+
+    public function test_the_days_up_to_the_lift_keep_their_lock(): void
+    {
+        $lifted = $this->decemberBlock('2026-12-11 15:46');
+
+        $this->assertTrue($lifted->locksDay('2026-12-08'));
+        $this->assertTrue($lifted->locksDay('2026-12-11'));
+        $this->assertFalse($lifted->liftedAfterDrawOf('2026-12-11'));
+    }
+
+    public function test_a_block_still_in_force_locks_every_day_it_covers(): void
+    {
+        $inForce = $this->decemberBlock(null);
+
+        $this->assertTrue($inForce->locksDay('2026-12-12', Carbon::parse('2026-12-11 10:14')));
+        $this->assertTrue($inForce->locksDay('2026-12-15'));
+        $this->assertFalse($inForce->liftedAfterDrawOf('2026-12-15'));
+        $this->assertFalse($inForce->locksDay('2026-12-14')); // lunes fuera de sus días
+    }
+
+    public function test_an_unblocked_day_has_no_lock_even_if_it_was_drawn(): void
+    {
+        $saturdayFreed = $this->decemberBlock('2026-12-11 15:46', ['2026-12-12']);
+
+        $this->assertFalse($saturdayFreed->locksDay('2026-12-12', Carbon::parse('2026-12-11 10:14')));
+    }
+
+    public function test_the_lock_starts_the_day_the_block_was_registered(): void
+    {
+        $month = $this->block(['kind' => DrawBlock::KIND_MONTH, 'starts_on' => '2026-12-01', 'ends_on' => '2026-12-31']);
+        $month->created_at = Carbon::parse('2026-12-05 10:23');
+
+        $this->assertFalse($month->locksDay('2026-12-04', Carbon::parse('2026-12-03 10:00')));
+        $this->assertTrue($month->locksDay('2026-12-05'));
+    }
 }

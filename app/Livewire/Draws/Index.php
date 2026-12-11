@@ -1090,7 +1090,9 @@ class Index extends Component
     /**
      * Días hábiles del mes en que cada placa estuvo o está bloqueada, para el
      * candado de la grilla: cuentan desde que se registró el bloqueo hasta que
-     * se levantó (también los ya cumplidos), menos los días desbloqueados.
+     * se levantó (también los ya cumplidos), menos los días desbloqueados. Si
+     * se levantó con un día ya sorteado, ese día conserva su candado
+     * (DrawBlock::locksDay): la placa no entró a ese sorteo.
      *
      * @param  array<int, string>  $dates  días hábiles del mes
      * @return array<int, array<string, DrawBlock>> vehicle_id => [Y-m-d => bloqueo]
@@ -1099,12 +1101,14 @@ class Index extends Component
     {
         $blocks = DrawBlock::overlapping($from, $to)->with('blockedBy:id,name,username', 'exceptions')->orderBy('id')->get();
 
+        // Hora de cada sorteo del mes: el bloqueo levantado después no le quita el candado a ese día
+        $drawnAt = Draw::active()->whereBetween('date', [$from, $to])->get(['date', 'created_at'])
+            ->mapWithKeys(fn (Draw $draw) => [$draw->date->toDateString() => $draw->created_at])->all();
+
         $locked = [];
         foreach ($blocks as $block) {
-            $since = $block->created_at->toDateString();
-            $until = $block->unblocked_at?->toDateString();
             foreach ($dates as $date) {
-                if ($date >= $since && ($until === null || $date <= $until) && $block->appliesOn($date)) {
+                if ($block->locksDay($date, $drawnAt[$date] ?? null)) {
                     $locked[$block->vehicle_id][$date] = $block;
                 }
             }

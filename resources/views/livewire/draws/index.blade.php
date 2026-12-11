@@ -479,7 +479,9 @@
                                                 <i class="ti" :class="days.includes('{{ $dayKey }}') ? 'ti-lock-open' : 'ti-lock'"></i>
                                             </td>
                                         @elseif(! $cell && $lock)
-                                            <td class="text-center dr-locked {{ $dayCell }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml() }}"><i class="ti ti-lock"></i></td>
+                                            {{-- Desbloqueada con el día ya sorteado: el candado se queda y el aviso dice por qué --}}
+                                            <td class="text-center dr-locked {{ $dayCell }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip"
+                                                data-bs-title="{{ $lock->tooltipHtml().($lock->liftedAfterDrawOf($date) ? '<small class="dr-tip-hint">Se desbloqueó el '.$lock->unblocked_at->format('d/m H:i').', cuando este día ya estaba sorteado</small>' : '') }}"><i class="ti ti-lock"></i></td>
                                         @elseif(isset($results[$date]))
                                             @if(! $cell)
                                                 <td class="{{ $dayCell }}"></td>

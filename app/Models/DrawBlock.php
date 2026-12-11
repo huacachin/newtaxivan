@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\Auditable;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -201,6 +202,31 @@ class DrawBlock extends Model
     public function appliesOn(string $date): bool
     {
         return $this->coversDate($date) && ! in_array($date, $this->exceptionDates(), true);
+    }
+
+    /**
+     * ¿La grilla le pone candado a $date? Cuenta desde el día en que se
+     * registró el bloqueo hasta el día en que se levantó (también si ya se
+     * cumplió), menos los días desbloqueados. Si se levantó cuando $date ya
+     * estaba sorteado ($drawnAt, la hora de ese sorteo), el candado se queda:
+     * ese sorteo se hizo sin la placa y lo ya sorteado no cambia.
+     */
+    public function locksDay(string $date, ?CarbonInterface $drawnAt = null): bool
+    {
+        if (! $this->appliesOn($date) || ($this->created_at && $date < $this->created_at->toDateString())) {
+            return false;
+        }
+        if ($this->unblocked_at === null || $date <= $this->unblocked_at->toDateString()) {
+            return true;
+        }
+
+        return $drawnAt !== null && $drawnAt->lessThanOrEqualTo($this->unblocked_at);
+    }
+
+    /** ¿Se levantó cuando $date ya estaba sorteado? (ese día conserva el candado, ver locksDay) */
+    public function liftedAfterDrawOf(string $date): bool
+    {
+        return $this->unblocked_at !== null && $date > $this->unblocked_at->toDateString();
     }
 
     /** "Todo noviembre 2026", "Del 09/11 al 14/11/2026", "Mié 04/11, Jue 05/11", "Desde el 31/10/2026, hasta desbloquearla". */
