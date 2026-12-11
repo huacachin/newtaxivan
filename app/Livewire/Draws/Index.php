@@ -28,7 +28,8 @@ use Random\Randomizer;
 
 /**
  * Sorteos: grilla de vehículos activos (sin los NT en rojo) por días hábiles
- * del mes (lunes a sábado sin feriados). Se sortea hoy o el siguiente día hábil, con su botón
+ * del mes (lunes a sábado sin feriados no laborables; el feriado laborable se sortea
+ * normal y su columna va en rojo). Se sortea hoy o el siguiente día hábil, con su botón
  * en la cabecera; todos salen marcados y quien se desmarca no participa ese
  * día (queda registrado como excluido). El reparto y sus reglas viven en
  * DrawService. Solo el director anula, solo el último sorteo y con motivo.
@@ -83,6 +84,9 @@ class Index extends Component
     public string $holidayDate = '';
 
     public string $holidayDescription = '';
+
+    /** Feriado laborable: ese día se sortea normal (si no, Sorteos lo salta). */
+    public bool $holidayWorking = false;
 
     /** Semilla de la simulación en pantalla (null = viendo los sorteos reales). */
     public ?int $simSeed = null;
@@ -383,7 +387,7 @@ class Index extends Component
         return [
             'minDate' => $firstOpen->toDateString(),
             'maxDate' => $maxDate->toDateString(),
-            'holidays' => Holiday::datesBetween($firstOpen->toDateString(), $maxDate->toDateString()),
+            'holidays' => Holiday::nonWorkingDatesBetween($firstOpen->toDateString(), $maxDate->toDateString()),
             // Con sorteo los domingos, en "Días específicos" el domingo se marca como cualquier otro día
             'sundays' => DrawService::sundayMode() === DrawService::SUNDAYS_ON,
             'months' => $months,
@@ -739,23 +743,27 @@ class Index extends Component
     {
         $this->authorizeAccess();
 
-        $this->reset('holidayDate', 'holidayDescription');
+        $this->reset('holidayDate', 'holidayDescription', 'holidayWorking');
         $this->resetValidation();
         $this->dispatch('open-modal', ['name' => 'holidaysModal', 'focus' => 'holidayDate']);
     }
 
+    /**
+     * Un feriado no laborable no puede caer en un día que ya se sorteó (ese
+     * sorteo quedaría fuera de la grilla); como laborable sí.
+     */
     public function addHoliday(): void
     {
         $this->authorizeAccess();
 
         $this->validate(
-            ['holidayDate' => 'required|date_format:Y-m-d|unique:holidays,date', 'holidayDescription' => 'required|string|max:100'],
+            ['holidayDate' => 'required|date_format:Y-m-d|unique:holidays,date', 'holidayDescription' => 'required|string|max:100', 'holidayWorking' => 'boolean'],
             [],
             ['holidayDate' => 'fecha', 'holidayDescription' => 'descripción'],
         );
 
-        if (Draw::active()->whereDate('date', $this->holidayDate)->exists()) {
-            $this->addError('holidayDate', 'Ese día ya tiene sorteo; el director debe anularlo primero.');
+        if (! $this->holidayWorking && Draw::active()->whereDate('date', $this->holidayDate)->exists()) {
+            $this->addError('holidayDate', 'Ese día ya tiene sorteo: márcalo como laborable, o el director debe anular el sorteo primero.');
 
             return;
         }
@@ -763,10 +771,31 @@ class Index extends Component
         Holiday::create([
             'date' => $this->holidayDate,
             'description' => trim($this->holidayDescription),
+            'working' => $this->holidayWorking,
             'created_by' => auth()->id(),
         ]);
 
-        $this->reset('holidayDate', 'holidayDescription');
+        $this->reset('holidayDate', 'holidayDescription', 'holidayWorking');
+    }
+
+    /**
+     * Pasa un feriado de no laborable (no se sortea) a laborable (se sortea
+     * normal y va pintado) o al revés. No deja pasarlo a no laborable si ese
+     * día ya tiene sorteo.
+     */
+    public function toggleHolidayWorking(int $id): void
+    {
+        $this->authorizeAccess();
+
+        $holiday = Holiday::findOrFail($id);
+
+        if ($holiday->working && Draw::active()->whereDate('date', $holiday->date->toDateString())->exists()) {
+            $this->dispatch('errorAlert', ['message' => 'El '.$holiday->date->format('d/m/Y').' ya tiene sorteo: no puede quedar como no laborable. El director debe anular ese sorteo primero.']);
+
+            return;
+        }
+
+        $holiday->update(['working' => ! $holiday->working]);
     }
 
     public function deleteHoliday(int $id): void
@@ -776,20 +805,38 @@ class Index extends Component
         Holiday::findOrFail($id)->delete();
     }
 
-    /** Carga los feriados nacionales del año que se está viendo (sin duplicar). */
+    /**
+     * Carga los feriados nacionales del año que se está viendo (sin duplicar).
+     * Entran como no laborables, salvo los que caen en un día que ya tiene
+     * sorteo: ese día se trabajó, así que entran como laborables.
+     */
     public function loadNationalHolidays(): void
     {
         $this->authorizeAccess();
 
+        $drawn = Draw::active()->whereYear('date', $this->year)->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())->all();
+
         $added = 0;
+        $working = 0;
         foreach (Holiday::nationalFor($this->year) as $date => $description) {
-            $holiday = Holiday::firstOrCreate(['date' => $date], ['description' => $description, 'created_by' => auth()->id()]);
+            $holiday = Holiday::firstOrCreate(['date' => $date], [
+                'description' => $description,
+                'working' => in_array($date, $drawn, true),
+                'created_by' => auth()->id(),
+            ]);
             $added += $holiday->wasRecentlyCreated ? 1 : 0;
+            $working += $holiday->wasRecentlyCreated && $holiday->working ? 1 : 0;
         }
 
-        $this->dispatch('successAlert', ['message' => $added > 0
+        $message = $added > 0
             ? "Se agregaron {$added} feriado(s) nacionales de {$this->year}."
-            : "Los feriados nacionales de {$this->year} ya estaban cargados."]);
+            : "Los feriados nacionales de {$this->year} ya estaban cargados.";
+        if ($working > 0) {
+            $message .= " {$working} quedaron como laborables porque ese día ya tiene sorteo.";
+        }
+
+        $this->dispatch('successAlert', ['message' => $message]);
     }
 
     /* ---------- Vista ---------- */
@@ -917,6 +964,8 @@ class Index extends Component
             'bottomCount' => $bottomVehicles->count(),
             'drawableLabels' => array_combine($drawable, array_map(fn ($d) => $this->dayLabel($d), $drawable)),
             'monthHolidays' => $monthHolidays,
+            // Feriados laborables del mes (fecha => descripción): su columna va pintada
+            'workingHolidays' => Holiday::workingByDate($monthHolidays),
             'yearHolidays' => Holiday::whereYear('date', $this->year)->orderBy('date')->get(),
             'blocks' => $blocks,
             'lockedDays' => $lockedDays,
@@ -1124,7 +1173,7 @@ class Index extends Component
 
         $today = Carbon::today();
         $lastDate = Draw::active()->max('date');
-        $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(60)->toDateString());
+        $holidays = Holiday::nonWorkingDatesBetween($today->toDateString(), $today->copy()->addDays(60)->toDateString());
         // Sin bloqueos previos, una suspensión de N días toma los N primeros de esta lista
         $dates = DrawService::suspensionDates($today, $lastDate ? Carbon::parse($lastDate)->toDateString() : null, $holidays, SanctionRules::MAX_DAYS);
         $preview = fn (int $days) => Str::replaceLast(', ', ' y ', implode(', ', array_map(fn (string $date) => DrawBlock::dayLabel($date), array_slice($dates, 0, $days))));
@@ -1328,7 +1377,7 @@ class Index extends Component
             ->merge($drawable)
             ->all();
 
-        return DrawService::calendarDays($days, $from, $to, Holiday::datesBetween($from, $to), $keep);
+        return DrawService::calendarDays($days, $from, $to, Holiday::nonWorkingDatesBetween($from, $to), $keep);
     }
 
     /** "Sáb 31/10" */

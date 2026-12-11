@@ -103,7 +103,7 @@
 
                     <div class="alert alert-warning small py-2 mb-3" x-show="mode === 'warn'">
                         <i class="ti ti-alert-triangle"></i> La amonestación es solo una llamada de atención: no bloquea. Pero <b>{{ \App\Services\SanctionRules::ruleSentence($sanctionRules) }}</b>,
-                        desde el próximo día sin sortear y sin contar domingos ni feriados.
+                        desde el próximo día sin sortear y sin contar domingos ni feriados no laborables.
                         @if($suspensionPreview)
                             Si se suspende ahora: <b>{{ $suspensionPreview }}</b>.
                         @endif
@@ -112,7 +112,7 @@
                     <div class="alert alert-danger small py-2 mb-3" x-show="mode === 'direct'" x-cloak>
                         {{-- Antes que la vista previa: el x-ref tiene que existir cuando Alpine la evalúa --}}
                         <span x-ref="dayLabels" class="d-none" data-labels="{{ json_encode($suspensionDayLabels) }}"></span>
-                        <i class="ti ti-gavel"></i> La placa queda suspendida en el acto los días de sorteo que pongas junto al detalle, desde el próximo día sin sortear y sin contar domingos ni feriados.
+                        <i class="ti ti-gavel"></i> La placa queda suspendida en el acto los días de sorteo que pongas junto al detalle, desde el próximo día sin sortear y sin contar domingos ni feriados no laborables.
                         Si alguno de esos días ya está bloqueada, pasa a sus siguientes días libres. No cambia sus amonestaciones acumuladas.
                     </div>
 

@@ -21,6 +21,8 @@
         .dm-chip.is-pending small { color: #b45309; }
         .dm-chip.is-sunday small { color: #6d28d9; }
         .dm-chip.is-active { border-color: #009BDC; background: #e0f2fe; }
+        /* Feriado laborable: se sortea normal, la fecha va en rojo */
+        .dm-chip.is-holiday b { color: #dc2626; }
         .dm-head { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
         .dm-head h2 { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
         .dm-head p { margin: 4px 0 0; font-size: 14px; color: #64748b; }
@@ -28,6 +30,7 @@
         .dm-tag--pending { background: #fef3c7; color: #92400e; }
         .dm-tag--sunday { background: #ede9fe; color: #5b21b6; }
         .dm-tag--done { background: #dcfce7; color: #166534; }
+        .dm-tag--holiday { background: #fee2e2; color: #991b1b; }
         .dm-tools { display: flex; gap: 8px; margin-bottom: 10px; position: sticky; top: 0; z-index: 5; background: #f4f7fb; padding: 6px 0; }
         .dm-tools input { font-size: 16px !important; min-height: 44px; border-radius: 12px; }
         .dm-tools .btn { border-radius: 12px; min-height: 44px; font-size: 14px !important; font-weight: 600; white-space: nowrap; }
@@ -159,7 +162,7 @@
     <div class="dm-chips" x-init="$nextTick(() => { const a = $el.querySelector('.is-active'); if (a) { $el.scrollLeft = a.offsetLeft - $el.clientWidth + a.offsetWidth + 24 } })">
         @foreach($chips as $chip)
             <button type="button" wire:key="chip-{{ $chip['date'] }}" wire:click="selectDay('{{ $chip['date'] }}')"
-                    @class(['dm-chip', 'is-'.$chip['state'], 'is-active' => $chip['date'] === $day])>
+                    @class(['dm-chip', 'is-'.$chip['state'], 'is-active' => $chip['date'] === $day, 'is-holiday' => $chip['holiday']])>
                 <b>{{ $chip['label'] }}</b>
                 <small>{{ ['done' => '✓ Sorteado', 'pending' => '● Pendiente', 'sunday' => 'Domingo'][$chip['state']] }}</small>
             </button>
@@ -174,6 +177,9 @@
         {{-- ===== Día sorteado: orden de salida ===== --}}
         <div class="dm-head" wire:key="drawn-{{ $draw->id }}">
             <span class="dm-tag dm-tag--done">✓ Sorteado</span>
+            @if($holidayName)
+                <span class="dm-tag dm-tag--holiday">Feriado: {{ $holidayName }}</span>
+            @endif
             <h2 class="mt-2">{{ $dayTitle }}</h2>
             <p>{{ $draw->participants }} participantes · {{ $draw->created_at->format('d/m H:i') }}
                 por {{ \App\Models\DrawBlock::userLabel($draw->drawnBy) }} · #{{ $draw->code }}</p>
@@ -219,6 +225,9 @@
             }" x-on:change="recount()" x-on:dm-recount.window="recount()">
             <div class="dm-head">
                 <span @class(['dm-tag', 'dm-tag--sunday' => $isSunday, 'dm-tag--pending' => ! $isSunday])>{{ $isSunday ? ($sundayTest ? 'Domingo · en prueba' : 'Domingo · opcional') : '● Pendiente de sorteo' }}</span>
+                @if($holidayName)
+                    <span class="dm-tag dm-tag--holiday">Feriado: {{ $holidayName }}</span>
+                @endif
                 <h2 class="mt-2">{{ $dayTitle }}</h2>
                 <p>{{ $isSunday ? 'Prende solo las placas que trabajan este domingo: solo ellas entran al sorteo.' : 'Apaga las placas que no salen. Las prendidas entran al sorteo.' }}</p>
                 <div class="dm-stats">

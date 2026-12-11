@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Feriado o día no laborable: Sorteos no sortea ese día.
+ * Feriado. No laborable (working = false): Sorteos no sortea ese día.
+ * Laborable (working = true): se sortea como cualquier día y la grilla lo pinta.
  */
 class Holiday extends Model
 {
@@ -16,10 +17,11 @@ class Holiday extends Model
 
     protected $auditModule = 'Feriados';
 
-    protected $fillable = ['date', 'description', 'created_by'];
+    protected $fillable = ['date', 'description', 'working', 'created_by'];
 
     protected $casts = [
         'date' => 'date',
+        'working' => 'boolean',
     ];
 
     public function createdBy(): BelongsTo
@@ -28,17 +30,51 @@ class Holiday extends Model
     }
 
     /**
-     * Fechas (Y-m-d) de feriados entre dos días, inclusive.
+     * Fechas (Y-m-d) de los feriados no laborables entre dos días, inclusive:
+     * los días que Sorteos salta. Los laborables no van: se sortean normal.
      *
      * @return array<int, string>
      */
-    public static function datesBetween(string $from, string $to): array
+    public static function nonWorkingDatesBetween(string $from, string $to): array
     {
-        return static::whereBetween('date', [$from, $to])
-            ->orderBy('date')
-            ->pluck('date')
-            ->map(fn ($d) => Carbon::parse($d)->toDateString())
-            ->all();
+        return static::nonWorkingDates(static::whereBetween('date', [$from, $to])->orderBy('date')->get(['date', 'working']));
+    }
+
+    /**
+     * De una lista de feriados, las fechas (Y-m-d) de los no laborables.
+     *
+     * @param  iterable<int, self>  $holidays
+     * @return array<int, string>
+     */
+    public static function nonWorkingDates(iterable $holidays): array
+    {
+        $dates = [];
+        foreach ($holidays as $holiday) {
+            if (! $holiday->working) {
+                $dates[] = $holiday->date->toDateString();
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
+     * De una lista de feriados, los laborables: ['Y-m-d' => descripción].
+     * Son los días que la grilla pinta como feriado aunque se sorteen.
+     *
+     * @param  iterable<int, self>  $holidays
+     * @return array<string, string>
+     */
+    public static function workingByDate(iterable $holidays): array
+    {
+        $byDate = [];
+        foreach ($holidays as $holiday) {
+            if ($holiday->working) {
+                $byDate[$holiday->date->toDateString()] = $holiday->description;
+            }
+        }
+
+        return $byDate;
     }
 
     /**

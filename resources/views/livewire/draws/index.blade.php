@@ -21,6 +21,10 @@
         .draws-module thead .dr-day-sunday, .draws-module tfoot .dr-sunday-cell { background: #64748b !important; color: #fff !important; }
         .draws-module .dr-day-sunday, .draws-module .dr-sunday-cell { border-left: 2px solid #64748b; border-right: 2px solid #64748b; }
         .draws-module .dr-sunday-cell { background: #e2e8f0; }
+        /* Feriado laborable: se sortea como cualquier día; la cabecera y el pie van en rojo (también si está
+           pendiente o ya sorteado) y la columna lleva una línea roja suave a los lados para seguirla hacia abajo. */
+        .draws-module thead .dr-day-holiday, .draws-module tfoot .dr-holiday-cell { background: #dc2626 !important; color: #fff !important; }
+        .draws-module .dr-day-holiday, .draws-module .dr-holiday-cell { border-left: 2px solid #fca5a5; border-right: 2px solid #fca5a5; }
         .draws-module .dr-sunday-list { max-height: 55vh; overflow-y: auto; }
         .draws-module .dr-sunday-list label { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; margin: 0; }
         .draws-module .dr-sunday-list label:hover { background: #f8fafc; }
@@ -373,9 +377,11 @@
                                     @php
                                         $result = $results[$day['date']] ?? null;
                                         $isOpen = ! $result && in_array($day['date'], $drawable, true);
+                                        // Feriado laborable: se sortea normal y la columna va en rojo
+                                        $holidayName = $workingHolidays[$day['date']] ?? null;
                                     @endphp
-                                    <th class="dr-day {{ $isOpen ? 'dr-day-open' : '' }} {{ $result ? 'dr-day-done' : '' }} {{ ($day['sunday'] ?? false) ? 'dr-day-sunday' : '' }}" wire:key="head-{{ $day['date'] }}"
-                                        @if($result) title="{{ $result['title'] }} · clic para abrir el PDF del orden de salida" @elseif($day['sunday'] ?? false) title="Domingo: sorteo opcional, solo con las placas que elijas{{ $sundayTest ? ' · EN PRUEBA: no se guarda' : '' }}" @endif>
+                                    <th class="dr-day {{ $isOpen ? 'dr-day-open' : '' }} {{ $result ? 'dr-day-done' : '' }} {{ ($day['sunday'] ?? false) ? 'dr-day-sunday' : '' }} {{ $holidayName ? 'dr-day-holiday' : '' }}" wire:key="head-{{ $day['date'] }}"
+                                        @if($result) title="{{ $result['title'] }}{{ $holidayName ? ' · Feriado laborable: '.$holidayName : '' }} · clic para abrir el PDF del orden de salida" @elseif($day['sunday'] ?? false) title="Domingo: sorteo opcional, solo con las placas que elijas{{ $sundayTest ? ' · EN PRUEBA: no se guarda' : '' }}" @elseif($holidayName) title="Feriado laborable: {{ $holidayName }} · se sortea como cualquier día" @endif>
                                         <div class="small">{{ $day['weekday'] }}</div>
                                         <div class="fw-bold">{{ $day['n'] }}</div>
                                         @if($result)
@@ -459,29 +465,29 @@
                                             $dayKey = $row['id'].'|'.$date;
                                             // Dada de baja: desde su fecha de baja (ese día incluido) ya no sale
                                             $retiredDay = $row['retired'] && $row['retiredFrom'] && $date >= $row['retiredFrom'];
-                                            // Domingo: toda la columna va en gris
-                                            $sundayCell = ($day['sunday'] ?? false) ? 'dr-sunday-cell' : '';
+                                            // Domingo: toda la columna va en gris. Feriado laborable: línea roja a los lados
+                                            $dayCell = trim((($day['sunday'] ?? false) ? 'dr-sunday-cell' : '').' '.(isset($workingHolidays[$date]) ? 'dr-holiday-cell' : ''));
                                         @endphp
                                         @if($retiredDay && $cell && $cell->number !== null)
-                                            <td class="text-center dr-retired-day {{ $sundayCell }}" title="Le tocó el {{ $cell->number }}, pero está de baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}: ese número se salta"><s>{{ $cell->number }}</s></td>
+                                            <td class="text-center dr-retired-day {{ $dayCell }}" title="Le tocó el {{ $cell->number }}, pero está de baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}: ese número se salta"><s>{{ $cell->number }}</s></td>
                                         @elseif($retiredDay)
-                                            <td class="text-center dr-retired-day {{ $sundayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}">baja</td>
+                                            <td class="text-center dr-retired-day {{ $dayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}">baja</td>
                                         @elseif(! $cell && $lock && $canBlock && ! $simulating && $date >= $firstOpen && ! isset($frozenDays[$row['id']][$date]))
-                                            <td class="text-center dr-locked dr-locked-open {{ $sundayCell }}" data-day="{{ $dayKey }}" data-label="{{ $row['plate'] }} {{ \App\Models\DrawBlock::dayLabel($date) }}"
+                                            <td class="text-center dr-locked dr-locked-open {{ $dayCell }}" data-day="{{ $dayKey }}" data-label="{{ $row['plate'] }} {{ \App\Models\DrawBlock::dayLabel($date) }}"
                                                 :class="days.includes('{{ $dayKey }}') && 'dr-day-sel'" x-on:click="toggleDay('{{ $dayKey }}')"
                                                 data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml().'<small class="dr-tip-hint">Clic para marcar este día y desbloquearlo</small>' }}">
                                                 <i class="ti" :class="days.includes('{{ $dayKey }}') ? 'ti-lock-open' : 'ti-lock'"></i>
                                             </td>
                                         @elseif(! $cell && $lock)
-                                            <td class="text-center dr-locked {{ $sundayCell }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml() }}"><i class="ti ti-lock"></i></td>
+                                            <td class="text-center dr-locked {{ $dayCell }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="dr-tip" data-bs-title="{{ $lock->tooltipHtml() }}"><i class="ti ti-lock"></i></td>
                                         @elseif(isset($results[$date]))
                                             @if(! $cell)
-                                                <td class="{{ $sundayCell }}"></td>
+                                                <td class="{{ $dayCell }}"></td>
                                             @elseif($cell->number === null)
-                                                <td class="text-center text-muted {{ $sundayCell }}" title="No participó">—</td>
+                                                <td class="text-center text-muted {{ $dayCell }}" title="No participó">—</td>
                                             @else
                                                 @php $isRepeated = in_array($cell->number, $row['repeatedNumbers'][($day['sunday'] ?? false) ? 'sunday' : 'week'], true); @endphp
-                                                <td class="text-center dr-{{ $cell->band }} {{ $isRepeated ? 'dr-repeat' : '' }} {{ $sundayCell }}"
+                                                <td class="text-center dr-{{ $cell->band }} {{ $isRepeated ? 'dr-repeat' : '' }} {{ $dayCell }}"
                                                     title="{{ $bandLabels[$cell->band] }}@if($cell->deviated) · no siguió el ciclo: venía de {{ \Illuminate\Support\Str::lower($bandLabels[$cell->previous_band]) }} y le tocaba {{ \Illuminate\Support\Str::lower($bandLabels[\App\Models\DrawEntry::nextBand($cell->previous_band)]) }}@endif @if($isRepeated) · número repetido en el mes @endif">
                                                     {{ $cell->number }}@if($cell->deviated)<sup>*</sup>@endif
                                                 </td>
@@ -494,14 +500,14 @@
                                                 @endif
                                             </td>
                                         @elseif($row['active'] && in_array($date, $drawable, true) && in_array($row['id'], $eligible[$date] ?? [], true))
-                                            <td class="text-center dr-open">
+                                            <td class="text-center dr-open {{ $dayCell }}">
                                                 <input type="checkbox" class="form-check-input m-0" wire:model="included.{{ $date }}" value="{{ $row['id'] }}"
                                                        title="Desmarca para que no participe el {{ $drawableLabels[$date] }}">
                                             </td>
                                         @elseif($row['active'] && $row['retiredFrom'] && $date >= $row['retiredFrom'] && in_array($date, $drawable, true))
-                                            <td class="text-center text-muted {{ $sundayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}"><i class="ti ti-user-off"></i></td>
+                                            <td class="text-center text-muted {{ $dayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}"><i class="ti ti-user-off"></i></td>
                                         @else
-                                            <td class="{{ $sundayCell }}"></td>
+                                            <td class="{{ $dayCell }}"></td>
                                         @endif
                                     @endforeach
 
@@ -521,7 +527,7 @@
                                 <td class="dr-sticky">PARTICIPAN</td>
                                 <td></td>
                                 @foreach($days as $day)
-                                    <td @class(['text-center', 'dr-sunday-cell' => $day['sunday'] ?? false])>{{ $results[$day['date']]['participants'] ?? '' }}</td>
+                                    <td @class(['text-center', 'dr-sunday-cell' => $day['sunday'] ?? false, 'dr-holiday-cell' => isset($workingHolidays[$day['date']])])>{{ $results[$day['date']]['participants'] ?? '' }}</td>
                                 @endforeach
                                 <td colspan="3"></td>
                             </tr>
@@ -542,11 +548,14 @@
                             @if(collect($days)->contains('sunday', true))
                                 <span><span class="dr-swatch" style="background: #64748b;"></span>domingo: sorteo aparte, no cuenta en B/M/A</span>
                             @endif
+                            @if($workingHolidays !== [])
+                                <span><span class="dr-swatch" style="background: #dc2626;"></span>feriado laborable: se sortea como cualquier día</span>
+                            @endif
                         </div>
-                        <div>Cada vehículo rota bajo → medio → alto → bajo, nunca repite franja dos sorteos seguidos ni un número dentro del mes. Se sortea de lunes a sábado sin feriados; el domingo es opcional, solo con las placas que se elijan, y va aparte: tiene su propia rotación y sus propios números, y no cuenta para los de lunes a sábado. Los NT en rojo ({{ \App\Models\Vehicle::NOT_WORKING_DROP_DAYS }}+ días sin trabajar) no entran al sorteo.</div>
+                        <div>Cada vehículo rota bajo → medio → alto → bajo, nunca repite franja dos sorteos seguidos ni un número dentro del mes. Se sortea de lunes a sábado; el feriado no laborable se salta y el laborable se sortea normal (columna en rojo); el domingo es opcional, solo con las placas que se elijan, y va aparte: tiene su propia rotación y sus propios números, y no cuenta para los de lunes a sábado. Los NT en rojo ({{ \App\Models\Vehicle::NOT_WORKING_DROP_DAYS }}+ días sin trabajar) no entran al sorteo.</div>
                         @if($monthHolidays->isNotEmpty())
                             <div>Feriados del mes:
-                                {{ $monthHolidays->map(fn ($h) => $h->date->format('d/m').' '.$h->description)->implode(' · ') }}
+                                {{ $monthHolidays->map(fn ($h) => $h->date->format('d/m').' '.$h->description.($h->working ? ' (laborable)' : ' (no se sortea)'))->implode(' · ') }}
                             </div>
                         @endif
                     </div>
@@ -634,7 +643,7 @@
                     </div>
                     <div class="modal-body">
                         <h6 class="fw-bold mb-1"><i class="ti ti-hand-stop"></i> Amonestaciones</h6>
-                        <p class="small text-muted mb-3">La amonestación es una llamada de atención: sola no bloquea. Cuando la placa junta las que pide la regla, se suspende sola: menos días si los motivos son distintos, más si se repite un motivo (sin domingos ni feriados). Después la cuenta vuelve a empezar, aunque la nueva amonestación repita un motivo de antes.</p>
+                        <p class="small text-muted mb-3">La amonestación es una llamada de atención: sola no bloquea. Cuando la placa junta las que pide la regla, se suspende sola: menos días si los motivos son distintos, más si se repite un motivo (sin domingos ni feriados no laborables). Después la cuenta vuelve a empezar, aunque la nueva amonestación repita un motivo de antes.</p>
                         <div class="row g-2">
                             <div class="col-12">
                                 <label class="form-label mb-1" for="ruleStrikes">Amonestaciones para suspender</label>
@@ -907,18 +916,29 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="alert alert-light border small py-2 mb-3">
+                        <i class="ti ti-info-circle"></i> <b>No laborable</b>: ese día no se sortea. <b>Laborable</b>: se sortea como cualquier día y su columna sale en rojo en la grilla.
+                    </div>
+
                     <form class="row g-2 align-items-start mb-3" wire:submit.prevent="addHoliday">
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <label class="form-label mb-1" for="holidayDate">Fecha</label>
                             <input type="date" id="holidayDate" class="form-control form-control-sm @error('holidayDate') is-invalid @enderror" wire:model="holidayDate">
                             @error('holidayDate') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="col-sm-5">
+                        <div class="col-sm-4">
                             <label class="form-label mb-1" for="holidayDescription">Descripción</label>
                             <input type="text" id="holidayDescription" class="form-control form-control-sm @error('holidayDescription') is-invalid @enderror" wire:model="holidayDescription" maxlength="100" placeholder="Ej. Día no laborable">
                             @error('holidayDescription') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="col-sm-3 d-grid">
+                        <div class="col-sm-3">
+                            <label class="form-label mb-1 d-none d-sm-block">&nbsp;</label>
+                            <div class="form-check form-switch pt-1">
+                                <input class="form-check-input" type="checkbox" role="switch" id="holidayWorking" wire:model="holidayWorking">
+                                <label class="form-check-label" for="holidayWorking">Laborable (se sortea)</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2 d-grid">
                             <label class="form-label mb-1 d-none d-sm-block">&nbsp;</label>
                             <button type="submit" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="addHoliday"><i class="ti ti-plus"></i> Agregar</button>
                         </div>
@@ -934,14 +954,24 @@
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered mb-0">
                             <thead>
-                            <tr><th>Fecha</th><th>Día</th><th>Descripción</th><th></th></tr>
+                            <tr><th>Fecha</th><th>Día</th><th>Descripción</th><th>Laborable</th><th></th></tr>
                             </thead>
                             <tbody>
                             @forelse($yearHolidays as $holiday)
-                                <tr wire:key="holiday-{{ $holiday->id }}">
+                                {{-- El tipo va en la llave: al cambiar, la fila se vuelve a dibujar con el interruptor en su sitio --}}
+                                <tr wire:key="holiday-{{ $holiday->id }}-{{ (int) $holiday->working }}">
                                     <td>{{ $holiday->date->format('d/m/Y') }}</td>
                                     <td>{{ \App\Services\DrawService::weekdayLabel($holiday->date) }}</td>
                                     <td>{{ $holiday->description }}</td>
+                                    <td>
+                                        {{-- .prevent: el interruptor solo cambia cuando el servidor acepta el cambio --}}
+                                        <div class="form-check form-switch d-inline-flex align-items-center gap-2 mb-0 ps-0">
+                                            <input class="form-check-input float-none ms-0 mt-0" type="checkbox" role="switch" id="holidayWorking{{ $holiday->id }}" @checked($holiday->working)
+                                                   x-on:click.prevent="$wire.toggleHolidayWorking({{ $holiday->id }})"
+                                                   title="{{ $holiday->working ? 'Se sortea como cualquier día. Clic para pasarlo a no laborable.' : 'Ese día no se sortea. Clic para pasarlo a laborable.' }}">
+                                            <label class="form-check-label small {{ $holiday->working ? 'text-danger fw-semibold' : 'text-muted' }}" for="holidayWorking{{ $holiday->id }}">{{ $holiday->working ? 'Sí, se sortea' : 'No se sortea' }}</label>
+                                        </div>
+                                    </td>
                                     <td class="text-end">
                                         <button type="button" class="btn btn-sm btn-link text-danger p-0" title="Quitar feriado"
                                                 x-on:click="confirmThen('¿Quitar el feriado?', @js($holiday->date->format('d/m/Y').' '.$holiday->description), () => $wire.deleteHoliday({{ $holiday->id }}))">
@@ -950,7 +980,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-center text-muted">No hay feriados cargados para {{ $year }}.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted">No hay feriados cargados para {{ $year }}.</td></tr>
                             @endforelse
                             </tbody>
                         </table>

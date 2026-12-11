@@ -74,7 +74,11 @@ class DrawService
     /* ---------- Calendario ---------- */
 
     /**
-     * Lunes a sábado que no sea feriado.
+     * Lunes a sábado que no sea feriado no laborable.
+     *
+     * En todo el calendario $holidays son las fechas de los feriados NO
+     * laborables (Holiday::nonWorkingDatesBetween): un feriado laborable se
+     * sortea como cualquier otro día y aquí no cuenta como feriado.
      *
      * @param  array<int, string>  $holidays  fechas Y-m-d
      */
@@ -246,7 +250,7 @@ class DrawService
     {
         $start = Carbon::create($year, $month, 1)->startOfDay();
         $end = $start->copy()->endOfMonth()->startOfDay();
-        $holidays = Holiday::datesBetween($start->toDateString(), $end->toDateString());
+        $holidays = Holiday::nonWorkingDatesBetween($start->toDateString(), $end->toDateString());
 
         $days = [];
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
@@ -737,7 +741,7 @@ class DrawService
      */
     public static function holidaysAround(Carbon $from): array
     {
-        return Holiday::datesBetween($from->toDateString(), $from->copy()->addDays(self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
+        return Holiday::nonWorkingDatesBetween($from->toDateString(), $from->copy()->addDays(self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
     }
 
     /**
@@ -909,7 +913,7 @@ class DrawService
         $lastDate = Draw::active()->max('date');
         $lastDate = $lastDate ? Carbon::parse($lastDate)->toDateString() : null;
         $today = Carbon::today();
-        $holidays = Holiday::datesBetween($today->toDateString(), $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS + self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
+        $holidays = Holiday::nonWorkingDatesBetween($today->toDateString(), $today->copy()->addDays(self::SUSPENSION_LOOKAHEAD_DAYS + self::HOLIDAY_LOOKAHEAD_DAYS)->toDateString());
         $suspend = function (Vehicle $vehicle, int $days, string $reason) use ($today, $lastDate, $holidays, $user): DrawBlock {
             $blocks = DrawBlock::active()->where('vehicle_id', $vehicle->id)->with('exceptions')->get();
             $dates = self::suspensionDates($today, $lastDate, $holidays, $days,

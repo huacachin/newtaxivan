@@ -4,6 +4,7 @@ namespace App\Livewire\Draws;
 
 use App\Models\Draw;
 use App\Models\DrawBlock;
+use App\Models\Holiday;
 use App\Services\DrawService;
 use App\Services\SanctionRules;
 use Carbon\Carbon;
@@ -83,6 +84,8 @@ class Mobile extends Index
             'sundayTest' => $this->isSundayTest($this->day),
             'dayTitle' => $this->day ? Draw::dayTitleFor($this->day) : null,
             'dayShort' => $this->day ? $this->dayLabel($this->day) : '',
+            // Feriado laborable: el día se sortea normal y se avisa que es feriado
+            'holidayName' => $this->day ? Holiday::where('working', true)->whereDate('date', $this->day)->value('description') : null,
             'items' => $draw ? DrawService::orderItems(
                 $draw->entries()->whereNotNull('number')->with('vehicle:id,status,termination_date')->get(['vehicle_id', 'number', 'plate', 'driver_name']),
                 $draw->date->toDateString(),
@@ -106,7 +109,7 @@ class Mobile extends Index
      * Botones de días: los últimos DRAWN_CHIPS sorteados, los que se pueden sortear y el que se está viendo.
      *
      * @param  array<int, string>  $drawable
-     * @return array<int, array{date: string, label: string, state: string}> state: done|pending|sunday
+     * @return array<int, array{date: string, label: string, state: string, holiday: bool}> state: done|pending|sunday; holiday: feriado laborable
      */
     private function dayChips(array $drawable): array
     {
@@ -115,14 +118,16 @@ class Mobile extends Index
             ->merge($drawable)
             ->push($this->day)
             ->filter()->unique()->sort()->values();
+        $workingHolidays = Holiday::workingByDate(Holiday::whereIn('date', $dates->all())->get(['date', 'description', 'working']));
 
-        return $dates->map(function (string $date) use ($drawable) {
+        return $dates->map(function (string $date) use ($drawable, $workingHolidays) {
             $pending = in_array($date, $drawable, true) && ! Draw::active()->whereDate('date', $date)->exists();
 
             return [
                 'date' => $date,
                 'label' => $this->dayLabel($date),
                 'state' => ! $pending ? 'done' : (Carbon::parse($date)->isSunday() ? 'sunday' : 'pending'),
+                'holiday' => isset($workingHolidays[$date]),
             ];
         })->all();
     }
