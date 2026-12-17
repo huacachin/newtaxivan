@@ -159,6 +159,36 @@ class DrawService
     }
 
     /**
+     * ¿Están cerradas las casillas de participación de $date? (config
+     * draws.lock_checks, DRAWS_LOCK_CHECKS en el .env). Cerradas, de lunes a
+     * sábado entran todas las habilitadas y nadie desmarca: para sacar una
+     * placa hay que bloquearla. El domingo no se cierra: ahí se elige quiénes
+     * participan.
+     */
+    public static function checksLocked(string $date): bool
+    {
+        return filter_var(config('draws.lock_checks'), FILTER_VALIDATE_BOOLEAN) && ! Carbon::parse($date)->isSunday();
+    }
+
+    /**
+     * Quiénes participan en el sorteo de $date: los habilitados que están
+     * marcados o, con las casillas cerradas (checksLocked), todos los
+     * habilitados aunque en pantalla hayan llegado desmarcados.
+     *
+     * @param  array<int, int>  $eligibleIds  vehicle_ids que entran ese día
+     * @param  array<int, int|string>  $includedIds  los marcados en pantalla
+     * @return array<int, int>
+     */
+    public static function participantIds(string $date, array $eligibleIds, array $includedIds): array
+    {
+        $eligibleIds = array_map('intval', $eligibleIds);
+
+        return self::checksLocked($date)
+            ? array_values($eligibleIds)
+            : array_values(array_intersect($eligibleIds, array_map('intval', $includedIds)));
+    }
+
+    /**
      * Días sorteables que se muestran en pantalla según el modo de los domingos:
      *  - on:   tal cual los da drawableDates
      *  - test: además el próximo domingo (hoy si es domingo), para probarlo
@@ -746,7 +776,8 @@ class DrawService
 
     /**
      * Sortea un día. $includedVehicleIds son los marcados; el resto de los
-     * activos queda registrado como excluido.
+     * activos queda registrado como excluido. Con las casillas cerradas
+     * (checksLocked) entran todos los habilitados.
      *
      * @param  array<int, int|string>  $includedVehicleIds
      *
@@ -775,7 +806,7 @@ class DrawService
             }
 
             $vehicles = self::activeVehicles($date)->with('driver:id,name')->get(['id', 'plate', 'driver_id']);
-            $participantIds = $vehicles->pluck('id')->intersect($included)->values()->all();
+            $participantIds = self::participantIds($date, $vehicles->pluck('id')->all(), $included);
             if (count($participantIds) === 0) {
                 throw ValidationException::withMessages(['date' => 'Marca al menos un vehículo para sortear.']);
             }

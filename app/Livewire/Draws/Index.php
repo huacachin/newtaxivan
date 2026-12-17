@@ -186,8 +186,9 @@ class Index extends Component
             return;
         }
 
-        $included = array_map('intval', $this->included[$date] ?? []);
         $vehicles = DrawService::activeVehicles($date)->get(['id', 'plate']);
+        // Con las casillas cerradas entran todas las habilitadas, igual que al sortear
+        $included = DrawService::participantIds($date, $vehicles->pluck('id')->all(), $this->included[$date] ?? []);
         $participants = $vehicles->whereIn('id', $included);
         $excluded = $vehicles->whereNotIn('id', $included);
 
@@ -963,6 +964,8 @@ class Index extends Component
             'firstOpen' => $firstOpen,
             'bottomCount' => $bottomVehicles->count(),
             'drawableLabels' => array_combine($drawable, array_map(fn ($d) => $this->dayLabel($d), $drawable)),
+            // Días sorteables con las casillas cerradas (fecha => true): entran todas y no se desmarca
+            'checksLockedOn' => array_fill_keys(array_filter($drawable, fn (string $d) => DrawService::checksLocked($d)), true),
             'monthHolidays' => $monthHolidays,
             // Feriados laborables del mes (fecha => descripción): su columna va pintada
             'workingHolidays' => Holiday::workingByDate($monthHolidays),
@@ -1353,7 +1356,9 @@ class Index extends Component
     /**
      * Deja solo los días sorteables y marca en los nuevos a todos los que
      * entran ese día; lo que el usuario ya desmarcó se respeta. Los domingos
-     * empiezan sin nadie: se elige quiénes participan en su lista.
+     * empiezan sin nadie: se elige quiénes participan en su lista. Con las
+     * casillas cerradas (DrawService::checksLocked) el día vuelve a tener a
+     * todos marcados en cada pintada: lo desmarcado no cuenta.
      *
      * @param  array<int, string>  $drawable
      * @param  array<string, array<int, int>>  $eligible  fecha => vehicle_ids que entran
@@ -1362,7 +1367,13 @@ class Index extends Component
     {
         $this->included = array_intersect_key($this->included, array_flip($drawable));
         foreach ($drawable as $date) {
-            $this->included[$date] ??= Carbon::parse($date)->isSunday() ? [] : array_map('strval', $eligible[$date] ?? []);
+            $everyone = array_map('strval', $eligible[$date] ?? []);
+            if (DrawService::checksLocked($date)) {
+                $this->included[$date] = $everyone;
+
+                continue;
+            }
+            $this->included[$date] ??= Carbon::parse($date)->isSunday() ? [] : $everyone;
         }
     }
 

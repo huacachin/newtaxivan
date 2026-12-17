@@ -82,6 +82,8 @@ class Mobile extends Index
             'pending' => $pending,
             'isSunday' => $this->day && Carbon::parse($this->day)->isSunday(),
             'sundayTest' => $this->isSundayTest($this->day),
+            // Casillas cerradas ese día: entran todas las habilitadas y los interruptores no se apagan
+            'checksLocked' => $pending && DrawService::checksLocked($this->day),
             'dayTitle' => $this->day ? Draw::dayTitleFor($this->day) : null,
             'dayShort' => $this->day ? $this->dayLabel($this->day) : '',
             // Feriado laborable: el día se sortea normal y se avisa que es feriado

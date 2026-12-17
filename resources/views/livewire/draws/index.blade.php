@@ -503,8 +503,14 @@
                                             </td>
                                         @elseif($row['active'] && in_array($date, $drawable, true) && in_array($row['id'], $eligible[$date] ?? [], true))
                                             <td class="text-center dr-open {{ $dayCell }}">
-                                                <input type="checkbox" class="form-check-input m-0" wire:model="included.{{ $date }}" value="{{ $row['id'] }}"
-                                                       title="Desmarca para que no participe el {{ $drawableLabels[$date] }}">
+                                                @if(isset($checksLockedOn[$date]))
+                                                    {{-- Casillas cerradas (DRAWS_LOCK_CHECKS): entran todas; para sacar una placa hay que bloquearla --}}
+                                                    <input type="checkbox" class="form-check-input m-0" checked disabled
+                                                           title="Participa el {{ $drawableLabels[$date] }}. Las casillas están cerradas: para que no entre, bloquéala.">
+                                                @else
+                                                    <input type="checkbox" class="form-check-input m-0" wire:model="included.{{ $date }}" value="{{ $row['id'] }}"
+                                                           title="Desmarca para que no participe el {{ $drawableLabels[$date] }}">
+                                                @endif
                                             </td>
                                         @elseif($row['active'] && $row['retiredFrom'] && $date >= $row['retiredFrom'] && in_array($date, $drawable, true))
                                             <td class="text-center text-muted {{ $dayCell }}" title="De baja desde el {{ \App\Models\DrawBlock::dayLabel($row['retiredFrom']) }}"><i class="ti ti-user-off"></i></td>

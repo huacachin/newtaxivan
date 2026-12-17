@@ -229,7 +229,11 @@
                     <span class="dm-tag dm-tag--holiday">Feriado: {{ $holidayName }}</span>
                 @endif
                 <h2 class="mt-2">{{ $dayTitle }}</h2>
-                <p>{{ $isSunday ? 'Prende solo las placas que trabajan este domingo: solo ellas entran al sorteo.' : 'Apaga las placas que no salen. Las prendidas entran al sorteo.' }}</p>
+                @if($checksLocked)
+                    <p>Entran todas las placas habilitadas. Para que una no salga, bloquéala.</p>
+                @else
+                    <p>{{ $isSunday ? 'Prende solo las placas que trabajan este domingo: solo ellas entran al sorteo.' : 'Apaga las placas que no salen. Las prendidas entran al sorteo.' }}</p>
+                @endif
                 <div class="dm-stats">
                     <span><b>{{ $vehicles->count() }}</b> pueden entrar</span>
                     <span class="is-on"><b x-text="count">{{ count($included[$day] ?? []) }}</b> participan</span>
@@ -238,8 +242,10 @@
 
             <div class="dm-tools">
                 <input type="search" class="form-control" placeholder="Buscar" aria-label="Buscar placa o conductor" x-model="q">
-                <button type="button" class="btn btn-outline-primary" x-on:click="setVisible(true)">Todas</button>
-                <button type="button" class="btn btn-outline-secondary" x-on:click="setVisible(false)">Ninguna</button>
+                @unless($checksLocked)
+                    <button type="button" class="btn btn-outline-primary" x-on:click="setVisible(true)">Todas</button>
+                    <button type="button" class="btn btn-outline-secondary" x-on:click="setVisible(false)">Ninguna</button>
+                @endunless
             </div>
 
             @include('draws._light_legend', ['plates' => $vehicles->pluck('plate', 'id')->union($blockedVehicles->pluck('plate', 'id')), 'rules' => $sanctionRules])
@@ -263,8 +269,14 @@
                             </span>
                         </span>
                         <span class="form-check form-switch dm-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" data-part value="{{ $vehicle->id }}" wire:model="included.{{ $day }}"
-                                   aria-label="Participa {{ $vehicle->plate }}">
+                            @if($checksLocked)
+                                {{-- Casillas cerradas (DRAWS_LOCK_CHECKS): entra sí o sí; para sacarla hay que bloquearla --}}
+                                <input class="form-check-input" type="checkbox" role="switch" data-part checked disabled
+                                       aria-label="Participa {{ $vehicle->plate }} (no se puede apagar)">
+                            @else
+                                <input class="form-check-input" type="checkbox" role="switch" data-part value="{{ $vehicle->id }}" wire:model="included.{{ $day }}"
+                                       aria-label="Participa {{ $vehicle->plate }}">
+                            @endif
                         </span>
                     </label>
                 @empty
