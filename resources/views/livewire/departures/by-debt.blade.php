@@ -24,11 +24,12 @@
             <div class="card">
                 <div class="card-body">
 
-                    <div class="d-flex flex-wrap gap-2 mb-2">
-                        <a href="{{ route('debts.debt-per-days') }}" class="btn btn-sm btn-primary">
-                            <i class="ti ti-arrow-back-up f-s-12"></i> Volver
-                        </a>
-                    </div>
+                    {{-- Barra común (components/filtros): esta pantalla no filtra, solo vuelve a Deuda por días. --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.acciones>
+                            <x-boton color="secondary" icono="arrow-back-up" :href="route('debts.debt-per-days')">Volver</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover">

@@ -41,64 +41,44 @@
 
                 <div class="card-body">
 
-                    <div class="row mb-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-nowrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros) --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="salidas-mensual-mes">
+                            <select id="salidas-mensual-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $mVal => $mName)
+                                    <option value="{{ $mVal }}">{{ $mName }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $mVal => $mName)
-                                            <option value="{{ $mVal }}">{{ $mName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="salidas-mensual-anio">
+                            <select id="salidas-mensual-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                <!-- Regresar -->
-                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-                                <a href="{{ route('departures.index') }}"
-                                   class="btn btn-sm btn-primary flex-shrink-0 align-self-end">
-                                    <i class="ti ti-rotate-2 f-s-12"></i> Regresar
-                                </a>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton color="secondary" icono="rotate-2" :href="route('departures.index')">Regresar</x-boton>
+                            <x-boton accion="excel" href="#" wire:click.prevent="export" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-
-
-                                <!-- Exportar -->
-                                <a href="#"
-                                   wire:click.prevent="export"
-                                   class="btn btn-sm btn-export flex-shrink-0 align-self-end">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </a>
-
-                                <button class="btn btn-sm btn-primary" id="down" title="Bajar">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-
-
-                            </div>
-                        </div>
-                    </div>
+                    {{-- Placa fija al desplazar de lado (celda-placa-fija, en el parcial del módulo): va
+                         en la 3.ª columna, así que tabla-fija-1 fijaría el Nº. --}}
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover">
                             <thead class="bg-primary">
                             <tr>
                                 <th>Nº</th>
                                 <th>COD</th>
-                                <th>Placa</th>
+                                <th class="celda-placa-fija">Placa</th>
                                 @foreach($days as $d)
                                     @php $isSun = \Carbon\Carbon::create($year, $month, $d)->isSunday(); @endphp
                                     <th class="{{ $isSun ? 'bg-danger' : '' }}">{{ $d }}</th>
@@ -114,7 +94,7 @@
                                 <tr class="text-center">
                                     <td>{{ $i }}</td>
                                     <td>{{ $row['sort_order'] }}</td>
-                                    <td class="text-start">
+                                    <td class="text-start celda-placa-fija">
                                         {{ $row['plate'] }}
                                         @if(! empty($row['retired']))
                                             <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
@@ -200,7 +180,7 @@
                             <thead class="bg-primary">
                             <tr>
                                 <th>Nº</th>
-                                <th>Placa</th>
+                                <th class="celda-placa-fija">Placa</th>
                                 @foreach($days as $d)
                                     @php $isSun = \Carbon\Carbon::create($year, $month, $d)->isSunday(); @endphp
                                     <th class="{{ $isSun ? 'bg-danger' : '' }}">{{ $d }}</th>
@@ -214,7 +194,7 @@
                                 @php $hi++; @endphp
                                 <tr class="text-center">
                                     <td>{{ $hi }}</td>
-                                    <td class="text-start">
+                                    <td class="text-start celda-placa-fija">
                                         {{ $row['plate'] }}
                                         @if(! empty($row['retired']))
                                             <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>

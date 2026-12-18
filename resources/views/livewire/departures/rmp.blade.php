@@ -96,52 +96,37 @@
             <div class="card shadow-sm">
 
                 <div class="card-body">
-                    <div class="row mb-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-nowrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros) --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="salidas-rmp-mes">
+                            <select id="salidas-rmp-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $mVal => $mName)
+                                    <option value="{{ $mVal }}">{{ $mName }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $mVal => $mName)
-                                            <option value="{{ $mVal }}">{{ $mName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="salidas-rmp-anio">
+                            <select id="salidas-rmp-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 120px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-                                <!-- Regresar -->
-                                <a href="{{ route('departures.index') }}"
-                                   class="btn btn-sm btn-primary flex-shrink-0 align-self-end">
-                                    <i class="ti ti-rotate-2 f-s-12"></i> Regresar
-                                </a>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton color="secondary" icono="rotate-2" :href="route('departures.index')">Regresar</x-boton>
+                            <x-boton accion="excel" href="#" wire:click.prevent="export" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-                                <!-- Exportar -->
-                                <a href="#"
-                                   wire:click.prevent="export"
-                                   class="btn btn-sm btn-export flex-shrink-0 align-self-end">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </a>
-
-                                <button class="btn btn-sm btn-primary" id="down" title="Bajar">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    {{-- Controlador y paradero van con rowspan: tabla-fija-1 no sirve aquí (fijaría otra
+                         celda en las filas siguientes). La tabla se desplaza en su caja. --}}
                     <div class="table-responsive">
 
                         <table class="table table-bordered table-hover table-striped">
