@@ -1,6 +1,10 @@
 $(function() {
   //  **------Load customizer**
-  $.get("../assets/customizer.txt", function(html_string)
+  // 18/12/2026: ruta desde la raíz. Con "../assets/…" la consulta salía relativa a la
+  // pantalla: 404 en casi todas (/vehicles/2/assets/customizer.txt) y un error 500 en
+  // Costo por día, donde /cost-per-plate/day/assets/customizer.txt calzaba con la ruta
+  // de la propia pantalla (año «assets», mes «customizer.txt»).
+  $.get("/assets/customizer.txt", function(html_string)
   {
     let customizer = $("#customizer");
     if (customizer.length >0){

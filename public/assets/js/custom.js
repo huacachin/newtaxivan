@@ -5,6 +5,12 @@
 // jQuery UI Datepicker: locale español
 // =========================================================
 $(function () {
+    // 18/12/2026: las pantallas sin calendario no cargan jQuery UI; sin esta salida,
+    // cada una dejaba un error en la consola («reading 'regional'»).
+    if (!$.datepicker) {
+        return;
+    }
+
     if (!$.datepicker.regional['es']) {
         $.datepicker.regional['es'] = {
             closeText: 'Cerrar',
