@@ -36,65 +36,41 @@
         <div class="col-12">
             <div class="card shadow-sm">
                 <div class="card-body" style="overflow-x:auto">
-                    <div class="row mb-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-nowrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros) --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="pagos-diario-anio">
+                            <select id="pagos-diario-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 120px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="pagos-diario-mes">
+                            <select id="pagos-diario-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $mVal => $mName)
+                                    <option value="{{ $mVal }}">{{ $mName }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $mVal => $mName)
-                                            <option value="{{ $mVal }}">{{ $mName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Modo" tipo="corto" para="pagos-diario-modo">
+                            <select id="pagos-diario-modo" class="form-select form-select-sm" wire:model="mode">
+                                <option value="Pago">Pago</option>
+                                <option value="Caja">Caja</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Modo -->
-                                <div class="flex-shrink-0" style="min-width: 140px;">
-                                    <label class="form-label mb-1">Modo</label>
-                                    <select class="form-select form-select-sm" wire:model="mode">
-                                        <option value="Pago">Pago</option>
-                                        <option value="Caja">Caja</option>
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-
-
-
-                                <!-- Regresar -->
-                                <a href="{{ route('payments.index') }}"
-                                   class="btn btn-sm btn-primary flex-shrink-0 align-self-end">
-                                    <i class="ti ti-arrow-back-up"></i> Regresar
-                                </a>
-
-                                <!-- Exportar -->
-                                <a href="#"
-                                   wire:click.prevent="export"
-                                   class="btn btn-sm btn-export flex-shrink-0 align-self-end">
-                                    <i class="ti ti-file-analytics"></i> Exportar
-                                </a>
-
-                                <button class="btn btn-sm btn-primary flex-shrink-0 align-self-end" id="down" type="button">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton color="secondary" icono="arrow-back-up" :href="route('payments.index')">Regresar</x-boton>
+                            <x-boton accion="excel" href="#" wire:click.prevent="export" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                     @php
                         $days = range(1, $daysInMonth);
@@ -106,13 +82,17 @@
                         $totalCols = $baseCols + $extraCols;
                     @endphp
 
-                    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table id="mitabla" class="table table-bordered table-hover" style="min-width:1800px;white-space:nowrap">
+                    {{-- Sin el min-width de 1800 px que tenía la tabla: era para que no la aplastara el
+                         partido de celdas de antes (que ya no existe) y la hacía desplazarse aun a 1920 px.
+                         Las celdas van en una línea; la tabla mide lo que su contenido y se desplaza en su
+                         caja. La placa queda fija al desplazar (celda-placa-fija, en el parcial del módulo). --}}
+                    <div class="table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
+                        <table id="mitabla" class="table table-bordered table-hover" style="white-space:nowrap">
                             <thead class="bg-primary text-white">
                             {{-- Fila 1 de encabezados (agrupadores) --}}
                             <tr>
                                 <th rowspan="2">Nº</th>
-                                <th rowspan="2">Placa</th>
+                                <th rowspan="2" class="celda-placa-fija">Placa</th>
                                 <th rowspan="2">Cond.</th>
 
                                 @foreach($days as $d)
@@ -165,7 +145,7 @@
                                 @endphp
                                 <tr>
                                     <td style="background:#D0CECE">{{ $i }}</td>
-                                    <td style="background:#D0CECE">
+                                    <td class="celda-placa-fija" style="background:#D0CECE">
                                         @if($isLegacy)
                                             <span style="color:red;font-weight:bold;" data-bs-toggle="tooltip" data-bs-placement="top" title="Cesado">{{ $r['plate'] }}</span>
                                         @else

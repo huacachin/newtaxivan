@@ -31,52 +31,33 @@
             <div class="card shadow-sm">
                 <div class="card-header">
 
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="d-flex flex-nowrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros) --}}
+                    <x-filtros>
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="pagos-estadistica-mes">
+                            <select id="pagos-estadistica-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $mVal => $mName)
+                                    <option value="{{ $mVal }}">{{ $mName }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" style="min-width: 180px;">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $mVal => $mName)
-                                            <option value="{{ $mVal }}">{{ $mName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="pagos-estadistica-anio">
+                            <select id="pagos-estadistica-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 140px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-
-
-
-                                <!-- Regresar -->
-                                <a href="{{ route('payments.index') }}"
-                                   class="btn btn-sm btn-primary flex-shrink-0 align-self-end">
-                                    <i class="ti ti-arrow-back-up"></i> Regresar
-                                </a>
-
-                                <!-- Exportar -->
-                                <a href="#"
-                                   wire:click.prevent="export"
-                                   class="btn btn-sm btn-export flex-shrink-0 align-self-end">
-                                    <i class="ti ti-file-analytics"></i> Exportar
-                                </a>
-
-                            </div>
-                        </div>
-                    </div>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton color="secondary" icono="arrow-back-up" :href="route('payments.index')">Regresar</x-boton>
+                            <x-boton accion="excel" href="#" wire:click.prevent="export" />
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                 </div>
                 <div class="card-body pb-2">
@@ -84,8 +65,12 @@
 
                     @php $days = range(1, $daysInMonth); @endphp
 
-                    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table class="table table-bordered table-striped table-hover" style="min-width:1800px;white-space:nowrap">
+                    {{-- Sin el min-width de 1800 px que tenía la tabla: era para que no la aplastara el
+                         partido de celdas de antes (que ya no existe) y la hacía desplazarse aun a 1920 px.
+                         Las celdas van en una línea; la tabla mide lo que su contenido y se desplaza en su
+                         caja solo si no cabe. Controlador y sede van con rowspan: sin columna fija. --}}
+                    <div class="table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
+                        <table class="table table-bordered table-striped table-hover" style="white-space:nowrap">
                             <thead class="bg-primary">
                             <tr>
                                 <th>CONTROL.</th>

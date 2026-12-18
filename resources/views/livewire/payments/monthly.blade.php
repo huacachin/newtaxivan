@@ -41,76 +41,54 @@
 
                 <div class="card-body pb-2">
 
-                    <div class="row mb-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros) --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="pagos-mensual-mes">
+                            <select id="pagos-mensual-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $mVal => $mName)
+                                    <option value="{{ $mVal }}">{{ $mName }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $mVal => $mName)
-                                            <option value="{{ $mVal }}">{{ $mName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="pagos-mensual-anio">
+                            <select id="pagos-mensual-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 120px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Condición" tipo="corto" para="pagos-mensual-condicion">
+                            <select id="pagos-mensual-condicion" class="form-select form-select-sm" wire:model="cond">
+                                <option value="">Todos</option>
+                                <option value="EX">EX</option>
+                                <option value="GN">GN</option>
+                                <option value="DT">DT</option>
+                                <option value="EX5">EX5</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Condición -->
-                                <div class="flex-shrink-0" style="min-width: 140px;">
-                                    <label class="form-label mb-1">Condición</label>
-                                    <select class="form-select form-select-sm" wire:model="cond">
-                                        <option value="">Todos</option>
-                                        <option value="EX">EX</option>
-                                        <option value="GN">GN</option>
-                                        <option value="DT">DT</option>
-                                        <option value="EX5">EX5</option>
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton color="secondary" icono="arrow-back-up" :href="route('payments.index')">Regresar</x-boton>
+                            <x-boton accion="excel" href="#" wire:click.prevent="export" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-
-
-                                <!-- Regresar -->
-                                <a href="{{ route('payments.index') }}"
-                                   class="btn btn-sm btn-primary flex-shrink-0 align-self-end">
-                                    <i class="ti ti-arrow-back-up f-s-12"></i> Regresar
-                                </a>
-
-                                <!-- Exportar -->
-                                <a href="#"
-                                   wire:click.prevent="export"
-                                   class="btn btn-sm btn-export flex-shrink-0 align-self-end">
-                                    <i class="ti ti-file-spreadsheet f-s-12"></i> Exportar
-                                </a>
-
-                                <button class="btn btn-sm btn-primary flex-shrink-0 align-self-end" id="down" title="Bajar">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
-
+                    {{-- Placa fija al desplazar de lado (celda-placa-fija, en el parcial del módulo): va
+                         en la 3.ª columna, así que tabla-fija-1 fijaría el Item. --}}
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover">
                             <thead class="bg-primary">
                             <tr>
                                 <th rowspan="2">Item</th>
                                 <th rowspan="2">Cod</th>
-                                <th rowspan="2">Placa</th>
+                                <th rowspan="2" class="celda-placa-fija">Placa</th>
                                 <th colspan="3">Deuda del mes anterior</th>
                                 <th colspan="6">Pagos</th>
                             </tr>
@@ -141,7 +119,7 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $r['order'] ?: '-' }}</td>
-                                    <td class="green_modules">
+                                    <td class="green_modules celda-placa-fija">
                                         @if($vid < 0)
                                             <strong style="color:red;" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
                                         @else
