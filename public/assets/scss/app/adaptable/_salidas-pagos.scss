@@ -1,3 +1,76 @@
 // adaptable/_salidas-pagos.scss — salidas y pagos (agente A)
 // Reglas propias del módulo que la base no cubre. Va dentro de @media screen
 // (lo envuelve app/_adaptable.scss): aquí no se escribe @media print.
+
+// ---------------------------------------------------------------------------
+// 1. Placa fija al desplazar un reporte de lado, cuando la placa NO es la
+//    primera columna (Salidas mensual: Nº · COD · Placa; Pagos mensual: Item ·
+//    Cod · Placa; Pagos diario: Nº · Placa; listado de Salidas agrupado, TS[ON],
+//    que en el celular va en tabla: Nº · Placa). Ahí tabla-fija-1 fijaría el número.
+//    La vista marca la celda de la placa (el th del encabezado y el td del
+//    cuerpo) con .celda-placa-fija: se queda pegada al borde izquierdo de su caja
+//    (.table-responsive) y las columnas de antes pasan por debajo. Mismo acabado
+//    que tabla-fija-1 (adaptable/_base.scss §2.3): fondo opaco propio y raya
+//    opaca a la derecha. El pie (Total…, con colspan) se desplaza con la tabla.
+// ---------------------------------------------------------------------------
+
+.table-responsive > table {
+    > thead > tr > th.celda-placa-fija,
+    > tbody > tr > td.celda-placa-fija {
+        position: sticky;
+        // −1 px: con border-collapse la mitad del borde izquierdo queda fuera de la celda
+        left: -1px;
+        z-index: 1;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -1px;
+            bottom: 0;
+            width: 1px;
+            background: #bdbdbd;
+            pointer-events: none;
+        }
+    }
+
+    // Cuerpo: blanco de base; el rayado gris (background-color directo de
+    // _tables.scss), el paso del ratón y un fondo en línea siguen mandando.
+    > tbody > tr:not([class*="table-"]) > td.celda-placa-fija {
+        --bs-table-bg: #fff;
+    }
+
+    // Encabezado: el azul del thead (.bg-primary o en línea) baja en cadena
+    // hasta la celda fija, que si no sería transparente.
+    > thead:has(> tr > th.celda-placa-fija),
+    > thead > tr:has(> th.celda-placa-fija),
+    > thead > tr > th.celda-placa-fija {
+        background-color: inherit;
+    }
+
+    > thead > tr > th.celda-placa-fija {
+        z-index: 3;
+
+        &::after {
+            background: #007fb4;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 2. Salidas: «TS[ON]» (agrupado por placa) encendido. Va en gris suave como
+//    los demás botones de la barra; encendido toma el aspecto de la pastilla
+//    elegida (fondo claro, letra y borde azules) para que se note el estado sin
+//    pintarlo lleno (lleno solo van Buscar y Nuevo).
+// ---------------------------------------------------------------------------
+
+.filtros .btn-secondary[aria-pressed="true"] {
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+        color: var(--filtros-activa-texto);
+        background-color: var(--filtros-activa) !important;
+        border-color: var(--filtros-azul) !important;
+    }
+}

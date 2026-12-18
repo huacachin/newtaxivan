@@ -48,66 +48,63 @@
 
                 <div class="card-body">
 
-                    {{-- ===== Fila 1: radios ===== --}}
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="mb-2">
 
-
-                    {{-- ===== Fila 2: search/select + fechas + botón ===== --}}
-                    <div class="row g-2 align-items-end mb-2">
-
-                        {{-- Campo dinámico: Alpine maneja el toggle visual sin server roundtrip --}}
-                        <div class="col-auto" x-data="{ filterType: @entangle('searchType') }">
-                            <div class="row g-2 mb-2">
-                                <div class="col-12 f-s-11">
-                                    <div class="d-flex flex-wrap align-items-center gap-3">
-                                        <span class="small text-muted">Buscar:</span>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilter"
-                                                   id="rbPlate"
-                                                   value="1"
-                                                   x-model="filterType">
-                                            <label class="form-check-label" for="rbPlate">Placa</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilter"
-                                                   id="rbUser"
-                                                   value="2"
-                                                   x-model="filterType">
-                                            <label class="form-check-label" for="rbUser">Usuario</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilter"
-                                                   id="rbHQ"
-                                                   value="3"
-                                                   x-model="filterType">
-                                            <label class="form-check-label" for="rbHQ">Sucursal</label>
-                                        </div>
-                                    </div>
+                        {{-- Campo dinámico: Alpine maneja el toggle visual sin server roundtrip.
+                             «Buscar por» lleva las mismas clases que <x-filtros.buscar-por>, escritas aquí:
+                             sus radios son de Alpine (x-model con @entangle, sin ida al servidor) y la pieza
+                             solo reparte wire:model. Radios, id, name y valores, los de siempre. --}}
+                        <div class="filtros-campo filtros-campo-busqueda" role="group" aria-label="Buscar por"
+                             x-data="{ filterType: @entangle('searchType') }">
+                            <div class="filtros-cabecera">
+                                <span class="filtros-etiqueta">Buscar por</span>
+                                <div class="filtros-opciones">
+                                    <label class="filtros-opcion">
+                                        <input type="radio"
+                                               name="rbFilter"
+                                               id="rbPlate"
+                                               value="1"
+                                               x-model="filterType">
+                                        <span>Placa</span>
+                                    </label>
+                                    <label class="filtros-opcion">
+                                        <input type="radio"
+                                               name="rbFilter"
+                                               id="rbUser"
+                                               value="2"
+                                               x-model="filterType">
+                                        <span>Usuario</span>
+                                    </label>
+                                    <label class="filtros-opcion">
+                                        <input type="radio"
+                                               name="rbFilter"
+                                               id="rbHQ"
+                                               value="3"
+                                               x-model="filterType">
+                                        <span>Sucursal</span>
+                                    </label>
                                 </div>
                             </div>
                             {{-- Historial propio (datalist/localStorage via data-search-history en custom.js),
                                  igual que los buscadores de ingresos y egresos: Chrome clasifica estos campos
-                                 como caja de busqueda y no guarda su historial de autofill. --}}
-                            <input type="search"
-                                   name="departures_search"
-                                   autocomplete="on"
-                                   list="departures_search_hist"
-                                   data-search-history="departures_search"
-                                   class="form-control form-control-sm"
-                                   :placeholder="filterType == 1 ? 'Buscar por placa...' : (filterType == 2 ? 'Buscar por usuario...' : 'Buscar...')"
-                                   aria-label="Buscar"
-                                   wire:model="searchText"
-                                   x-show="filterType != 3">
-                            <datalist id="departures_search_hist" wire:ignore></datalist>
-                            <select class="form-control form-control-sm"
+                                 como caja de busqueda y no guarda su historial de autofill.
+                                 La caja (lupa y ✕) se oculta junto con su campo cuando se busca por sucursal. --}}
+                            <x-filtros.caja-busqueda x-show="filterType != 3">
+                                <input type="search"
+                                       name="departures_search"
+                                       autocomplete="on"
+                                       list="departures_search_hist"
+                                       data-search-history="departures_search"
+                                       class="form-control form-control-sm"
+                                       :placeholder="filterType == 1 ? 'Buscar por placa...' : (filterType == 2 ? 'Buscar por usuario...' : 'Buscar...')"
+                                       aria-label="Buscar"
+                                       wire:model="searchText"
+                                       x-show="filterType != 3">
+                                <datalist id="departures_search_hist" wire:ignore></datalist>
+                            </x-filtros.caja-busqueda>
+                            <select class="form-select form-select-sm"
                                     aria-label="Selecciona sucursal"
                                     wire:model="searchText"
                                     x-show="filterType == 3"
@@ -119,61 +116,34 @@
                             </select>
                         </div>
 
-                        {{-- Fecha Inicio --}}
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Fecha Inicio</label>
-                            <input type="text" id="uiFromDate" class="form-control form-control-sm" wire:model.defer="uiFromDate">
-                        </div>
-
-                        {{-- Fecha Fin --}}
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Fecha Fin</label>
-                            <input type="text" id="uiToDate" class="form-control form-control-sm" wire:model.defer="uiToDate">
-                        </div>
+                        {{-- Fecha Inicio → Fecha Fin (los id los usa el calendario de abajo) --}}
+                        <x-filtros.rango para="uiFromDate">
+                            <x-slot:desde>
+                                <input type="text" id="uiFromDate" class="form-control form-control-sm" wire:model.defer="uiFromDate" aria-label="Desde">
+                            </x-slot:desde>
+                            <x-slot:hasta>
+                                <input type="text" id="uiToDate" class="form-control form-control-sm" wire:model.defer="uiToDate" aria-label="Hasta">
+                            </x-slot:hasta>
+                        </x-filtros.rango>
 
                         {{-- Botón aplicar (pegado a los inputs) --}}
-                        <div class="col-auto d-flex align-items-end">
-                            <button class="btn btn-search btn-sm"
-                                    wire:click="applyDateRange"
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="applyDateRange" wire:target="applyDateRange" />
+                        </x-filtros.acciones>
 
-                                    wire:target="applyDateRange">
-                                <i class="ti ti-search f-s-12"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- ===== Acciones (dejas tu bloque actual) ===== --}}
-                    <div class="d-flex flex-wrap gap-2 justify-content-start mb-2">
-                        <a class="btn btn-sm btn-success" href="{{ route('departures.add') }}" target="_blank">
-                            <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                        </a>
-                        <a href="{{ route('departures.monthly') }}" class="btn btn-sm btn-primary" target="_blank">
-                            <i class="ti ti-report-analytics f-s-12"></i> Mensual
-                        </a>
-                        <a href="{{ route('departures.rmp') }}" class="btn btn-sm btn-primary" target="_blank">
-                            <i class="ti ti-report-analytics f-s-12"></i> RMP V.T
-                        </a>
-                        <a href="{{ route('departures.stats') }}" class="btn btn-sm btn-primary" target="_blank">
-                            <i class="ti ti-report-analytics f-s-12"></i> Estadis.
-                        </a>
-
-
-                        <button
-                            class="btn btn-sm {{ $groupMode ? 'btn-success' : 'btn-primary' }}"
-                            wire:click="toggleGroup"
-                            aria-pressed="{{ $groupMode ? 'true' : 'false' }}"
-                            title="{{ $groupMode ? 'Agrupado: ON' : 'Agrupado: OFF' }}"
-                        >
-                            {{ $groupMode ? 'TS[ON]' : 'TS[OFF]' }}
-                        </button>
-                        <button class="btn btn-sm btn-export" wire:click="export">
-                            <i class="ti ti-file-analytics f-s-12"></i>
-                        </button>
-
-                        <button class="btn btn-sm btn-primary" id="down" title="Bajar">
-                            <i class="fa-solid fa-angle-down"></i>
-                        </button>
-                    </div>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton accion="nuevo" :href="route('departures.add')" target="_blank" />
+                            <x-boton color="secondary" icono="report-analytics" :href="route('departures.monthly')" target="_blank">Mensual</x-boton>
+                            <x-boton color="secondary" icono="report-analytics" :href="route('departures.rmp')" target="_blank">RMP V.T</x-boton>
+                            <x-boton color="secondary" icono="report-analytics" :href="route('departures.stats')" target="_blank">Estadis.</x-boton>
+                            <x-boton color="secondary"
+                                     wire:click="toggleGroup"
+                                     aria-pressed="{{ $groupMode ? 'true' : 'false' }}"
+                                     title="{{ $groupMode ? 'Agrupado: ON' : 'Agrupado: OFF' }}">{{ $groupMode ? 'TS[ON]' : 'TS[OFF]' }}</x-boton>
+                            <x-boton accion="excel" wire:click="export" solo-icono />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                     @if($showSection === 'all' || $showSection === 'principal')
                     @if(!$groupMode)
@@ -239,7 +209,7 @@
                                     <th rowspan="2"></th>
                                 @endif
                                 <th class="text-center " rowspan="2">N°</th>
-                                <th class="text-center " rowspan="2">Placa</th>
+                                <th class="text-center celda-placa-fija" rowspan="2">Placa</th>
                                 <th class="text-center " rowspan="2">Fecha</th>
                                 <th class="text-center " colspan="2">Hora</th>
                                 <th class="text-center " rowspan="2">Sucursal</th>
@@ -283,7 +253,7 @@
                                             <td>{{ $loop->iteration }}</td>
                                         @endif
 
-                                        <td>
+                                        <td class="celda-placa-fija">
                                             {{ $d->plate }}
                                             @if($retiredLabel = \App\Models\Vehicle::retiredLabel($d->vehicle_status ?? 'active', $d->vehicle_termination ?? null))
                                                 <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: esta salida es de antes de la baja">{{ $retiredLabel }}</span>
@@ -430,7 +400,7 @@
                                         <th rowspan="2"></th>
                                     @endif
                                 <th rowspan="2">N°</th>
-                                <th rowspan="2">Placa</th>
+                                <th rowspan="2" class="celda-placa-fija">Placa</th>
                                 <th rowspan="2">Fecha</th>
                                 <th colspan="2">Hora</th>
                                 <th rowspan="2">Sucursal</th>
@@ -469,7 +439,7 @@
                                     {{-- Nº --}}
                                     <td class="title-modules">@if($groupMode) {{ $d->ordinal }} @else {{ $loop->iteration }} @endif</td>
 
-                                    <td class="title-modules">{{ $d->plate }}</td>
+                                    <td class="title-modules celda-placa-fija">{{ $d->plate }}</td>
                                     <td class="title-modules">{{ \Illuminate\Support\Carbon::parse($d->date)->format('d/m/Y') }}</td>
 
                                     {{-- Hora: Salida --}}
