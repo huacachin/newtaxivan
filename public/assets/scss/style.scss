@@ -251,9 +251,10 @@
 // Capa adaptable (responsive): siempre la última de las hojas comunes
 @import "app/adaptable";
 
-// Estilos propios de cada pantalla (antes, un <style> dentro de la vista). Van detrás de todo lo demás
-// porque así llegaban a la página: detrás de la hoja común. Un archivo por módulo en app/vistas/.
-@import "app/vistas/comunes";
+// Estilos propios de cada pantalla que la vista escribía en su cuerpo (un <style> dentro de la vista).
+// Van detrás de todo lo demás porque así llegaban a la página. Un archivo por módulo en app/vistas/.
+// Los que la vista mandaba a la cabecera con @push('styles') llegaban ANTES que Bootstrap: esos están
+// en vistas-cabecera.scss (app/vistas-cabecera/), que se enlaza aparte en layout/head.blade.php.
 @import "app/vistas/salidas-pagos";
 @import "app/vistas/caja-deudas";
 @import "app/vistas/configuracion";

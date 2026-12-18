@@ -1,7 +1,5 @@
 @once
-    @push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_comunes.scss --}}
-    @endpush
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_comunes.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 @endonce
 
 {{--

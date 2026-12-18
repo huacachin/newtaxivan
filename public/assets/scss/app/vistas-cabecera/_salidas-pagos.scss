@@ -1,0 +1,43 @@
+// =============================================================================
+// SALIDAS Y PAGOS — estilos propios de sus pantallas (los que van ANTES del tema)
+// =============================================================================
+// Antes iban en un <style> dentro de cada vista (no había un solo lugar donde buscarlos).
+// Cada tramo dice de qué vista salió. Las reglas se copiaron tal cual: mismo selector, mismo
+// peso, mismo orden. Dos retoques:
+//   · lo que estaba copiado igual en varias vistas queda en una sola copia;
+//   · lo que solo debe valer en su pantalla (porque otra usa el mismo nombre con otro valor, o
+//     porque afuera cambiaría algo) va dentro de :where(.vista-…), la clase que lleva la raíz de
+//     esa vista. :where() no suma peso: la regla manda igual que antes.
+//
+// OJO — esta hoja se carga ANTES que Bootstrap y que la hoja del sistema (ver
+// vistas-cabecera.scss y layout/head.blade.php). Estas vistas mandaban su <style> a la cabecera
+// con @push('styles'), que el layout imprime primero: por eso una regla de aquí PIERDE ante
+// cualquier regla del tema igual de específica (así se ha visto siempre la pantalla). Moverlas al
+// final cambia lo que se ve (comprobado: la pastilla «Ver fotos», Sorteos en el celular).
+// Una regla NUEVA va en app/vistas/, que se carga al final y sí manda.
+
+
+// ─── resources/views/livewire/departures/monthly.blade.php ─────────────────────────────────
+.bg-modules{ background-color:red !important; }
+
+
+// ─── resources/views/livewire/payments/monthly.blade.php ───────────────────────────────────
+// Solo en esta pantalla: Pagos diario arma las mismas clases «cond-…» y ahí nunca tuvieron estilo.
+:where(.vista-pagos-mensual) {
+    .cond-badge {
+        display:inline-block; padding:.15rem .4rem; border-radius:.35rem;
+        font-size:.75rem; font-weight:600; letter-spacing:.3px;
+    }
+    .cond-EX  { background:#e2e8f0; color:#334155; }
+    .cond-GN  { background:#fef3c7; color:#92400e; }
+    .cond-DT  { background:#dcfce7; color:#166534; }
+}
+
+
+// ─── resources/views/livewire/payments/stats.blade.php ─────────────────────────────────────
+// Solo en esta pantalla: «.sunday» existe con otro rojo en Pagos diario.
+:where(.vista-pagos-estadistica) {
+    .sunday { background-color: #ef4444 !important; color:#fff !important; }
+    .num-val { color: #3e9281 !important; }
+    .num-total { color: #000 !important; }
+}

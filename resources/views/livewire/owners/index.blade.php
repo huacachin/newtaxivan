@@ -1,5 +1,5 @@
 <div class="container-fluid">
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_configuracion.scss --}}
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_configuracion.scss (la fila resaltada) y en app/vistas-cabecera/_configuracion.scss (la pastilla «Ver fotos») --}}
     <!-- Header -->
     <div class="row">
         <div class="col-sm-6">
@@ -400,7 +400,3 @@
     @include('partials.image-lightbox')
 </div>
 
-@once
-    @push('styles')
-    @endpush
-@endonce

@@ -15,9 +15,7 @@
      $sanctionReasons y $sanctionPhoto. --}}
 @if($canBlock)
     @once
-        @push('styles')
-            {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
-        @endpush
+        {{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_sorteos.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
     @endonce
 
     <div class="modal fade" id="sanctionModal" tabindex="-1" aria-hidden="true" wire:ignore.self

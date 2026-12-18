@@ -1,43 +1,17 @@
 // =============================================================================
 // CAJA (INGRESOS, EGRESOS, REPORTES) Y DEUDAS — estilos propios de sus pantallas
 // =============================================================================
-// Antes iban en un <style> dentro de cada vista (se volvían a enviar al navegador en cada
-// consulta y no había un solo lugar donde buscarlos). Cada tramo dice de qué vista salió.
-// Las reglas se copiaron tal cual: mismo selector, mismo peso, mismo orden. Dos retoques:
+// Antes iban en un <style> dentro de cada vista (no había un solo lugar donde buscarlos).
+// Cada tramo dice de qué vista salió. Las reglas se copiaron tal cual: mismo selector, mismo
+// peso, mismo orden. Dos retoques:
 //   · lo que estaba copiado igual en varias vistas queda en una sola copia;
 //   · lo que solo debe valer en su pantalla (porque otra usa el mismo nombre con otro valor, o
 //     porque afuera cambiaría algo) va dentro de :where(.vista-…), la clase que lleva la raíz de
 //     esa vista. :where() no suma peso: la regla manda igual que antes.
-
-
-// ─── resources/views/livewire/cash/{create,edit}-{expense,income}.blade.php (las cuatro traían la misma copia) ───
-// Solo en el alta y la edición de un egreso o un ingreso: el detalle de la deuda usa los mismos
-// nombres (.dropzone-area, .img-thumb-clickable) con otras medidas.
-:where(.vista-caja-registro) {
-    .dropzone-area {
-        border: 2px dashed #b0bec5;
-        border-radius: 6px;
-        padding: 6px 14px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .2s, background .2s;
-        background: #fafafa;
-    }
-    .dropzone-area:hover, .dropzone-active { border-color: #2874A6; background: #e3f2fd; }
-    .dropzone-label { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #607d8b; }
-    /* La miniatura toma la forma de la imagen (sin marco fijo): una horizontal ya no deja franjas arriba y abajo */
-    .img-thumb-clickable { height: auto; width: auto; max-height: 360px; max-width: 100%; cursor: pointer; border-radius: 6px; border: 1px solid #ddd; }
-    .img-thumb-clickable:hover { opacity: .85; }
-    /* solo en la edición: foto marcada para quitar */
-    .img-thumb-deleted { opacity: .35; filter: grayscale(80%); }
-}
-
-
-// ─── resources/views/livewire/debts/debt-per-days.blade.php ────────────────────────────────
-.sun-head{ background:#ef4444 !important; color:#fff !important; }
-.sun-col{  background:#fee2e2 !important; }
-.day-val{ color:#ef4444 !important; }
-.total-val{ color:#000 !important; }
+//
+// Esta hoja se importa al final de style.scss, detrás de todo: así llegaban estas reglas a la
+// página (el <style> estaba escrito en el cuerpo de la vista). Las que la vista mandaba a la
+// cabecera con @push('styles') están en app/vistas-cabecera/, que se carga antes que Bootstrap.
 
 
 // ─── resources/views/livewire/debts/monthly-debt.blade.php ─────────────────────────────────
@@ -57,37 +31,3 @@
 /* Columna "Exonerar (S/)" en rojo, también en las filas que pasan el pendiente */
 .bulk-exonerate, .bulk-over > td.bulk-exonerate { background-color: #dc2626 !important; color: #fff !important; box-shadow: none !important; }
 .bulk-exonerate .invalid-feedback { color: #fff; font-weight: 600; }
-
-
-// ─── resources/views/livewire/debts/monthly-detail.blade.php ───────────────────────────────
-// Solo en el detalle de la deuda (ver la nota del tramo de caja).
-:where(.vista-deuda-detalle) {
-    .dropzone-area {
-        border: 2px dashed #b0bec5;
-        border-radius: 6px;
-        padding: 8px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .2s, background .2s;
-        background: #fafafa;
-    }
-    .dropzone-area:hover,
-    .dropzone-active {
-        border-color: #2874A6;
-        background: #e3f2fd;
-    }
-    .dropzone-label {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        cursor: pointer;
-        color: #607d8b;
-    }
-    .img-thumb-clickable {
-        height: 40px; width: 40px; object-fit: cover;
-        cursor: pointer; border-radius: 4px;
-        transition: opacity .2s;
-    }
-    .img-thumb-clickable:hover { opacity: .8; }
-}

@@ -1,6 +1,4 @@
-@push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_sorteos.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
 <div class="container-fluid draws-module" x-data="{
     selecting: false,

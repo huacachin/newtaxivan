@@ -1,6 +1,4 @@
-@push('styles')
-{{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_caja-deudas.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_caja-deudas.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
 <div class="container-fluid vista-deuda-detalle">
     {{-- Header --}}

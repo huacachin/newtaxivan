@@ -1,7 +1,5 @@
 {{-- resources/views/livewire/reports/report-stats.blade.php --}}
-@push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_salidas-pagos.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
 <div class="container-fluid vista-pagos-estadistica">
     {{-- Header --}}

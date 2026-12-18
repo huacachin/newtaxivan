@@ -1,0 +1,16 @@
+// =============================================================================
+// Estilos de pantalla que se cargan ANTES que Bootstrap y que la hoja del sistema
+// =============================================================================
+// Son los que cada vista mandaba a la cabecera con @push('styles') dentro de un <style>.
+// El layout imprime esa pila antes que todo lo demás (layout/head.blade.php), así que una regla
+// de aquí pierde ante cualquier regla del tema igual de específica: así se ha visto siempre cada
+// pantalla. Por eso van en su propia hoja, enlazada en el mismo lugar, y no al final de
+// style.scss (donde están los estilos que las vistas escribían en su cuerpo: app/vistas/).
+//
+// Una regla nueva NO va aquí: va en app/vistas/_<módulo>.scss.
+// =============================================================================
+@import "app/vistas-cabecera/comunes";
+@import "app/vistas-cabecera/salidas-pagos";
+@import "app/vistas-cabecera/caja-deudas";
+@import "app/vistas-cabecera/configuracion";
+@import "app/vistas-cabecera/sorteos";

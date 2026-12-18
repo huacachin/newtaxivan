@@ -1,7 +1,5 @@
 {{-- resources/views/livewire/cost-per-plate/calendar.blade.php --}}
-@push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_configuracion.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_configuracion.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
 <div class="container-fluid vista-costos-calendario">
     <div class="row">

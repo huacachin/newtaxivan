@@ -18,6 +18,9 @@
 @stack('datepicker_css')
 
 @stack('styles')
+{{-- Estilos de pantalla que antes llegaban por esta pila (un <style> en cada vista): se cargan aquí,
+     antes que Bootstrap y que la hoja del sistema, como llegaban. Ver public/assets/scss/vistas-cabecera.scss --}}
+@vite(['public/assets/scss/vistas-cabecera.scss'])
 
 
 

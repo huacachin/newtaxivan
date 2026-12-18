@@ -118,9 +118,7 @@
     </script>
 @endpush
 
-@push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_sorteos.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
     {{-- Modal: formulario de "Bloquear" (lo maneja window.drawsBlockForm; wire:ignore para que Livewire no rehaga los calendarios) --}}
     @if($canBlock)

@@ -1,9 +1,7 @@
 {{-- Sorteos en el celular (Draws\Mobile): por día, sin grilla. Día pendiente = tarjetas con
      interruptor + "Sortear" fijo abajo; día sorteado = orden de salida y Compartir PDF.
      Bloquear, desbloquear (placa o día), amonestar e historial usan las mismas acciones que la grilla. --}}
-@push('styles')
-    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
-@endpush
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas-cabecera/_sorteos.scss (se cargan antes que Bootstrap, como llegaban con @push) --}}
 
 @push('scripts')
     <script>

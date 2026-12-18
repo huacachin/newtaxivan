@@ -1,21 +1,21 @@
 // =============================================================================
 // SALIDAS Y PAGOS — estilos propios de sus pantallas
 // =============================================================================
-// Antes iban en un <style> dentro de cada vista (se volvían a enviar al navegador en cada
-// consulta y no había un solo lugar donde buscarlos). Cada tramo dice de qué vista salió.
-// Las reglas se copiaron tal cual: mismo selector, mismo peso, mismo orden. Dos retoques:
+// Antes iban en un <style> dentro de cada vista (no había un solo lugar donde buscarlos).
+// Cada tramo dice de qué vista salió. Las reglas se copiaron tal cual: mismo selector, mismo
+// peso, mismo orden. Dos retoques:
 //   · lo que estaba copiado igual en varias vistas queda en una sola copia;
 //   · lo que solo debe valer en su pantalla (porque otra usa el mismo nombre con otro valor, o
 //     porque afuera cambiaría algo) va dentro de :where(.vista-…), la clase que lleva la raíz de
 //     esa vista. :where() no suma peso: la regla manda igual que antes.
+//
+// Esta hoja se importa al final de style.scss, detrás de todo: así llegaban estas reglas a la
+// página (el <style> estaba escrito en el cuerpo de la vista). Las que la vista mandaba a la
+// cabecera con @push('styles') están en app/vistas-cabecera/, que se carga antes que Bootstrap.
 
 
 // ─── resources/views/livewire/departures/{add,edit}-departure.blade.php (misma copia en las dos) ───
 .plate-missing input[type=text],.plate-missing input[type=number],.plate-missing input[type=date],.plate-missing select,.plate-missing textarea,.plate-missing label,.plate-missing input::placeholder,.plate-missing textarea::placeholder{color:red !important;font-weight:bold !important;}
-
-
-// ─── resources/views/livewire/departures/monthly.blade.php ─────────────────────────────────
-.bg-modules{ background-color:red !important; }
 
 
 // ─── resources/views/livewire/payments/_debt-months.blade.php ──────────────────────────────
@@ -130,25 +130,3 @@ tr.row-deuda td, tr.row-deuda th { color: #cc0000 !important; font-weight: 600; 
 .list-card.list-card--old-month { background: #ffff00; border-left: 4px solid #eab308; }
 .pay-old-legend { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px;
     background: #ffff00; border: 1px solid #eab308; }
-
-
-// ─── resources/views/livewire/payments/monthly.blade.php ───────────────────────────────────
-// Solo en esta pantalla: Pagos diario arma las mismas clases «cond-…» y ahí nunca tuvieron estilo.
-:where(.vista-pagos-mensual) {
-    .cond-badge {
-        display:inline-block; padding:.15rem .4rem; border-radius:.35rem;
-        font-size:.75rem; font-weight:600; letter-spacing:.3px;
-    }
-    .cond-EX  { background:#e2e8f0; color:#334155; }
-    .cond-GN  { background:#fef3c7; color:#92400e; }
-    .cond-DT  { background:#dcfce7; color:#166534; }
-}
-
-
-// ─── resources/views/livewire/payments/stats.blade.php ─────────────────────────────────────
-// Solo en esta pantalla: «.sunday» existe con otro rojo en Pagos diario.
-:where(.vista-pagos-estadistica) {
-    .sunday { background-color: #ef4444 !important; color:#fff !important; }
-    .num-val { color: #3e9281 !important; }
-    .num-total { color: #000 !important; }
-}
