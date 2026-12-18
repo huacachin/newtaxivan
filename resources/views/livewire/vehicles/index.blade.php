@@ -65,78 +65,53 @@
                             <strong>Propietario:</strong> <strong style="color:red">{{ $owners }}</strong> ·
                             <strong>Conductor:</strong> <strong style="color:red">{{ $drivers }}</strong>
                         </p>
-                        <div class="row my-2">
-                            <div class="col-12">
-                                <!-- Una sola fila: no-wrap + scroll horizontal -->
-                                <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                        {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                             colores salen de public/assets/scss/app/_piezas.scss. --}}
+                        <x-filtros class="my-2">
+                            <x-filtros.campo etiqueta="Estado" tipo="corto" para="vehiculos-estado">
+                                <select id="vehiculos-estado" class="form-select form-select-sm"
+                                        wire:model="status">
+                                    <option value="active">Activo</option>
+                                    <option value="inactive">Cesado</option>
+                                </select>
+                            </x-filtros.campo>
 
+                            <x-filtros.campo etiqueta="Buscar por" tipo="corto" para="vehiculos-buscar-por">
+                                <select id="vehiculos-buscar-por" class="form-select form-select-sm"
+                                        wire:model="filter">
+                                    <option value="plate">Placa</option>
+                                    <option value="brand">Marca</option>
+                                    <option value="year">Año</option>
+                                    <option value="owner">Propietario</option>
+                                    <option value="driver">Conductor</option>
+                                    <option value="condition">Condición</option>
+                                    <option value="company">Empresa</option>
+                                    <option value="category">Categoría</option>
+                                    <option value="code">Código</option>
+                                </select>
+                            </x-filtros.campo>
 
+                            <x-filtros.busqueda para="vehiculos-buscar">
+                                <input id="vehiculos-buscar" type="search"
+                                       class="form-control form-control-sm"
+                                       placeholder="Buscar..."
+                                       wire:model="search">
+                            </x-filtros.busqueda>
 
-                                    <!-- Estado -->
-                                    <div class="flex-shrink-0" style="min-width: 160px;">
-                                        <select class="form-select form-select-sm"
-                                                aria-label="Estado del vehiculo"
-                                                wire:model="status">
-                                            <option value="active">Activo</option>
-                                            <option value="inactive">Cesado</option>
-                                        </select>
-                                    </div>
+                            <x-filtros.acciones>
+                                <x-boton accion="buscar" wire:click="$refresh" />
+                            </x-filtros.acciones>
 
-                                    <!-- Filtro -->
-                                    <div class="flex-shrink-0" style="min-width: 180px;">
-                                        <select class="form-select form-select-sm"
-                                                aria-label="Filtro"
-                                                wire:model="filter">
-                                            <option value="plate">Placa</option>
-                                            <option value="brand">Marca</option>
-                                            <option value="year">Año</option>
-                                            <option value="owner">Propietario</option>
-                                            <option value="driver">Conductor</option>
-                                            <option value="condition">Condición</option>
-                                            <option value="company">Empresa</option>
-                                            <option value="category">Categoría</option>
-                                            <option value="code">Código</option>
-                                        </select>
-                                    </div>
+                            <x-filtros.acciones lado="derecha">
+                                @hasanyrole('director|gerente|administrador')
+                                <x-boton accion="nuevo" :href="route('settings.vehicles.create')" target="_blank" />
+                                @endhasanyrole
 
-                                    <!-- Buscar -->
-                                    <div class="flex-shrink-0">
-                                        <input type="search"
-                                               class="form-control form-control-sm"
-                                               placeholder="Buscar..."
-                                               aria-label="Buscar"
-                                               wire:model="search">
-                                    </div>
+                                <x-boton accion="excel" wire:click="export" />
 
-                                    <button class="btn btn-sm btn-dark flex-shrink-0" wire:click="$refresh">
-                                        <i class="ti ti-search f-s-12"></i>
-                                    </button>
-
-                                    <!-- Botones -->
-                                    @hasanyrole('director|gerente|administrador')
-                                    <a class="btn btn-sm btn-primary flex-shrink-0"
-                                       href="{{ route('settings.vehicles.create') }}" target="_blank">
-                                        <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                    </a>
-                                    @endhasanyrole
-
-
-
-                                    <button class="btn btn-sm btn-export flex-shrink-0"
-                                            wire:click="export">
-                                        <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                    </button>
-
-                                    <button id="down"
-                                            class="btn btn-sm btn-primary flex-shrink-0">
-                                        <i class="fa-solid fa-angle-down"></i>
-                                    </button>
-
-
-
-                                </div>
-                            </div>
-                        </div>
+                                <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                            </x-filtros.acciones>
+                        </x-filtros>
 
                     {{-- ════════ MOBILE: lista de cards (oculta en md+) ════════ --}}
                     <div class="d-md-none list-cards">
@@ -298,14 +273,14 @@
                                         <td>{{ $vehicle->brand }}</td>
                                         <td>{{ $vehicle->year }}</td>
                                         <td>{{ $vehicle->class }}</td>
-                                        <td>{{ $vehicle->owner->name ?? '-' }}</td>
-                                        <td>{{ $vehicle->driver->name ?? '-' }}</td>
+                                        <td class="celda-texto" style="--celda-texto-min: 7.5rem">{{ $vehicle->owner->name ?? '-' }}</td>
+                                        <td class="celda-texto" style="--celda-texto-min: 7.5rem">{{ $vehicle->driver->name ?? '-' }}</td>
                                         <td>{{ $vehicle->type }}</td>
                                         <td>{{ $vehicle->fuel }}</td>
                                         <td>
                                             <span class="{{ $condClass }}">{{ $cond ?: '-' }}</span>
                                         </td>
-                                        <td>{{ $vehicle->affiliated_company }}</td>
+                                        <td class="celda-texto" style="--celda-texto-min: 7.5rem">{{ $vehicle->affiliated_company }}</td>
 
                                         @if($status === "inactive")
                                             <td>{{ $vehicle->termination_date?->format('d/m/Y') ?? '-' }}</td>
