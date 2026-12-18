@@ -28,26 +28,29 @@
             <div class="card">
 
                 <div class="card-body lw-holder">
-                    <div class="row my-2">
-
-                        <div class="col-12 d-flex align-items-end justify-content-end">
-                            <select class="form-select form-select-sm w-80 mg-e-10" wire:model="year">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="draco-anio">
+                            <select id="draco-anio" class="form-select form-select-sm" wire:model="year">
                                 @for($y = now()->year + 1; $y >= 2015; $y--)
                                     <option value="{{ $y }}">{{ $y }}</option>
                                 @endfor
                             </select>
-                                                            <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end mg-e-10" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        </x-filtros.campo>
 
-                                <button class="btn btn-sm btn-export mg-e-2" wire:click="export">
-                                <i class="ti ti-file-analytics f-s-12"></i>
-                            </button>
-                            <a href="{{ route('departures.index') }}" class="btn btn-sm btn-primary ms-2">
-                                <i class="ti ti-arrow-back-up f-s-12"></i>
-                            </a>
-                        </div>
-                    </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
+
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton accion="excel" wire:click="export" solo-icono />
+                            <x-boton color="secondary" icono="arrow-back-up" :href="route('departures.index')" solo-icono>Volver a Salidas</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
+
+                    {{-- Reporte ancho: se desplaza dentro de su caja. Sin columna fija: CONTROLADOR y PARADERO
+                         van con rowspan en el cuerpo y tabla-fija-1 fijaría otra celda en las filas siguientes. --}}
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped">
                             <thead class="bg-primary">

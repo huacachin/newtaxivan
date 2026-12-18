@@ -20,64 +20,53 @@
     </div>
 
     <div class="row">
+        {{-- col-12: la tarjeta era hija directa de .row y quedaba 12 px más ancha que el título y las migas --}}
+        <div class="col-12">
         <div class="card">
 
             <div class="card-body">
-                <div class="row my-2">
-                    <div class="col-12">
-                        <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                     colores salen de public/assets/scss/app/_piezas.scss. --}}
+                <x-filtros class="my-2">
+                    <x-filtros.campo etiqueta="Mes" tipo="corto" para="caja-ma-mes">
+                        <select id="caja-ma-mes" wire:model="month" class="form-select form-select-sm">
+                            @for ($m=1; $m<=12; $m++)
+                                <option value="{{ $m }}">{{ \App\Livewire\Cash\RepEstCajaMa::monthName($m) }}</option>
+                            @endfor
+                        </select>
+                    </x-filtros.campo>
 
-                            <!-- Mes -->
-                            <div class="flex-shrink-0" style="min-width: 200px;">
-                                <label class="form-label mb-1">Mes</label>
-                                <select wire:model="month" class="form-select form-select-sm">
-                                    @for ($m=1; $m<=12; $m++)
-                                        <option value="{{ $m }}">{{ \App\Livewire\Cash\RepEstCajaMa::monthName($m) }}</option>
-                                    @endfor
-                                </select>
-                            </div>
+                    <x-filtros.campo etiqueta="Año" tipo="corto" para="caja-ma-anio">
+                        <select id="caja-ma-anio" wire:model="year" class="form-select form-select-sm">
+                            @for ($y = 2015; $y <= 2030; $y++)
+                                <option value="{{ $y }}">{{ $y }}</option>
+                            @endfor
+                        </select>
+                    </x-filtros.campo>
 
-                            <!-- Año -->
-                            <div class="flex-shrink-0" style="min-width: 140px;">
-                                <label class="form-label mb-1">Año</label>
-                                <select wire:model="year" class="form-select form-select-sm">
-                                    @for ($y = 2015; $y <= 2030; $y++)
-                                        <option value="{{ $y }}">{{ $y }}</option>
-                                    @endfor
-                                </select>
-                            </div>
+                    <x-filtros.campo etiqueta="Sede" para="caja-ma-sede">
+                        <select id="caja-ma-sede" wire:model="headquarterId" class="form-select form-select-sm">
+                            <option value="">Todas</option>
+                            @foreach ($headquarters as $hq)
+                                <option value="{{ $hq['id'] }}">{{ $hq['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </x-filtros.campo>
 
-                            <!-- Sede -->
-                            <div class="flex-shrink-0" style="min-width: 220px;">
-                                <label class="form-label mb-1">Sede</label>
-                                <select wire:model="headquarterId" class="form-select form-select-sm">
-                                    <option value="">Todas</option>
-                                    @foreach ($headquarters as $hq)
-                                        <option value="{{ $hq['id'] }}">{{ $hq['name'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                    <x-filtros.acciones>
+                        <x-boton accion="buscar" wire:click="$refresh" />
+                    </x-filtros.acciones>
 
-                                                            <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                    <x-filtros.acciones lado="derecha">
+                        <x-boton accion="excel" wire:click="export" solo-icono />
+                        <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                    </x-filtros.acciones>
+                </x-filtros>
 
-                                <!-- Exportar -->
-                            <button class="btn btn-sm btn-export flex-shrink-0 align-self-end"
-                                    wire:click="export">
-                                <i class="ti ti-file-analytics f-s-12"></i>
-                            </button>
-
-                            <!-- Exportar -->
-                            <button class="btn btn-sm btn-primary flex-shrink-0 align-self-end" id ="down">
-                                <i class="fa-solid fa-angle-down"></i>
-                            </button>
-
-                        </div>
-                    </div>
-                </div>
+                {{-- Reportes anchos: cada tabla se desplaza dentro de su propia caja con la fecha (o el mes)
+                     fija a la izquierda (tabla-fija-1). --}}
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped">
+                    <table class="table table-bordered table-striped tabla-fija-1">
                         <thead class="bg-primary text-center">
                         <tr>
                             <th rowspan="3">Fecha</th>
@@ -159,8 +148,10 @@
                         @endif
                         </tbody>
                     </table>
-                    <h5 class="mb-2 title-modules" >ESTADÍSTICA DE CAJA ANUAL – {{ $year }}</h5>
-                    <table class="table table-striped table-bordered">
+                </div>
+                <h5 class="mb-2 title-modules" >ESTADÍSTICA DE CAJA ANUAL – {{ $year }}</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered tabla-fija-1">
                         <thead class="bg-primary">
                         <tr>
                             <th rowspan="3">Mes</th>
@@ -250,6 +241,7 @@
                     </table>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 </div>

@@ -27,54 +27,42 @@
             <div class="card">
 
                 <div class="card-body">
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="reporte-general-mes">
+                            <select id="reporte-general-mes" wire:model="month" class="form-select form-select-sm">
+                                @for($m=1;$m<=12;$m++)
+                                    <option value="{{ $m }}">
+                                        {{ \Illuminate\Support\Str::ucfirst(\Carbon\Carbon::create(null, $m, 1)->locale('es')->translatedFormat('F')) }}
+                                    </option>
+                                @endfor
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" style="min-width: 220px;">
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select wire:model="month" class="form-select form-select-sm">
-                                        @for($m=1;$m<=12;$m++)
-                                            <option value="{{ $m }}">
-                                                {{ \Illuminate\Support\Str::ucfirst(\Carbon\Carbon::create(null, $m, 1)->locale('es')->translatedFormat('F')) }}
-                                            </option>
-                                        @endfor
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="reporte-general-anio">
+                            <select id="reporte-general-anio" wire:model="year" class="form-select form-select-sm">
+                                @for($y=now()->year-5;$y<=now()->year+1;$y++)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endfor
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select wire:model="year" class="form-select form-select-sm">
-                                        @for($y=now()->year-5;$y<=now()->year+1;$y++)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endfor
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" icono="refresh" wire:click="$refresh">Actualizar</x-boton>
+                        </x-filtros.acciones>
 
-                                <!-- Actualizar -->
-                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end"
-                                        wire:click="$refresh">
-                                    <i class="ti ti-refresh f-s-12"></i> Actualizar
-                                </button>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton accion="excel" wire:click="export" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-                                <!-- Exportar -->
-                                <button class="btn btn-sm btn-export flex-shrink-0 align-self-end"
-                                        wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </button>
-
-                                <!-- Ir al final -->
-                                <button class="btn btn-sm btn-primary flex-shrink-0 align-self-end"
-                                        id="down" type="button">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
-                    <table class="table table-bordered table-hover table-striped">
+                    {{-- Reporte ancho: la tabla se desplaza dentro de su caja y el N.° queda fijo
+                         (tabla-fija-1; las filas de saldo del día y el pie empiezan con colspan y no se fijan).
+                         La glosa envuelve por palabras (celda-texto) antes que desplazar la tabla. --}}
+                    <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped tabla-fija-1">
                         <thead class="bg-primary">
                         <tr>
                             <th>Nº</th>
@@ -106,7 +94,7 @@
                                     <td>{{ $item++ }}</td>
                                     <td>{{ $r['date'] }}</td>
                                     <td>{{ ($r['cliente'] ?? '—') . ' - ' . \Carbon\Carbon::parse($r['date'])->format('d/m/Y') }}</td>
-                                    <td>{{ $r['glosa'] }}</td>
+                                    <td class="celda-texto">{{ $r['glosa'] }}</td>
                                     <td class="report-blue">{{ $r['ingreso'] ? number_format($r['ingreso'],2) : '0.00' }}</td>
                                     <td class="title-modules">{{ $r['egreso'] ? number_format($r['egreso'],2) : '0.00' }}</td>
                                 </tr>
@@ -149,6 +137,7 @@
                         </tr>
                         </tfoot>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>

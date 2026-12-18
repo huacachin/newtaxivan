@@ -2,7 +2,8 @@
     <div class="flex items-center gap-3">
         <div class="row">
             <div class="col-sm-6">
-                <h4 class="main-title title-modules">REPORTE ESTADÍSTICO DE SALIDAS–PAGOS DE CONTROLADOR {{ $year }}</h4>
+                {{-- «SALIDAS–PAGOS» no se corta en la raya: en el celular quedaba «SALIDAS–» / «PAGOS». --}}
+                <h4 class="main-title title-modules">REPORTE ESTADÍSTICO DE <span class="text-nowrap">SALIDAS–PAGOS</span> DE CONTROLADOR {{ $year }}</h4>
             </div>
             <div class="col-sm-6 mt-sm-2">
                 <ul class="breadcrumb breadcrumb-start float-sm-end">
@@ -26,36 +27,30 @@
            <div class="card">
 
                <div class="card-body">
-                   <div class="row my-2 d-flex justify-content-end">
-                       <div class="col-12 d-flex justify-content-end">
-
-                           <select id="year" class="form-select form-select-sm w-80 mg-e-10" wire:model="year">
+                   {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                        colores salen de public/assets/scss/app/_piezas.scss. --}}
+                   <x-filtros class="my-2">
+                       <x-filtros.campo etiqueta="Año" tipo="corto" para="year">
+                           <select id="year" class="form-select form-select-sm" wire:model="year">
                                @for ($y = 2015; $y <= 2030; $y++)
                                    <option value="{{ $y }}">{{ $y }}</option>
                                @endfor
                            </select>
+                       </x-filtros.campo>
 
+                       <x-filtros.acciones>
+                           <x-boton accion="buscar" wire:click="$refresh" />
+                       </x-filtros.acciones>
 
+                       <x-filtros.acciones lado="derecha">
+                           <x-boton color="secondary" icono="arrow-back-up" :href="route('departures.index')" solo-icono>Volver a Salidas</x-boton>
+                           <x-boton accion="excel" wire:click="export" solo-icono />
+                           <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                       </x-filtros.acciones>
+                   </x-filtros>
 
-
-
-                           <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end mg-e-10" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-                           <a href="{{ route('departures.index') }}" class="btn btn-sm btn-primary mg-e-10">
-                               <i class="ti ti-arrow-back-up f-s-12"></i>
-                           </a>
-                           <button class="btn btn-sm btn-export mg-e-10" wire:click="export">
-                               <i class="ti ti-file-analytics f-s-12"></i>
-                           </button>
-                           <button class="btn btn-sm btn-primary" id="down">
-                               <i class="fa-solid fa-angle-down"></i>
-                           </button>
-                       </div>
-
-
-
-                   </div>
+                 {{-- Reportes anchos: cada tabla se desplaza dentro de su propia caja. La primera sin columna
+                      fija (CONTROL. va con rowspan en el cuerpo); la comparativa con el Item fijo (tabla-fija-1). --}}
                  <div class="table-responsive">
                      <table class="table table-bordered table-striped">
                          <thead class="bg-primary">
@@ -156,7 +151,9 @@
                          @endif
                          </tfoot>
                      </table>
-                     <table class="table table-bordered table-striped">
+                 </div>
+                 <div class="table-responsive">
+                     <table class="table table-bordered table-striped tabla-fija-1">
                          <thead class="bg-primary">
                          <tr>
                              <th rowspan="4">Item</th>
@@ -229,4 +226,5 @@
            </div>
         </div>
     </div>
+    </div>{{-- /.flex (faltaba un cierre: el de .container-fluid lo ponía el navegador) --}}
 </div>
