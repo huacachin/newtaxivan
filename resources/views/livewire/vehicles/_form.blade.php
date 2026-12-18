@@ -6,7 +6,7 @@
 @endphp
 <div class="row g-3">
     {{-- Placa --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="plate" class="form-label {{ $isEdit ? 'text-muted' : '' }}">Placa</label>
         @if($isEdit)
             <input id="plate" type="text" class="form-control form-control-sm" placeholder="Ingresar placa" wire:model="plate" autocomplete="off" disabled>
@@ -24,7 +24,7 @@
     </div>
 
     {{-- Sede --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="headquarter" class="form-label">Sede</label>
         <select id="headquarter" class="form-select form-select-sm" wire:model="headquarter">
             <option value="">Seleccione</option>
@@ -58,14 +58,14 @@
     </div>
 
     {{-- F. Ingreso --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="entry_date" class="form-label {{ $lockForController ? 'text-muted' : '' }}">F. Ingreso</label>
         <input id="entry_date" type="text" class="form-control form-control-sm" wire:model="entry_date" @if($lockForController) disabled @endif>
         @error('entry_date') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
     {{-- Fecha Cese --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="termination_date" class="form-label {{ $lockForController ? 'text-muted' : '' }}">Fecha Cese</label>
         <input id="termination_date" type="text" class="form-control form-control-sm" wire:model="termination_date" placeholder="0000-00-00" @if($lockForController) disabled @endif>
         @error('termination_date') <span class="title-modules">{{ $message }}</span> @enderror
@@ -78,7 +78,7 @@
     @include('livewire.vehicles._catalog-select', ['field' => 'brand', 'label' => 'Marca', 'value' => $brand])
 
     {{-- Año --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="year" class="form-label">Año Fabricación</label>
         <input id="year" type="number" inputmode="numeric" class="form-control form-control-sm" placeholder="Ej. 2020" wire:model="year" min="1900" max="2100" step="1">
         @error('year') <span class="title-modules">{{ $message }}</span> @enderror
@@ -97,7 +97,7 @@
     @include('livewire.vehicles._catalog-select', ['field' => 'type', 'label' => 'Modalidad', 'value' => $type])
 
     {{-- Condición --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="condition" class="form-label {{ $lockForController ? 'text-muted' : '' }}">Condición</label>
         <select id="condition" class="form-select form-select-sm" wire:model="condition" @if($lockForController) disabled @endif>
             <option value="">Seleccione</option>
@@ -110,7 +110,7 @@
     </div>
 
     {{-- Empresa Afiliada --}}
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-md-6 col-lg-3">
         <label for="affiliated_company" class="form-label">Empresa Afiliada</label>
         <input id="affiliated_company" type="text" class="form-control form-control-sm" placeholder="Ingresar empresa afiliada" wire:model="affiliated_company">
         @error('affiliated_company') <span class="title-modules">{{ $message }}</span> @enderror
@@ -119,7 +119,7 @@
 
 
     {{-- Propietario --}}
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-md-6 col-lg-3">
         <label for="owner_id" class="form-label">Propietario</label>
         {{-- Con buscador (Select2); mismo envoltorio que _catalog-select --}}
         <div wire:ignore wire:key="vsel-owner-{{ $owner_id }}">
@@ -134,7 +134,7 @@
     </div>
 
     {{-- Conductor --}}
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-md-6 col-lg-3">
         <label for="driver_id" class="form-label">Conductor</label>
         {{-- La clave incluye "No trabaja" para que el disabled llegue al cuadro de Select2 --}}
         <div wire:ignore wire:key="vsel-driver-{{ $driver_id }}-{{ $not_working ? 'off' : 'on' }}">
@@ -149,7 +149,7 @@
     </div>
 
     {{-- No trabaja --}}
-    <div class="col-6 col-md-2 d-flex align-items-end">
+    <div class="col-12 col-md-6 col-lg-2 d-flex align-items-end">
         <div class="form-check mb-1">
             <input id="not_working" type="checkbox" class="form-check-input" wire:model.live="not_working">
             <label for="not_working" class="form-check-label ms-2" title="Marca el vehículo como fuera de operación; libera al conductor y muestra un recordatorio con los días transcurridos (a los 60 se sugiere la baja).">
@@ -161,13 +161,13 @@
     {{-- Combustible --}}
     @include('livewire.vehicles._catalog-select', ['field' => 'fuel', 'label' => 'Combustible', 'value' => $fuel])
 
-    <div class="col-6 col-md-1">
+    <div class="col-6 col-md-3 col-lg-1">
         <label for="seats" class="form-label">Asientos</label>
         <input id="seats" type="number" inputmode="numeric" class="form-control form-control-sm"  wire:model="seats" min="1" step="1">
         @error('seats') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-6 col-md-1">
+    <div class="col-6 col-md-3 col-lg-1">
         <label for="passengers" class="form-label">Pasajeros</label>
         <input id="passengers" type="number" inputmode="numeric" class="form-control form-control-sm"  wire:model="passengers" min="1" step="1">
         @error('passengers') <span class="title-modules">{{ $message }}</span> @enderror
@@ -180,28 +180,28 @@
 
 
     {{-- Soat F.V --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="soat_date" class="form-label">Soat F.V</label>
         <input id="soat_date" type="text" class="form-control form-control-sm" wire:model="soat_date">
         @error('soat_date') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
     {{-- Certificado F.V --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="certificate_date" class="form-label">Certificado Op.F.V</label>
         <input id="certificate_date" type="text" class="form-control form-control-sm" wire:model="certificate_date">
         @error('certificate_date') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
     {{-- Revisión Técnica F.V --}}
-    <div class="col-6 col-md-2">
+    <div class="col-12 col-md-6 col-lg-2">
         <label for="technical_review" class="form-label">Revisión Técnica F.V</label>
         <input id="technical_review" type="text" class="form-control form-control-sm" wire:model="technical_review">
         @error('technical_review') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
     {{-- Sort Order --}}
-    <div class="col-6 col-md-1">
+    <div class="col-12 col-md-6 col-lg-1">
         <label for="sort_order" class="form-label {{ $lockForController ? 'text-muted' : '' }}">Orden</label>
         <input id="sort_order" type="number" inputmode="numeric" class="form-control form-control-sm"  wire:model="sort_order" min="1" step="1" title="Los activos van del 1 al último: si cambias este número, los demás se corren solos." @if($lockForController) disabled @endif>
         @error('sort_order') <span class="title-modules">{{ $message }}</span> @enderror

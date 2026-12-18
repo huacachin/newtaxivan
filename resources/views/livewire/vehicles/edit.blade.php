@@ -31,7 +31,7 @@
 
     @include('livewire.vehicles._form')
 
-            <div class="mt-3 d-flex gap-2 justify-content-end">
+            <div class="mt-3 d-flex flex-wrap gap-2 justify-content-end">
                 <button type="button" class="btn btn-sm btn-primary" wire:click="update" wire:loading.attr="disabled"><span wire:loading wire:target="update" class="spinner-border spinner-border-sm"></span><span wire:loading.remove wire:target="update">Guardar</span></button>
                 @hasanyrole('director')
                     @if($retired)

@@ -8,7 +8,7 @@
     Select2, y wire:key con el valor para que se rehaga cuando el servidor lo cambia
     (consulta de placa, Limpiar). El error va fuera del envoltorio.
 --}}
-<div class="col-6 col-md-2 {{ in_array($field, $autoFilled ?? [], true) ? 'field-from-api' : '' }}">
+<div class="col-12 col-md-6 col-lg-2 {{ in_array($field, $autoFilled ?? [], true) ? 'field-from-api' : '' }}">
     <label for="{{ $field }}" class="form-label">{{ $label }}</label>
     <div wire:ignore wire:key="vsel-{{ $field }}-{{ md5((string) $value) }}">
         <select id="{{ $field }}" class="form-select form-select-sm select2-tags" wire:model="{{ $field }}" data-placeholder="Seleccione">
