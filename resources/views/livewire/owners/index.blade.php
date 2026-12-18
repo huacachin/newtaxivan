@@ -57,64 +57,47 @@
                             @endif
                         </p>
 
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
-                                <!-- Estado -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <select class="form-select form-select-sm"
-                                            aria-label="Estado del propietario"
-                                            wire:model.live="status">
-                                        <option value="active">Activo</option>
-                                        <option value="inactive">Cesado</option>
-                                    </select>
-                                </div>
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.campo etiqueta="Estado" tipo="corto" para="propietarios-estado">
+                            <select id="propietarios-estado" class="form-select form-select-sm"
+                                    wire:model.live="status">
+                                <option value="active">Activo</option>
+                                <option value="inactive">Cesado</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Filtro -->
-                                <div class="flex-shrink-0" style="min-width: 160px;">
-                                    <select class="form-select form-select-sm"
-                                            aria-label="Selecciona item a filtrar"
-                                            wire:model="filter">
-                                        <option value="plate">Placa</option>
-                                        <option value="name">Nombre</option>
-                                        <option value="code">Código</option>
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Buscar por" tipo="corto" para="propietarios-buscar-por">
+                            <select id="propietarios-buscar-por" class="form-select form-select-sm"
+                                    wire:model="filter">
+                                <option value="plate">Placa</option>
+                                <option value="name">Nombre</option>
+                                <option value="code">Código</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Buscar -->
-                                <div class="flex-shrink-0" style="min-width: 200px;">
-                                    <input type="search"
-                                           class="form-control form-control-sm"
-                                           placeholder="Buscar..."
-                                           aria-label="Buscar"
-                                           wire:model="search">
-                                </div>
+                        <x-filtros.busqueda para="propietarios-buscar">
+                            <input id="propietarios-buscar" type="search"
+                                   class="form-control form-control-sm"
+                                   placeholder="Buscar..."
+                                   wire:model="search">
+                        </x-filtros.busqueda>
 
-                                <button class="btn btn-sm btn-dark flex-shrink-0" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                <!-- Botones -->
-                                @hasanyrole('director|gerente|administrador')
-                                <a class="btn btn-sm btn-primary flex-shrink-0"
-                                   href="{{ route('settings.owners.create') }}" target="_blank">
-                                    <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                </a>
-                                @endhasanyrole
+                        <x-filtros.acciones lado="derecha">
+                            @hasanyrole('director|gerente|administrador')
+                            <x-boton accion="nuevo" :href="route('settings.owners.create')" target="_blank" />
+                            @endhasanyrole
 
-                                <button class="btn btn-sm btn-export flex-shrink-0"
-                                        wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </button>
+                            <x-boton accion="excel" wire:click="export" />
 
-                                <button id="down"
-                                        class="btn btn-sm btn-primary flex-shrink-0">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                     {{-- ════════ MOBILE: cards de propietarios con vehículo ════════ --}}
                     <div class="d-md-none list-cards">
