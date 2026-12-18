@@ -16,31 +16,7 @@
 @if($canBlock)
     @once
         @push('styles')
-            <style>
-                #sanctionModal .modal-body { background: #f4f7fb; }
-                #sanctionModal .ds-step { font-size: 15px; font-weight: 700; margin: 14px 0 6px; color: #0f172a; }
-                #sanctionModal .ds-step:first-of-type { margin-top: 0; }
-                #sanctionModal .ds-input { font-size: 16px !important; border-radius: 12px; }
-                #sanctionModal .ds-list { max-height: 38vh; overflow-y: auto; }
-                #sanctionModal .ds-pick { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-bottom: 1px solid #f1f5f9; margin: 0; cursor: pointer; }
-                #sanctionModal .ds-pick:has(input:checked) { background: #fff1f2; }
-                #sanctionModal .ds-pick .form-check-input { width: 24px !important; height: 24px !important; margin: 0 !important; flex: none; }
-                #sanctionModal .ds-cod { width: 30px; flex: none; color: #64748b; font-size: 13px; }
-                #sanctionModal .ds-who { flex: 1 1 auto; min-width: 0; line-height: 1.2; }
-                #sanctionModal .ds-plate { display: block; font-size: 17px; font-weight: 800; letter-spacing: .5px; }
-                #sanctionModal .ds-driver { display: block; font-size: 13px; color: #64748b; }
-                #sanctionModal .ds-reasons-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #64748b; margin: 8px 2px 4px; }
-                #sanctionModal .ds-reason { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #f1f5f9; margin: 0; cursor: pointer; font-size: 15px; font-weight: 500; line-height: 1.25; }
-                #sanctionModal .ds-reason:last-child { border-bottom: 0; }
-                #sanctionModal .ds-reason:has(input:checked) { background: #fff1f2; font-weight: 700; }
-                #sanctionModal .ds-reason .form-check-input { width: 22px !important; height: 22px !important; margin: 0 !important; flex: none; }
-                #sanctionModal .ds-photo-btn { flex: 1; min-height: 48px; border-radius: 12px; font-weight: 600; font-size: 15px !important;
-                    display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; margin: 0; }
-                #sanctionModal .ds-preview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid #e2e8f0; object-fit: contain; background: #fff; }
-                #sanctionModal .ds-save { min-height: 52px; border-radius: 14px; font-size: 17px !important; font-weight: 800; }
-                #sanctionModal .ds-mode { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; padding: 8px 12px; line-height: 1.2; }
-                #sanctionModal .ds-mode small { font-size: 12px; opacity: .85; }
-            </style>
+            {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
         @endpush
     @endonce
 

@@ -15,7 +15,7 @@
 }
 
 // 2. Costo por placa → calendario del mes (table.calendario-costos). Cada casilla lleva el día y
-//    una caja de 70 px al lado (.w-amt, con !important en el <style> de la vista): la semana medía
+//    una caja de 70 px al lado (.w-amt, con !important en app/vistas/_configuracion.scss): la semana medía
 //    ~724 px y no entraba ni a 768. Por debajo de 992 px el día va sobre su caja y la caja toma el
 //    ancho de la columna (sin bajar de lo que ocupa «15.50» a 16 px): a 768 entra la semana
 //    entera y en el teléfono se ve casi toda; lo que falta se desplaza dentro de su caja.

@@ -1,18 +1,10 @@
 @push('styles')
-    <style>
-        .cond-badge {
-            display:inline-block; padding:.15rem .4rem; border-radius:.35rem;
-            font-size:.75rem; font-weight:600; letter-spacing:.3px;
-        }
-        .cond-EX  { background:#e2e8f0; color:#334155; }
-        .cond-GN  { background:#fef3c7; color:#92400e; }
-        .cond-DT  { background:#dcfce7; color:#166534; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 @endpush
 @php
     $monthName = \Illuminate\Support\Str::upper(\Carbon\Carbon::create($year, $month, 1)->translatedFormat('F'));
 @endphp
-<div class="container-fluid">
+<div class="container-fluid vista-pagos-mensual">
     <!-- Header -->
     <div class="row align-items-center mb-3">
         <div class="col-sm-6">

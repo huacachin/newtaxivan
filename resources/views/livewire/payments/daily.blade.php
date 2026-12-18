@@ -1,13 +1,6 @@
-<div class="container-fluid">
+<div class="container-fluid vista-pagos-diario">
 
-    <style>
-        .sunday { background: #ff0000 !important; color: #fff !important; }
-        .cell-paid { background: green !important; color: #fff; font-weight: 600; }
-        .cell-zero { background: #ff0000 !important; }
-        .cell-sunday { background: #fff !important; }
-        #mitabla { border-spacing: 1px !important; border-collapse: separate !important; }
-        #mitabla td, #mitabla th { padding: 3px !important; line-height: 1.6; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 
     {{-- Encabezado --}}
     <div class="row align-items-center mb-3">

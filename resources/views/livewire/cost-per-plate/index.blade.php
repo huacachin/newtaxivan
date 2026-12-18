@@ -51,7 +51,7 @@
                                 <th>Año</th>
                                 <th>Placas</th>
                                 <th>S/</th>
-                                <th width="10"></th>
+                                <th class="ancho-10"></th>
                             </tr>
                             </thead>
 

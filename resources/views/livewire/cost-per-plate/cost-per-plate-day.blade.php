@@ -59,7 +59,7 @@
                                 <th>Año</th>
                                 <th>Placa</th>
                                 <th>S/ ({{ $now->format('d/m/Y') }})</th>
-                                <th width="10"></th>
+                                <th class="ancho-10"></th>
                             </tr>
                             </thead>
 

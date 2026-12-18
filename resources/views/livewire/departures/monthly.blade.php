@@ -1,7 +1,5 @@
 @push('styles')
-    <style>
-        .bg-modules{ background-color:red !important; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 @endpush
 
 @php

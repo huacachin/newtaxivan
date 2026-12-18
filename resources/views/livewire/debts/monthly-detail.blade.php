@@ -1,37 +1,8 @@
 @push('styles')
-<style>
-    .dropzone-area {
-        border: 2px dashed #b0bec5;
-        border-radius: 6px;
-        padding: 8px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .2s, background .2s;
-        background: #fafafa;
-    }
-    .dropzone-area:hover,
-    .dropzone-active {
-        border-color: #2874A6;
-        background: #e3f2fd;
-    }
-    .dropzone-label {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        cursor: pointer;
-        color: #607d8b;
-    }
-    .img-thumb-clickable {
-        height: 40px; width: 40px; object-fit: cover;
-        cursor: pointer; border-radius: 4px;
-        transition: opacity .2s;
-    }
-    .img-thumb-clickable:hover { opacity: .8; }
-</style>
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_caja-deudas.scss --}}
 @endpush
 
-<div class="container-fluid">
+<div class="container-fluid vista-deuda-detalle">
     {{-- Header --}}
     <div class="row">
         <div class="col-sm-6">
@@ -129,8 +100,7 @@
                                          name="debt_exonerate" autocomplete="on"
                                          list="exonerate_hist"
                                          data-search-history="monthly_debt_exonerate"
-                                         class="form-control form-control-sm text-end @error('exonerateInput') is-invalid @enderror"
-                                         style="background-color: yellow;"
+                                         class="form-control form-control-sm text-end fondo-amarillo @error('exonerateInput') is-invalid @enderror"
                                          wire:model="exonerateInput">
                                   <datalist id="exonerate_hist" wire:ignore></datalist>
                                   <div class="num-chips" x-show="suggestions.length" x-cloak>

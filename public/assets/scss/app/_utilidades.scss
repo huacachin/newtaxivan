@@ -74,7 +74,10 @@ $letras: (
 
 // --- Ancho: px y por ciento (sufijo p) ---------------------------------------
 $anchos: (
+    '10': 10px,
     '18': 18px,
+    '50': 50px,
+    '80': 80px,
 );
 @each $sufijo, $valor in $anchos {
     :where(.ancho-#{$sufijo}) { width: $valor !important; }

@@ -1,13 +1,6 @@
 {{-- resources/views/livewire/vehicles/index.blade.php --}}
 <div class="container-fluid">
-    <style>
-        /* Fila de vehículo marcado "No trabaja": fondo naranja y texto negro */
-        .table tr.row-no-trabaja > td {
-            background-color: #ffa94d !important;
-            box-shadow: none !important;
-            color: #000 !important;
-        }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_configuracion.scss --}}
     <!-- Header -->
     <div class="row">
         <div class="col-sm-6">
@@ -319,19 +312,5 @@
 
 @once
     @push('styles')
-    <style>
-        .list-chip--photos {
-            background: #e3f2fd;
-            color: #0d47a1;
-            border: 1px solid rgba(13,71,161,.2);
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: background .15s, border-color .15s;
-        }
-        .list-chip--photos:hover { background: #bbdefb; border-color: rgba(13,71,161,.4); }
-        .list-chip--photos i { font-size: 14px; }
-    </style>
     @endpush
 @endonce

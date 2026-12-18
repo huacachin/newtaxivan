@@ -1,24 +1,8 @@
 @push('styles')
-<style>
-    .dropzone-area {
-        border: 2px dashed #b0bec5;
-        border-radius: 6px;
-        padding: 6px 14px;
-        text-align: center;
-        cursor: pointer;
-        transition: border-color .2s, background .2s;
-        background: #fafafa;
-    }
-    .dropzone-area:hover, .dropzone-active { border-color: #2874A6; background: #e3f2fd; }
-    .dropzone-label { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #607d8b; }
-    /* La miniatura toma la forma de la imagen (sin marco fijo): una horizontal ya no deja franjas arriba y abajo */
-    .img-thumb-clickable { height: auto; width: auto; max-height: 360px; max-width: 100%; cursor: pointer; border-radius: 6px; border: 1px solid #ddd; }
-    .img-thumb-clickable:hover { opacity: .85; }
-    .img-thumb-deleted { opacity: .35; filter: grayscale(80%); }
-</style>
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_caja-deudas.scss --}}
 @endpush
 
-<div class="container-fluid">
+<div class="container-fluid vista-caja-registro">
 
     {{-- Header --}}
     <div class="row">
@@ -148,8 +132,7 @@
                                     <input type="text" inputmode="decimal"
                                            x-ref="input"
                                            name="expense_amount" autocomplete="on"
-                                           style="max-width: 110px"
-                                           class="form-control form-control-sm @error('total') is-invalid @enderror"
+                                           class="form-control form-control-sm ancho-max-110 @error('total') is-invalid @enderror"
                                            wire:model.defer="total">
                                     <div class="num-chips" x-show="suggestions.length" x-cloak>
                                         <template x-for="(s, i) in suggestions" :key="s.value">

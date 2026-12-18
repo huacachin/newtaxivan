@@ -25,56 +25,7 @@
         }).then((result) => { if (result.isConfirmed) { action() } })
     }
 }">
-    <style>
-        .monitoring-sessions { --mon-radius: 14px; --mon-shadow: 0 6px 18px rgba(16, 24, 40, .06); --mon-border: #eceff3; }
-        .monitoring-sessions .mon-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
-        .monitoring-sessions .mon-kpi { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--mon-border); border-radius: var(--mon-radius); box-shadow: var(--mon-shadow); padding: 14px 16px; }
-        .monitoring-sessions .mon-kpi-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
-        .monitoring-sessions .mon-kpi-num { font-size: 26px; font-weight: 700; line-height: 1; color: #1b2430; }
-        .monitoring-sessions .mon-kpi-label { font-size: 12px; color: #6b7280; margin-top: 3px; }
-        .monitoring-sessions .mon-user { background: #fff; border: 1px solid var(--mon-border); border-radius: var(--mon-radius); box-shadow: var(--mon-shadow); margin-bottom: 16px; overflow: hidden; }
-        .monitoring-sessions .mon-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--mon-border); }
-        .monitoring-sessions .mon-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #6b7280, #9aa3af); flex-shrink: 0; position: relative; }
-        .monitoring-sessions .mon-avatar.online { background: linear-gradient(135deg, #16a34a, #4ade80); }
-        .monitoring-sessions .mon-avatar.connected { background: linear-gradient(135deg, #d97706, #fbbf24); }
-        .monitoring-sessions .mon-avatar .mon-avatar-dot { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; background: #adb5bd; }
-        .monitoring-sessions .mon-avatar .mon-avatar-dot.active { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .25); }
-        .monitoring-sessions .mon-name { font-weight: 700; font-size: 15px; color: #1b2430; }
-        .monitoring-sessions .mon-sub { font-size: 12px; color: #6b7280; }
-        .monitoring-sessions .mon-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #f1f3f6; color: #374151; }
-        .monitoring-sessions .mon-chip.green { background: #dcfce7; color: #166534; }
-        .monitoring-sessions .mon-chip.amber { background: #fef3c7; color: #92400e; }
-        .monitoring-sessions .mon-chip.red { background: #fee2e2; color: #991b1b; }
-        .monitoring-sessions .mon-chip.gray { background: #f1f3f6; color: #6b7280; }
-        .monitoring-sessions .mon-last { font-size: 12px; padding: 4px 10px; border: 1px solid transparent; }
-        .monitoring-sessions .mon-last.green { border-color: #86efac; }
-        .monitoring-sessions .mon-last.amber { border-color: #fcd34d; }
-        .monitoring-sessions .mon-last b { font-weight: 700; }
-        .monitoring-sessions .mon-col { padding: 12px 16px; min-width: 0; }
-        .monitoring-sessions .mon-col + .mon-col { border-top: 1px solid var(--mon-border); }
-        .monitoring-sessions .mon-title { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; margin-bottom: 8px; }
-        .monitoring-sessions .mon-sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px; }
-        .monitoring-sessions .mon-session { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--mon-border); background: #fafbfc; min-width: 0; }
-        .monitoring-sessions .mon-session.current { background: #f0fdf4; border-color: #bbf7d0; }
-        .monitoring-sessions .mon-device { width: 38px; height: 38px; border-radius: 10px; background: #fff; border: 1px solid var(--mon-border); display: grid; place-items: center; font-size: 19px; color: #374151; flex-shrink: 0; }
-        .monitoring-sessions .mon-session-text { flex: 1 1 auto; min-width: 0; }
-        .monitoring-sessions .mon-session-l1 { font-size: 13px; font-weight: 600; color: #1b2430; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .monitoring-sessions .mon-session-l2 { font-size: 12px; color: #6b7280; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-        .monitoring-sessions .mon-live { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); display: inline-block; }
-        .monitoring-sessions .mon-idle { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
-        .monitoring-sessions .mon-close { border-radius: 8px; font-size: 12px; white-space: nowrap; }
-        .monitoring-sessions .mon-ip { display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--ip-bg); border: 1px solid var(--ip-bd); color: var(--ip-tx); white-space: nowrap; }
-        .monitoring-sessions .mon-logins { max-height: 230px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 4px 14px; padding: 8px 10px; border: 1px solid var(--mon-border); border-radius: 10px; background: #fafbfc; }
-        .monitoring-sessions .mon-login { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #374151; min-width: 0; padding: 2px 0; }
-        .monitoring-sessions .mon-login .mon-date { font-weight: 600; color: #1b2430; white-space: nowrap; }
-        .monitoring-sessions .mon-login .mon-agent { color: #6b7280; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .monitoring-sessions .mon-empty { font-size: 12px; color: #9aa3af; padding: 10px; border: 1px dashed var(--mon-border); border-radius: 10px; text-align: center; }
-        @media (max-width: 575.98px) {
-            .monitoring-sessions .mon-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .monitoring-sessions .mon-kpi-num { font-size: 22px; }
-            .monitoring-sessions .mon-close span { display: none; }
-        }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
 
     <div class="row">
         <div class="col-sm-6">

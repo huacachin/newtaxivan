@@ -1,13 +1,9 @@
 {{-- resources/views/livewire/reports/report-stats.blade.php --}}
 @push('styles')
-    <style>
-        .sunday { background-color: #ef4444 !important; color:#fff !important; }
-        .num-val { color: #3e9281 !important; }
-        .num-total { color: #000 !important; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 @endpush
 
-<div class="container-fluid">
+<div class="container-fluid vista-pagos-estadistica">
     {{-- Header --}}
     <div class="row">
         <div class="col-sm-6">

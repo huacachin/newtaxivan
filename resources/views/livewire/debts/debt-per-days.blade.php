@@ -1,12 +1,7 @@
 
 
 @push('styles')
-    <style>
-        .sun-head{ background:#ef4444 !important; color:#fff !important; }
-        .sun-col{  background:#fee2e2 !important; }
-        .day-val{ color:#ef4444 !important; }
-        .total-val{ color:#000 !important; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_caja-deudas.scss --}}
 @endpush
 
 @php
@@ -128,7 +123,7 @@
                                         <td class="{{ 'cell-' . ($c['class'] ?? '') }} {{ $days[$i]['isSunday'] ? 'sun-col' : '' }} {{ is_numeric(str_replace(',', '', $c['txt'] ?? '')) ? 'day-val' : '' }}">
                                             <a href="{{ route('departures.by-debt', ['plate' => $r['plate'], 'date' => $days[$i]['d']]) }}"
                                                target="_blank"
-                                               class="text-decoration-none" style="color:inherit">
+                                               class="text-decoration-none texto-heredado">
                                                 {{ $c['txt'] }}
                                             </a>
                                         </td>

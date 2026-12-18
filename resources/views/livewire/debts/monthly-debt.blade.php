@@ -226,15 +226,7 @@
 
                     {{-- ════════ DESKTOP: tabla original ════════ --}}
                     <div class="table-responsive d-none d-md-block">
-                        <style>
-                            /* Con deuda en PEND: amarillo Huacachin (#ffff00, el de Morosos en prestamoh) sobre las
-                               CELDAS. La cebra y el hover de Bootstrap pintan el <td> con un box-shadow interior que
-                               tapaba o teñía el fondo del <tr>; se apagan aquí. */
-                            .deuda-mensual > tbody > tr.fila-pendiente > td {
-                                background-color: #ffff00 !important;
-                                --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; --bs-table-bg-state: transparent; box-shadow: none;
-                            }
-                        </style>
+                        {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_caja-deudas.scss --}}
                         <table class="table table-bordered table-striped table-hover deuda-mensual">
                             <thead class="bg-primary">
                             <tr>
@@ -459,14 +451,6 @@
                             </div>
                         @endif
 
-                        <style>
-                            /* Monto a exonerar mayor que el pendiente (ver x-data de cada fila) */
-                            /* La cebra de Bootstrap pinta las celdas con un box-shadow interior encima del fondo: aquí se apaga para que el rojo no se tiña */
-                            .bulk-over > td { background-color: #fee2e2 !important; color: #b91c1c !important; box-shadow: none !important; }
-                            /* Columna "Exonerar (S/)" en rojo, también en las filas que pasan el pendiente */
-                            .bulk-exonerate, .bulk-over > td.bulk-exonerate { background-color: #dc2626 !important; color: #fff !important; box-shadow: none !important; }
-                            .bulk-exonerate .invalid-feedback { color: #fff; font-weight: 600; }
-                        </style>
                         <table class="table table-sm table-bordered table-striped align-middle mb-2">
                             <thead>
                             <tr>

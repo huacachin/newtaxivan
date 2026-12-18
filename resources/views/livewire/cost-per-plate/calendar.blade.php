@@ -1,12 +1,9 @@
 {{-- resources/views/livewire/cost-per-plate/calendar.blade.php --}}
 @push('styles')
-    <style>
-        .sunday{ background-color:#ef4444 !important; color:#fff !important; }
-        .w-amt { width: 70px !important; display: inline-block; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_configuracion.scss --}}
 @endpush
 
-<div class="container-fluid">
+<div class="container-fluid vista-costos-calendario">
     <div class="row">
         <div class="col-12 text-center my-3">
             <h5 class="fw-bold">PLACA : {{ $plate }} - {{ $order ?? '' }}</h5>

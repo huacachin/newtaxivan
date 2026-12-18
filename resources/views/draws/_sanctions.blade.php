@@ -23,8 +23,7 @@
         ->values();
 @endphp
 {{-- El tema corta las palabras dentro de las celdas; aquí no --}}
-<style>.dr-sanctions th, .dr-sanctions td { word-break: normal; overflow-wrap: normal; } .dr-sanctions .dr-date { white-space: nowrap !important; }
-    .dr-sanctions .dr-photo { display: inline-block; margin-top: 4px; } .dr-sanctions .dr-photo img { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; }</style>
+{{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
     <span class="badge bg-light text-dark border">COD {{ $vehicle->sort_order ?? '—' }}</span>
     <span class="badge bg-dark">{{ $vehicle->plate }}</span>

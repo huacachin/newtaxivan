@@ -248,5 +248,13 @@
 // Utilidades: los colores, letras y medidas que antes se escribían en línea en cada vista. Ver app/_utilidades.scss.
 @import "app/utilidades";
 
-// Capa adaptable (responsive): siempre la última
+// Capa adaptable (responsive): siempre la última de las hojas comunes
 @import "app/adaptable";
+
+// Estilos propios de cada pantalla (antes, un <style> dentro de la vista). Van detrás de todo lo demás
+// porque así llegaban a la página: detrás de la hoja común. Un archivo por módulo en app/vistas/.
+@import "app/vistas/comunes";
+@import "app/vistas/salidas-pagos";
+@import "app/vistas/caja-deudas";
+@import "app/vistas/configuracion";
+@import "app/vistas/sorteos";

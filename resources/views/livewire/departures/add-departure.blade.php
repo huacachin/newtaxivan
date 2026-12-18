@@ -45,7 +45,7 @@
                          o desaparecer un hijo, el morph de Livewire empareja las columnas por
                          posicion y les cruza los atributos (los chips y los wire:model de
                          Salida/Pasajeros/Pasaje quedaban intercambiados). --}}
-                    <style>.plate-missing input[type=text],.plate-missing input[type=number],.plate-missing input[type=date],.plate-missing select,.plate-missing textarea,.plate-missing label,.plate-missing input::placeholder,.plate-missing textarea::placeholder{color:red !important;font-weight:bold !important;}</style>
+                    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
                     <div class="row {{ $plateExists ? '' : 'plate-missing' }}" @if(!$plateExists) style="color:red;font-weight:bold" @endif>
                         <div class="col-md-2 col-12">
                             <div class="mb-3">

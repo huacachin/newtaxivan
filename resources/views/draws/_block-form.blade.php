@@ -119,22 +119,7 @@
 @endpush
 
 @push('styles')
-    <style>
-        #blockFormModal .flatpickr-calendar.inline { margin: 0 auto; box-shadow: none; border: 1px solid #e2e8f0; }
-        #blockFormModal [data-blk$="-input"] { display: none !important; }
-        #blockFormModal .flatpickr-day.flatpickr-disabled { color: #cbd5e1; }
-        #blockFormModal .flatpickr-day.dr-no-draw:not(.selected):not(.startRange):not(.endRange) { color: #cbd5e1; }
-        /* Hoy solo con borde: el tema lo pinta lleno y parece un día elegido */
-        #blockFormModal .flatpickr-day.today:not(.selected):not(.startRange):not(.endRange):not(.inRange) {
-            background: transparent !important; border-color: #94a3b8 !important; color: #1e293b !important; }
-        /* En el celular (pantalla completa): botones, campos y Guardar más grandes */
-        @media (max-width: 575.98px) {
-            #blockFormModal .modal-body { font-size: 15px; }
-            #blockFormModal [role=group] .btn { font-size: 15px !important; padding: 9px 12px; border-radius: 12px; flex: 1 1 45%; }
-            #blockFormModal .form-control, #blockFormModal .form-select { font-size: 16px !important; min-height: 46px; border-radius: 12px; }
-            #blockFormModal .modal-footer .btn { flex: 1; min-height: 50px; font-size: 16px !important; font-weight: 700; border-radius: 14px; }
-        }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
 @endpush
 
     {{-- Modal: formulario de "Bloquear" (lo maneja window.drawsBlockForm; wire:ignore para que Livewire no rehaga los calendarios) --}}

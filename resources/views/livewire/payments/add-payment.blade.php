@@ -45,22 +45,7 @@
                          Monto doble); celular de a pares y el Monto a todo el ancho. Debajo, a todo el
                          ancho, el aviso de deuda o la elección del mes (Deuda). Los campos son fijos y
                          solo su contenido es condicional, para que el morph de Livewire no los corra. --}}
-                    <style>
-                        .pay-add { max-width: 940px; }
-                        .pay-add__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-                        .pay-add__field { min-width: 0; }
-                        .pay-add__field .form-label { margin-bottom: 4px; }
-                        .pay-add__field--amount { grid-column: 1 / -1; }
-                        .pay-add__note { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; }
-                        .pay-add__debt { margin-top: 14px; }
-                        .pay-add__debt .debt-alert { margin-bottom: 0; }
-                        .pay-add__debt .debt-months { margin-top: 0; }
-                        .pay-add__actions { margin-top: 16px; }
-                        @media (min-width: 768px) {
-                            .pay-add__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-                            .pay-add__field--amount { grid-column: span 2; }
-                        }
-                    </style>
+                    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 
                     <div id="add-payment-form" class="pay-add">
                         <div class="pay-add__grid">

@@ -1,26 +1,6 @@
 @once
     @push('styles')
-    <style>
-        .multi-photos .dropzone-area {
-            border: 2px dashed #b0bec5;
-            border-radius: 8px;
-            padding: 18px 12px;
-            text-align: center;
-            background: #fafafa;
-            cursor: pointer;
-            transition: background .15s, border-color .15s;
-        }
-        .multi-photos .dropzone-area:hover,
-        .multi-photos .dropzone-active { border-color: #2874A6; background: #e3f2fd; }
-        .multi-photos .dropzone-label { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #607d8b; }
-        .multi-photos .img-thumb-clickable {
-            height: 110px; width: 150px; object-fit: cover;
-            background: #f5f5f5; cursor: pointer;
-            border-radius: 6px; border: 1px solid #ddd;
-        }
-        .multi-photos .img-thumb-clickable:hover { opacity: .85; }
-        .multi-photos .img-thumb-deleted { opacity: .35; filter: grayscale(80%); }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_comunes.scss --}}
     @endpush
 @endonce
 

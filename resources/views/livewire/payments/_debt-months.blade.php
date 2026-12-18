@@ -3,31 +3,7 @@
      (App\Services\DebtPaymentAllocator::forMonth). Lo que queda del mes se calcula en el
      navegador con el monto escrito (debtPreview en custom.js). --}}
 @once
-    <style>
-        .debt-months { max-width: 760px; margin-top: 6px; font-size: 12px; }
-        .debt-months__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; margin-bottom: 6px; }
-        .debt-months__title { font-size: 13px; font-weight: 700; color: #374151; }
-        .debt-months__total { color: #6b7280; }
-        .debt-months__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 6px; }
-        .debt-month {
-            display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 7px 10px;
-            border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; cursor: pointer;
-            transition: border-color .15s, background-color .15s, box-shadow .15s;
-        }
-        .debt-month:hover { border-color: rgba(var(--warning), .8); }
-        .debt-month.is-selected { border-color: rgb(var(--warning)); background: #fffbeb; box-shadow: 0 0 0 2px rgba(var(--warning), .25); }
-        .debt-month input { flex: 0 0 auto; margin: 0; }
-        .debt-month.is-locked { cursor: not-allowed; background: #f9fafb; border-style: dashed; opacity: .65; }
-        .debt-month.is-locked:hover { border-color: #e5e7eb; }
-        .debt-month__lock { margin-left: auto; color: #9ca3af; font-size: 15px; }
-        .debt-month__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-        .debt-month__label { font-weight: 700; color: #111827; }
-        .debt-month__owe { color: #92400e; white-space: nowrap; }
-        .debt-months__result { min-height: 18px; margin-top: 8px; font-weight: 600; }
-        .debt-months__result.is-paid { color: #15803d; }
-        .debt-months__result.is-partial { color: #b45309; }
-        .debt-months__hint { margin-top: 2px; color: #6b7280; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_salidas-pagos.scss --}}
 @endonce
 
 @if(!is_null($pending_debt))

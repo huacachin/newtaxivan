@@ -2,85 +2,7 @@
      interruptor + "Sortear" fijo abajo; día sorteado = orden de salida y Compartir PDF.
      Bloquear, desbloquear (placa o día), amonestar e historial usan las mismas acciones que la grilla. --}}
 @push('styles')
-    <style>
-        .quick-access, .go-top { display: none !important; }
-        .dm { max-width: 560px; margin: 0 auto; padding: 0 2px 110px; color: #0f172a; }
-        .dm-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
-        .dm-top h1 { font-size: 22px; font-weight: 800; margin: 0; flex: 1; color: #0f172a; }
-        .dm-top .btn { border-radius: 12px; font-weight: 600; font-size: 14px !important; min-height: 40px; display: inline-flex; align-items: center; gap: 4px; }
-        /* Fila de días: si no entran se desliza con el dedo; los bordes se desvanecen para que se note */
-        .dm-chips { position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; margin: 0 -12px; padding: 2px 12px 10px; scrollbar-width: none;
-            -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scroll-snap-type: x proximity; scroll-padding: 0 12px;
-            -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 22px), transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 22px), transparent 100%); }
-        .dm-chips::-webkit-scrollbar { display: none; }
-        .dm-chip { flex: none; scroll-snap-align: start; border: 2px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 8px 12px; min-width: 86px; text-align: center; line-height: 1.15; }
-        .dm-chip b { display: block; font-size: 15px; color: #0f172a; }
-        .dm-chip small { font-size: 12px; font-weight: 600; }
-        .dm-chip.is-done small { color: #16a34a; }
-        .dm-chip.is-pending small { color: #b45309; }
-        .dm-chip.is-sunday small { color: #6d28d9; }
-        .dm-chip.is-active { border-color: #009BDC; background: #e0f2fe; }
-        /* Feriado laborable: se sortea normal, la fecha va en rojo */
-        .dm-chip.is-holiday b { color: #dc2626; }
-        .dm-head { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
-        .dm-head h2 { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
-        .dm-head p { margin: 4px 0 0; font-size: 14px; color: #64748b; }
-        .dm-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
-        .dm-tag--pending { background: #fef3c7; color: #92400e; }
-        .dm-tag--sunday { background: #ede9fe; color: #5b21b6; }
-        .dm-tag--done { background: #dcfce7; color: #166534; }
-        .dm-tag--holiday { background: #fee2e2; color: #991b1b; }
-        .dm-tools { display: flex; gap: 8px; margin-bottom: 10px; position: sticky; top: 0; z-index: 5; background: #f4f7fb; padding: 6px 0; }
-        .dm-tools input { font-size: 16px !important; min-height: 44px; border-radius: 12px; }
-        .dm-tools .btn { border-radius: 12px; min-height: 44px; font-size: 14px !important; font-weight: 600; white-space: nowrap; }
-        .dm-list { display: flex; flex-direction: column; gap: 8px; }
-        .dm-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
-            padding: 10px 12px; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .dm-card:has(input:checked) { border-color: #7dd3fc; background: #f0f9ff; }
-        .dm-cod { flex: none; width: 34px; text-align: center; font-size: 13px; font-weight: 700; color: #64748b; }
-        /* Correlativo de la lista (grande) con el código debajo (chico) */
-        .dm-num { flex: none; width: 42px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-        .dm-n { font-size: 17px; font-weight: 800; color: #334155; }
-        .dm-num .dm-cod { width: auto; font-size: 11px; font-weight: 600; white-space: nowrap; }
-        .dm-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        .dm-stats span { background: #f1f5f9; color: #334155; border-radius: 10px; padding: 5px 12px; font-size: 14px; }
-        .dm-stats .is-on { background: #e0f2fe; color: #075985; }
-        .dm-who { flex: 1 1 auto; min-width: 0; line-height: 1.2; }
-        .dm-plate { display: block; font-size: 19px; font-weight: 800; letter-spacing: .5px; }
-        .dm-driver { display: block; font-size: 13px; color: #64748b; }
-        .dm-switch { margin: 0; padding: 0; min-height: 0; }
-        /* !important: el tema achica los interruptores y los deja como un circulito */
-        .dm-switch .form-check-input { width: 52px !important; height: 30px !important; margin: 0 !important; float: none; cursor: pointer;
-            border-radius: 30px !important; background-size: contain !important; border: 2px solid #cbd5e1 !important; }
-        .dm-switch .form-check-input:checked { background-color: #009BDC !important; border-color: #009BDC !important; }
-        .dm-section { margin: 18px 4px 8px; font-size: 13px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; }
-        .dm-card--locked { cursor: default; background: #f8fafc; }
-        .dm-card--locked .dm-plate { color: #64748b; }
-        .dm-reason { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
-        .dm-mini { border-radius: 10px; font-size: 13px !important; font-weight: 600; white-space: nowrap; }
-        .dm-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-            background: rgba(255, 255, 255, .97); box-shadow: 0 -6px 20px rgba(15, 23, 42, .12); }
-        .dm-bar .btn { width: 100%; max-width: 560px; display: block; margin: 0 auto; min-height: 54px; border-radius: 16px; font-size: 18px !important; font-weight: 800; }
-        .dm-share { display: flex; gap: 10px; margin-bottom: 12px; }
-        .dm-share .btn { flex: 1; min-height: 52px; border-radius: 14px; font-size: 16px !important; font-weight: 700;
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        .dm-order { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 8px 12px; }
-        .dm-num { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-            font-size: 21px; font-weight: 800; background: #e0f2fe; color: #0369a1; }
-        .dm-order--top .dm-num { background: #ff4a12; color: #fff; }
-        .dm-order--retired { background: #f8fafc; }
-        .dm-order--retired .dm-num { background: #e2e8f0; color: #94a3b8; }
-        .dm-order--retired .dm-plate { color: #94a3b8; text-decoration: line-through; }
-        .dm-tag--retired { background: #475569; color: #fff; white-space: nowrap; }
-        .dm-empty { text-align: center; color: #64748b; background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 28px 14px; }
-        .dm-block { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
-        .dm-block + .dm-block { margin-top: 8px; }
-        .dm-pick { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid #f1f5f9; margin: 0; cursor: pointer; }
-        .dm-pick .form-check-input { width: 24px !important; height: 24px !important; margin: 0 !important; flex: none; }
-        .dm-big { min-height: 50px; border-radius: 14px; font-weight: 700; font-size: 16px !important; }
-        #blocksModal .modal-body, #pickBlockModal .modal-body, #historyModal .modal-body { background: #f4f7fb; }
-    </style>
+    {{-- Los estilos de esta vista están en public/assets/scss/app/vistas/_sorteos.scss --}}
 @endpush
 
 @push('scripts')
@@ -111,7 +33,7 @@
     </script>
 @endpush
 
-<div class="container-fluid">
+<div class="container-fluid vista-sorteos-celular">
 <div class="dm" x-data="{
     ask(d) {
         Swal.fire({ title: d.title, html: d.html, icon: 'question', showCancelButton: true, confirmButtonColor: '#3085d6',

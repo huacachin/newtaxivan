@@ -1,0 +1,90 @@
+// =============================================================================
+// VEHÍCULOS, PROPIETARIOS, CONDUCTORES, COSTOS, CONCEPTOS, SEDES, USUARIOS Y PERFIL — estilos propios de sus pantallas
+// =============================================================================
+// Antes iban en un <style> dentro de cada vista (se volvían a enviar al navegador en cada
+// consulta y no había un solo lugar donde buscarlos). Cada tramo dice de qué vista salió.
+// Las reglas se copiaron tal cual: mismo selector, mismo peso, mismo orden. Dos retoques:
+//   · lo que estaba copiado igual en varias vistas queda en una sola copia;
+//   · lo que solo debe valer en su pantalla (porque otra usa el mismo nombre con otro valor, o
+//     porque afuera cambiaría algo) va dentro de :where(.vista-…), la clase que lleva la raíz de
+//     esa vista. :where() no suma peso: la regla manda igual que antes.
+
+
+// ─── resources/views/livewire/cost-per-plate/calendar.blade.php ────────────────────────────
+// «.sunday» existe con otro rojo en Pagos diario: aquí vale solo dentro del calendario.
+:where(.vista-costos-calendario) .sunday { background-color: #ef4444 !important; color: #fff !important; }
+.w-amt { width: 70px !important; display: inline-block; }
+
+
+// ─── resources/views/livewire/drivers/_form.blade.php ──────────────────────────────────────
+.age-badge-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    background: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid rgba(13,71,161,.15);
+}
+.age-pill {
+    min-width: 64px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 11px;
+    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+    color: #1b5e20;
+    border: 1px solid rgba(27,94,32,.2);
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.age-pill-number {
+    font-variant-numeric: tabular-nums;
+}
+
+
+// ─── resources/views/livewire/drivers/index.blade.php ──────────────────────────────────────
+/* Fila de vehículo sin conductor: fondo naranja y texto negro */
+.table tr.row-sin-conductor > td {
+    background-color: #ffa94d !important;
+    box-shadow: none !important;
+    color: #000 !important;
+}
+
+
+// ─── resources/views/livewire/{drivers,owners,vehicles}/index.blade.php (misma copia en las 3) ───
+.list-chip--photos {
+    background: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid rgba(13,71,161,.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+.list-chip--photos:hover { background: #bbdefb; border-color: rgba(13,71,161,.4); }
+.list-chip--photos i { font-size: 14px; }
+
+
+// ─── resources/views/livewire/owners/index.blade.php ───────────────────────────────────────
+/* Fila de placa marcada "No trabaja": fondo naranja y texto negro */
+.table tr.row-no-trabaja > td {
+    background-color: #ffa94d !important;
+    box-shadow: none !important;
+    color: #000 !important;
+}
+
+
+// ─── resources/views/livewire/vehicles/index.blade.php ─────────────────────────────────────
+/* Fila de vehículo marcado "No trabaja": fondo naranja y texto negro */
+.table tr.row-no-trabaja > td {
+    background-color: #ffa94d !important;
+    box-shadow: none !important;
+    color: #000 !important;
+}

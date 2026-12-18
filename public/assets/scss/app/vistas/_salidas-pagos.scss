@@ -1,0 +1,154 @@
+// =============================================================================
+// SALIDAS Y PAGOS — estilos propios de sus pantallas
+// =============================================================================
+// Antes iban en un <style> dentro de cada vista (se volvían a enviar al navegador en cada
+// consulta y no había un solo lugar donde buscarlos). Cada tramo dice de qué vista salió.
+// Las reglas se copiaron tal cual: mismo selector, mismo peso, mismo orden. Dos retoques:
+//   · lo que estaba copiado igual en varias vistas queda en una sola copia;
+//   · lo que solo debe valer en su pantalla (porque otra usa el mismo nombre con otro valor, o
+//     porque afuera cambiaría algo) va dentro de :where(.vista-…), la clase que lleva la raíz de
+//     esa vista. :where() no suma peso: la regla manda igual que antes.
+
+
+// ─── resources/views/livewire/departures/{add,edit}-departure.blade.php (misma copia en las dos) ───
+.plate-missing input[type=text],.plate-missing input[type=number],.plate-missing input[type=date],.plate-missing select,.plate-missing textarea,.plate-missing label,.plate-missing input::placeholder,.plate-missing textarea::placeholder{color:red !important;font-weight:bold !important;}
+
+
+// ─── resources/views/livewire/departures/monthly.blade.php ─────────────────────────────────
+.bg-modules{ background-color:red !important; }
+
+
+// ─── resources/views/livewire/payments/_debt-months.blade.php ──────────────────────────────
+.debt-months { max-width: 760px; margin-top: 6px; font-size: 12px; }
+.debt-months__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; margin-bottom: 6px; }
+.debt-months__title { font-size: 13px; font-weight: 700; color: #374151; }
+.debt-months__total { color: #6b7280; }
+.debt-months__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 6px; }
+.debt-month {
+    display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 7px 10px;
+    border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; cursor: pointer;
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+.debt-month:hover { border-color: rgba(var(--warning), .8); }
+.debt-month.is-selected { border-color: rgb(var(--warning)); background: #fffbeb; box-shadow: 0 0 0 2px rgba(var(--warning), .25); }
+.debt-month input { flex: 0 0 auto; margin: 0; }
+.debt-month.is-locked { cursor: not-allowed; background: #f9fafb; border-style: dashed; opacity: .65; }
+.debt-month.is-locked:hover { border-color: #e5e7eb; }
+.debt-month__lock { margin-left: auto; color: #9ca3af; font-size: 15px; }
+.debt-month__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.debt-month__label { font-weight: 700; color: #111827; }
+.debt-month__owe { color: #92400e; white-space: nowrap; }
+.debt-months__result { min-height: 18px; margin-top: 8px; font-weight: 600; }
+.debt-months__result.is-paid { color: #15803d; }
+.debt-months__result.is-partial { color: #b45309; }
+.debt-months__hint { margin-top: 2px; color: #6b7280; }
+
+
+// ─── resources/views/livewire/payments/_debt-warning.blade.php ─────────────────────────────
+.debt-alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    max-width: 760px; margin-bottom: 1rem; padding: 12px 14px;
+    border: 1px solid rgba(var(--warning), .55); border-left: 5px solid rgb(var(--warning));
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    box-shadow: 0 8px 20px -14px rgba(146, 64, 14, .6);
+    animation: debt-alert-in .25s ease-out;
+}
+.debt-alert__icon {
+    flex: 0 0 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgb(var(--warning)); color: #fff; font-size: 21px;
+    box-shadow: 0 0 0 5px rgba(var(--warning), .22);
+}
+.debt-alert__body { flex: 1 1 0; min-width: 0; }
+.debt-alert__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.debt-alert__title { color: #78350f; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.debt-alert__plate { letter-spacing: .04em; }
+.debt-alert__count { font-weight: 400; white-space: nowrap; }
+.debt-alert__total { color: #92400e; font-size: 22px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.debt-alert__total small { font-size: 12px; font-weight: 600; opacity: .8; }
+.debt-alert__months { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.debt-alert__month {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px;
+    border: 1px solid rgba(var(--warning), .7); border-radius: 999px;
+    background: #fff; color: #78350f; font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+.debt-alert__month:hover, .debt-alert__month:focus-visible { background: #fef3c7; border-color: rgb(var(--warning)); }
+.debt-alert__month b { font-weight: 700; }
+.debt-alert__month.is-locked { cursor: default; opacity: .6; background: #fffdf5; border-style: dashed; }
+.debt-alert__month.is-locked:hover { background: #fffdf5; border-color: rgba(var(--warning), .7); }
+.debt-alert__hint { margin-top: 8px; color: #92400e; font-size: 12px; }
+.debt-alert__action { align-self: center; font-weight: 600; white-space: nowrap; }
+@keyframes debt-alert-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .debt-alert { animation: none; } }
+@media (max-width: 767.98px) {
+    .debt-alert { flex-wrap: wrap; }
+    .debt-alert__icon { flex-basis: 34px; height: 34px; font-size: 18px; box-shadow: 0 0 0 4px rgba(var(--warning), .22); }
+    .debt-alert__action { width: 100%; min-height: 42px; }
+}
+
+
+// ─── resources/views/livewire/payments/add-payment.blade.php ───────────────────────────────
+.pay-add { max-width: 940px; }
+.pay-add__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.pay-add__field { min-width: 0; }
+.pay-add__field .form-label { margin-bottom: 4px; }
+.pay-add__field--amount { grid-column: 1 / -1; }
+.pay-add__note { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; }
+.pay-add__debt { margin-top: 14px; }
+.pay-add__debt .debt-alert { margin-bottom: 0; }
+.pay-add__debt .debt-months { margin-top: 0; }
+.pay-add__actions { margin-top: 16px; }
+@media (min-width: 768px) {
+    .pay-add__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pay-add__field--amount { grid-column: span 2; }
+}
+
+
+// ─── resources/views/livewire/payments/daily.blade.php ─────────────────────────────────────
+// Solo en esta pantalla: «.sunday» existe con otro rojo en Pagos estadística y en el calendario de costos.
+:where(.vista-pagos-diario) {
+    .sunday { background: #ff0000 !important; color: #fff !important; }
+    .cell-paid { background: green !important; color: #fff; font-weight: 600; }
+    .cell-zero { background: #ff0000 !important; }
+    .cell-sunday { background: #fff !important; }
+    #mitabla { border-spacing: 1px !important; border-collapse: separate !important; }
+    #mitabla td, #mitabla th { padding: 3px !important; line-height: 1.6; }
+}
+
+
+// ─── resources/views/livewire/payments/index.blade.php ─────────────────────────────────────
+tr.row-retraso td, tr.row-retraso th,
+tr.row-deuda td, tr.row-deuda th { color: #cc0000 !important; font-weight: 600; }
+/* Paga un mes de hace dos o más (en noviembre, septiembre o antes): amarillo Huacachin sobre
+   las CELDAS, para que la cebra y el hover de Bootstrap no lo tapen (como en Deuda mensual). */
+.pay-list > tbody > tr.row-old-month > td {
+    background-color: #ffff00 !important;
+    --bs-table-bg-type: transparent; --bs-table-accent-bg: transparent; --bs-table-bg-state: transparent; box-shadow: none;
+}
+.list-card.list-card--old-month { background: #ffff00; border-left: 4px solid #eab308; }
+.pay-old-legend { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px;
+    background: #ffff00; border: 1px solid #eab308; }
+
+
+// ─── resources/views/livewire/payments/monthly.blade.php ───────────────────────────────────
+// Solo en esta pantalla: Pagos diario arma las mismas clases «cond-…» y ahí nunca tuvieron estilo.
+:where(.vista-pagos-mensual) {
+    .cond-badge {
+        display:inline-block; padding:.15rem .4rem; border-radius:.35rem;
+        font-size:.75rem; font-weight:600; letter-spacing:.3px;
+    }
+    .cond-EX  { background:#e2e8f0; color:#334155; }
+    .cond-GN  { background:#fef3c7; color:#92400e; }
+    .cond-DT  { background:#dcfce7; color:#166534; }
+}
+
+
+// ─── resources/views/livewire/payments/stats.blade.php ─────────────────────────────────────
+// Solo en esta pantalla: «.sunday» existe con otro rojo en Pagos diario.
+:where(.vista-pagos-estadistica) {
+    .sunday { background-color: #ef4444 !important; color:#fff !important; }
+    .num-val { color: #3e9281 !important; }
+    .num-total { color: #000 !important; }
+}
