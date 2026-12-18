@@ -2,13 +2,4 @@
 // Reglas propias del módulo que la base no cubre. Va dentro de @media screen
 // (lo envuelve app/_adaptable.scss): aquí no se escribe @media print.
 
-// La cámara de Egresos e Ingresos (abre las fotos del registro) es un <button> y
-// no un <span>: en la tarjeta del celular (.tabla-tarjetas) la celda de acciones
-// solo muestra <a>/<button>, y así ahí toma el botón cuadrado de 36 px igual que
-// el lápiz. En la tabla se ve como antes: solo el ícono, sin el fondo gris que el
-// navegador le pone a un botón (borde y relleno los quitan border-0 y p-0 en la
-// vista, que valen también en papel).
-.boton-fotos {
-    background: none;
-    color: inherit;
-}
+// (La cámara de Egresos e Ingresos, .boton-fotos, está en app/_piezas.scss: vale también en el papel.)

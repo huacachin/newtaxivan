@@ -854,6 +854,18 @@ body[class='ltr dark modal-open'] .filtros {
     }
 }
 
+// -----------------------------------------------------------------------------
+// Botón que es solo su ícono dentro de una tabla (la cámara de Egresos e Ingresos, que abre las
+// fotos del registro). Es un <button> y no un <span> para que la tarjeta del celular
+// (.tabla-tarjetas) lo trate como acción; aquí se le quita el fondo gris que el navegador le pone
+// a un botón (borde y relleno los quitan border-0 y p-0 en la vista). Va fuera de la capa
+// adaptable, que es solo de pantalla, para que en el papel tampoco salga el cuadro gris.
+// -----------------------------------------------------------------------------
+.boton-fotos {
+    background: none;
+    color: inherit;
+}
+
 // En el papel la barra solo cuenta qué se filtró: sin botones (ahí no sirven y alargan la hoja),
 // sin franja y con las cajas más bajas, para no quitarle sitio a la tabla. Va al final para que
 // mande también cuando se imprime desde un equipo táctil.
