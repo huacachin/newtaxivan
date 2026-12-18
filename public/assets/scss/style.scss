@@ -242,3 +242,9 @@
 
 @import "app/custom";
 @import "app/responsive";
+
+// Piezas comunes de la interfaz (barra de filtros, botón de acción)
+@import "app/piezas";
+
+// Capa adaptable (responsive): siempre la última
+@import "app/adaptable";
