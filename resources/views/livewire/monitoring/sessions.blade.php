@@ -32,12 +32,6 @@
         .monitoring-sessions .mon-kpi-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
         .monitoring-sessions .mon-kpi-num { font-size: 26px; font-weight: 700; line-height: 1; color: #1b2430; }
         .monitoring-sessions .mon-kpi-label { font-size: 12px; color: #6b7280; margin-top: 3px; }
-        .monitoring-sessions .mon-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--mon-border); border-radius: var(--mon-radius); box-shadow: var(--mon-shadow); padding: 10px 14px; margin-bottom: 16px; }
-        .monitoring-sessions .mon-user-filter { position: relative; flex: 1 1 220px; max-width: 360px; }
-        .monitoring-sessions .mon-user-filter i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9aa3af; pointer-events: none; }
-        .monitoring-sessions .mon-user-filter select { padding-left: 32px; border-radius: 10px; }
-        .monitoring-sessions .mon-dates { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .monitoring-sessions .mon-dates input { width: 112px; border-radius: 10px; }
         .monitoring-sessions .mon-user { background: #fff; border: 1px solid var(--mon-border); border-radius: var(--mon-radius); box-shadow: var(--mon-shadow); margin-bottom: 16px; overflow: hidden; }
         .monitoring-sessions .mon-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--mon-border); }
         .monitoring-sessions .mon-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #6b7280, #9aa3af); flex-shrink: 0; position: relative; }
@@ -124,32 +118,37 @@
         </div>
     </div>
 
-    {{-- Filtros --}}
-    <div class="mon-toolbar">
-        <div class="mon-user-filter">
-            <i class="ti ti-user"></i>
-            <select class="form-select form-select-sm" wire:model.live="selectedUserId" title="Usuario">
+    {{-- Filtros: barra común (components/filtros); medidas y colores salen de public/assets/scss/app/_piezas.scss --}}
+    <x-filtros class="mb-3">
+        <x-filtros.campo etiqueta="Usuario" tipo="largo" para="monitoreo-usuario">
+            <select id="monitoreo-usuario" class="form-select form-select-sm" wire:model.live="selectedUserId" title="Usuario">
                 <option value="">Todos los usuarios activos</option>
                 @foreach($activeUsers as $activeUser)
                     <option value="{{ $activeUser->id }}">{{ $activeUser->username }} · {{ $activeUser->name }}</option>
                 @endforeach
             </select>
-        </div>
-        <div class="form-check form-switch mb-0 small">
-            <input class="form-check-input" type="checkbox" id="onlyWithSession" wire:model.live="onlyWithSession">
-            <label class="form-check-label" for="onlyWithSession">Solo con sesión abierta</label>
-        </div>
-        <div class="mon-dates">
-            <span class="text-muted small"><i class="ti ti-calendar"></i> Accesos</span>
-            <input type="text" wire:ignore id="monitoring_date_from" class="form-control form-control-sm" wire:model.blur="dateFrom" autocomplete="off" placeholder="Desde" title="Desde (aaaa-mm-dd)">
-            <span class="text-muted small">al</span>
-            <input type="text" wire:ignore id="monitoring_date_to" class="form-control form-control-sm" wire:model.blur="dateTo" autocomplete="off" placeholder="Hasta" title="Hasta (aaaa-mm-dd)">
-            @if($dateFrom !== '' || $dateTo !== '')
-                <button type="button" class="btn btn-sm btn-light" wire:click="clearDates" title="Quitar el rango"><i class="ti ti-x"></i></button>
-            @endif
-        </div>
-        <span class="ms-auto text-muted small"><i class="ti ti-refresh"></i> Se actualiza solo cada {{ \App\Livewire\Monitoring\Sessions::REFRESH_SECONDS }} s · <span class="mon-live"></span> actividad reciente</span>
-    </div>
+        </x-filtros.campo>
+        <x-filtros.campo tipo="casilla">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="onlyWithSession" wire:model.live="onlyWithSession">
+                <label class="form-check-label" for="onlyWithSession">Solo con sesión abierta</label>
+            </div>
+        </x-filtros.campo>
+        <x-filtros.rango etiqueta="Accesos" para="monitoring_date_from">
+            <x-slot:desde>
+                <input type="text" wire:ignore id="monitoring_date_from" class="form-control form-control-sm" wire:model.blur="dateFrom" autocomplete="off" placeholder="Desde" title="Desde (aaaa-mm-dd)" aria-label="Desde">
+            </x-slot:desde>
+            <x-slot:hasta>
+                <input type="text" wire:ignore id="monitoring_date_to" class="form-control form-control-sm" wire:model.blur="dateTo" autocomplete="off" placeholder="Hasta" title="Hasta (aaaa-mm-dd)" aria-label="Hasta">
+            </x-slot:hasta>
+        </x-filtros.rango>
+        @if($dateFrom !== '' || $dateTo !== '')
+            <x-filtros.acciones wire:key="monitoreo-quitar-rango">
+                <x-boton color="secondary" icono="x" solo-icono wire:click="clearDates">Quitar el rango</x-boton>
+            </x-filtros.acciones>
+        @endif
+        <x-filtros.nota class="ms-auto"><i class="ti ti-refresh"></i> Se actualiza solo cada {{ \App\Livewire\Monitoring\Sessions::REFRESH_SECONDS }} s · <span class="mon-live"></span> actividad reciente</x-filtros.nota>
+    </x-filtros>
 
     @forelse($blocks as $block)
         @php
