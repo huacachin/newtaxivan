@@ -15,7 +15,7 @@
 
     <div class="card shadow-sm">
         <div class="card-body">
-            <div class="perm-grid form-two-cols">
+            <div class="perm-grid form-two-cols rotulo-arriba-tableta">
                 {{-- Nombre --}}
                 <div class="perm-row">
                     <div class="perm-col-title">Nombre</div>

@@ -24,7 +24,7 @@
             <span class="badge bg-secondary" title="Para corregir algún dato, pídeselo a quien administra los usuarios"><i class="ti ti-lock"></i> Solo lectura</span>
         </div>
         <div class="card-body">
-            <div class="perm-grid form-two-cols">
+            <div class="perm-grid form-two-cols rotulo-arriba-tableta">
                 @foreach([
                     'Nombre' => $user->name,
                     'Usuario' => $user->username,
@@ -58,8 +58,9 @@
                 </div>
             @else
                 <p class="small text-muted mb-2">Equipos y navegadores donde tu cuenta está abierta ahora. Si ves alguno que no reconoces, cierra las otras sesiones y pide que te cambien la contraseña.</p>
+                {{-- En el celular cada sesión es una tarjeta (tabla-tarjetas, app/adaptable/_base.scss). --}}
                 <div class="table-responsive">
-                    <table class="table table-sm table-bordered align-middle mb-2" style="font-size:12px;">
+                    <table class="table table-sm table-bordered align-middle mb-2 tabla-tarjetas" style="font-size:12px;">
                         <thead class="table-secondary">
                             <tr>
                                 <th>Dispositivo</th>
@@ -72,17 +73,17 @@
                         <tbody>
                         @forelse($sessions as $session)
                             <tr wire:key="session-{{ $session['key'] }}" @class(['table-success' => $session['current']])>
-                                <td>
+                                <td class="celda-titulo">
                                     <i class="ti {{ $session['agent']['device'] === 'Celular' ? 'ti-device-mobile' : ($session['agent']['device'] === 'Tablet' ? 'ti-device-tablet' : 'ti-device-desktop') }} f-s-16"></i>
                                     {{ $session['agent']['device'] }} · {{ $session['agent']['os'] }}
                                 </td>
-                                <td>{{ $session['agent']['browser'] }}</td>
-                                <td class="font-monospace">{{ $session['ip'] ?: '—' }}</td>
-                                <td style="white-space:nowrap;" title="{{ $session['last_activity']->format('d/m/Y H:i:s') }}">{{ $session['last_activity']->diffForHumans() }}</td>
+                                <td data-label="Navegador">{{ $session['agent']['browser'] }}</td>
+                                <td class="font-monospace" data-label="Dirección IP">{{ $session['ip'] ?: '—' }}</td>
+                                <td style="white-space:nowrap;" title="{{ $session['last_activity']->format('d/m/Y H:i:s') }}" data-label="Última actividad">{{ $session['last_activity']->diffForHumans() }}</td>
                                 <td>@if($session['current'])<span class="badge bg-success">Esta sesión</span>@endif</td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-muted">No hay sesiones registradas.</td></tr>
+                            <tr><td colspan="5" class="celda-vacia text-muted">No hay sesiones registradas.</td></tr>
                         @endforelse
                         </tbody>
                     </table>

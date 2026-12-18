@@ -36,3 +36,13 @@
         }
     }
 }
+
+// 3. Usuarios (alta y edición) y Mi perfil: .form-two-cols de _custom.scss con el rótulo fijo de
+//    180 px al lado de la caja. En la tableta angosta cada mitad mide ~340 px y la caja quedaba en
+//    ~130 px (la contraseña, con el ojo y «Generar», en ~25 px). Entre 576 y 991 px el rótulo va
+//    arriba, como en el teléfono. Marca: .rotulo-arriba-tableta junto a .form-two-cols.
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .rotulo-arriba-tableta > .perm-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

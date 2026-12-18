@@ -25,39 +25,28 @@
                 <div class="card-body pb-2">
 
 
-                       <div class="row my-2">
-                           <div class="col-12">
-                               <div class="d-flex flex-wrap flex-md-nowrap align-items-end gap-2 py-1">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.busqueda para="usuarios-buscar">
+                            <input id="usuarios-buscar" type="search"
+                                   class="form-control form-control-sm"
+                                   placeholder="Buscar..."
+                                   wire:model="search">
+                        </x-filtros.busqueda>
 
-                                   <!-- Input: full width en mobile, ~260px en desktop -->
-                                   <div class="flex-grow-1 flex-md-grow-0" style="min-width:180px; max-width:260px;">
-                                       <input type="search"
-                                              class="form-control form-control-sm"
-                                              placeholder="Buscar..."
-                                              aria-label="Buscar"
-                                              wire:model="search">
-                                   </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                   <button class="btn btn-sm btn-dark flex-shrink-0" wire:click="$refresh">
-                                       <i class="ti ti-search f-s-12"></i>
-                                   </button>
+                        <x-filtros.acciones lado="derecha">
+                            @if(auth()->user()->isDirector())
+                            <x-boton accion="nuevo" :href="route('settings.users.create')" target="_blank" />
+                            @endif
 
-                                   <!-- Botón a la derecha -->
-                                   @if(auth()->user()->isDirector())
-                                   <a class="btn btn-sm btn-primary flex-shrink-0"
-                                      href="{{ route('settings.users.create') }}" target="_blank">
-                                       <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                   </a>
-                                   @endif
-
-                                   <button class="btn btn-sm btn-export flex-shrink-0"
-                                           wire:click="export">
-                                       <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                   </button>
-
-                               </div>
-                           </div>
-                       </div>
+                            <x-boton accion="excel" wire:click="export" />
+                        </x-filtros.acciones>
+                    </x-filtros>
 
                     {{-- ════════ MOBILE: cards de usuarios ════════ --}}
                     <div class="d-md-none list-cards">
@@ -148,10 +137,10 @@
                                 @foreach($users as $user)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $user->name }}</td>
+                                        <td class="celda-texto" style="--celda-texto-min: 6.5rem">{{ $user->name }}</td>
                                         <td>{{ $user->username }}</td>
                                         <td>{{ $user->phone ?: '—' }}</td>
-                                        <td>
+                                        <td class="celda-texto" style="--celda-texto-min: 6rem">
                                             @if(in_array(optional($user->roles->first())->name, ['director','gerente']))
                                                 —
                                             @else
