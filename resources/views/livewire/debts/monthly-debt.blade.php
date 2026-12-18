@@ -154,7 +154,7 @@
                                         <span class="list-card__index">{{ $loop->iteration }}</span>
                                         <span class="list-card__title list-card__title--plate">{{ $r['plate'] }}</span>
                                         @if(! empty($r['retired']))
-                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
+                                            <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
                                         @endif
                                         @if($r['condition'])
                                             <span class="list-chip">{{ $r['condition'] }}</span>
@@ -276,7 +276,7 @@
                                     <td>
                                         <strong>{{ $r['plate'] }}</strong>
                                         @if(! empty($r['retired']))
-                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
+                                            <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Placa dada de baja: deuda de antes de la baja">{{ $r['retired'] }}</span>
                                         @endif
                                     </td>
                                     <td>{{ $r['condition'] }}</td>
@@ -289,12 +289,11 @@
                                     <td>{{ number_format($r['pending'], 2) }}</td>
                                     <td class="text-center">
                                         @if(!empty($r['images']))
-                                            <span style="cursor:pointer;position:relative;display:inline-block;"
+                                            <span class="cursor-mano position-relative" style="display:inline-block"
                                                   x-data="{ urls: @js($r['images']) }"
                                                   x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })">
                                                 <i class="fa-solid fa-camera f-s-18 text-dark"></i>
-                                                <span class="badge bg-primary"
-                                                      style="position:absolute;top:-8px;right:-12px;font-size:9px;">{{ count($r['images']) }}</span>
+                                                <span class="badge bg-primary position-absolute arriba-menos-8 derecha-menos-12 letra-9">{{ count($r['images']) }}</span>
                                             </span>
                                         @else
                                             <span class="text-muted">—</span>

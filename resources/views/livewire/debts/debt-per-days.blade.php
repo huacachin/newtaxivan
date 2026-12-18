@@ -87,8 +87,8 @@
 
                     {{-- Matriz ancha: se desplaza dentro de su caja (la que ya tenía) con el N.° fijo a la
                          izquierda (tabla-fija-1). --}}
-                    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table class="table table-bordered table-hover tabla-fija-1" style="min-width:1800px;white-space:nowrap">
+                    <div class="overflow-x-auto mw-100" style="-webkit-overflow-scrolling:touch">
+                        <table class="table table-bordered table-hover tabla-fija-1 linea-unica" style="min-width:1800px">
                             <thead class="bg-primary">
                             <tr>
                                 <th>Nº</th>
@@ -114,11 +114,11 @@
                                     <td>{{ $r['cod'] }}</td>
                                     <td class="sticky-col-2">
                                         @if(!empty($r['is_legacy']))
-                                            <strong style="color:red;" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
+                                            <strong class="texto-rojo" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
                                         @else
                                             <strong>{{ $r['plate'] }}</strong>
                                             @if(! empty($r['retired']))
-                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestra lo de antes de la baja">{{ $r['retired'] }}</span>
+                                                <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Dada de baja: se muestra lo de antes de la baja">{{ $r['retired'] }}</span>
                                             @endif
                                         @endif
                                     </td>
@@ -128,7 +128,7 @@
                                         <td class="{{ 'cell-' . ($c['class'] ?? '') }} {{ $days[$i]['isSunday'] ? 'sun-col' : '' }} {{ is_numeric(str_replace(',', '', $c['txt'] ?? '')) ? 'day-val' : '' }}">
                                             <a href="{{ route('departures.by-debt', ['plate' => $r['plate'], 'date' => $days[$i]['d']]) }}"
                                                target="_blank"
-                                               style="text-decoration:none; color:inherit;">
+                                               class="text-decoration-none" style="color:inherit">
                                                 {{ $c['txt'] }}
                                             </a>
                                         </td>

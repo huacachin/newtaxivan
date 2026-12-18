@@ -134,7 +134,7 @@
                                 <td class="celda-acciones" data-label="Opciones">
                                     @can('update', $e)
                                         <a href="{{ route('cash.expenses.edit', $e->id) }}">
-                                            <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                            <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                         </a>
                                     @endcan
                                 </td>
@@ -153,13 +153,13 @@
                                         @endphp
                                         {{-- Botón (antes <span>): en la tarjeta del celular la celda de acciones solo
                                              muestra lo que es <a>/<button>; con el teclado también se alcanza. --}}
-                                        <button type="button" class="boton-fotos border-0 p-0" aria-label="Ver fotos"
+                                        <button type="button" class="boton-fotos border-0 p-0 cursor-mano position-relative" aria-label="Ver fotos"
                                               x-data="{ urls: {{ json_encode($urls) }} }"
-                                              style="cursor:pointer;position:relative;display:inline-block;"
+                                              style="display:inline-block"
                                               x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })">
                                             <i class="fa-solid fa-camera f-s-18 text-dark"></i>
                                             @if($e->images->count() > 1)
-                                                <span class="badge bg-primary" style="position:absolute;top:-8px;right:-12px;font-size:9px;">{{ $e->images->count() }}</span>
+                                                <span class="badge bg-primary position-absolute arriba-menos-8 derecha-menos-12 letra-9">{{ $e->images->count() }}</span>
                                             @endif
                                         </button>
                                     @else
@@ -284,14 +284,14 @@
                             <div class="mt-2">
                                 @if ($image_file)
                                     {{-- Vista previa temporal si el usuario selecciona nueva imagen --}}
-                                    <img src="{{ $image_file->temporaryUrl() }}" alt="Vista previa" class="img-fluid rounded border" style="max-height: 220px;">
+                                    <img src="{{ $image_file->temporaryUrl() }}" alt="Vista previa" class="img-fluid rounded border alto-max-220">
                                 @else
                                     @php
                                         $p = $image_path;
                                         $exists = $p && \Illuminate\Support\Facades\Storage::disk('public')->exists($p);
                                         $url = $exists ? asset('storage/'.$p) : asset('images/placeholder-income.png');
                                     @endphp
-                                    <img src="{{ $url }}" alt="Comprobante" class="img-fluid rounded border" style="max-height: 220px;">
+                                    <img src="{{ $url }}" alt="Comprobante" class="img-fluid rounded border alto-max-220">
                                 @endif
                             </div>
                         </div>

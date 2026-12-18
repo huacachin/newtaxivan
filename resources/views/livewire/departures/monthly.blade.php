@@ -97,7 +97,7 @@
                                     <td class="text-start celda-placa-fija">
                                         {{ $row['plate'] }}
                                         @if(! empty($row['retired']))
-                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
+                                            <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
                                         @endif
                                     </td>
                                     @foreach($days as $d)
@@ -197,7 +197,7 @@
                                     <td class="text-start celda-placa-fija">
                                         {{ $row['plate'] }}
                                         @if(! empty($row['retired']))
-                                            <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
+                                            <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Dada de baja: se muestran sus salidas de antes de la baja">{{ $row['retired'] }}</span>
                                         @endif
                                     </td>
                                     @foreach($days as $d)

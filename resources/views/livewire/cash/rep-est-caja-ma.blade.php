@@ -103,20 +103,20 @@
                             <tr>
                                 <td @if($isSunday) style="background-color: var(--bs-danger) !important; color: #fff !important;" @else style="color: #000;" @endif>{{ $r['fecha'] }}</td>
 
-                                <td style="color: #3e9281;">@if($r['cotizacion'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'PAGO']) }}" target="_blank">{{ $fmt($r['cotizacion']) }}</a>@endif</td>
-                                <td style="color: #3e9281;">@if($r['retraso'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'RETRASO']) }}" target="_blank">{{ $fmt($r['retraso']) }}</a>@endif</td>
-                                <td style="color: #3e9281;">@if($r['deuda'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'DEUDA']) }}" target="_blank">{{ $fmt($r['deuda']) }}</a>@endif</td>
-                                <td style="color: #3e9281;">@if($r['pago_total'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr]) }}" target="_blank">{{ $fmt($r['pago_total']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['cotizacion'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'PAGO']) }}" target="_blank">{{ $fmt($r['cotizacion']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['retraso'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'RETRASO']) }}" target="_blank">{{ $fmt($r['retraso']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['deuda'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr, 'type' => 'DEUDA']) }}" target="_blank">{{ $fmt($r['deuda']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['pago_total'] != 0)<a href="{{ route('payments.index', ['from' => $dateStr, 'to' => $dateStr]) }}" target="_blank">{{ $fmt($r['pago_total']) }}</a>@endif</td>
 
-                                <td style="color: #3e9281;">@if($r['empresa'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['empresa']) }}</a>@endif</td>
-                                <td style="color: #3e9281;">@if($r['apoyo'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['apoyo']) }}</a>@endif</td>
-                                <td style="color: #3e9281;">@if($r['salidas_total'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['salidas_total']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['empresa'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['empresa']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['apoyo'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['apoyo']) }}</a>@endif</td>
+                                <td class="texto-verde-agua">@if($r['salidas_total'] != 0)<a href="{{ route('departures.index', ['fromDate' => $dateStr, 'toDate' => $dateStr]) }}" target="_blank">{{ $fmt($r['salidas_total']) }}</a>@endif</td>
 
-                                <td style="color: #3e9281;">@if($r['otros'] != 0)<a href="{{ route('cash.incomes', ['date_start' => $dateStr, 'date_end' => $dateStr]) }}" target="_blank">{{ $fmt($r['otros']) }}</a>@endif</td>
-                                <td style="color: red;">{{ $fmt($r['ingresos_total']) }}</td>
+                                <td class="texto-verde-agua">@if($r['otros'] != 0)<a href="{{ route('cash.incomes', ['date_start' => $dateStr, 'date_end' => $dateStr]) }}" target="_blank">{{ $fmt($r['otros']) }}</a>@endif</td>
+                                <td class="texto-rojo">{{ $fmt($r['ingresos_total']) }}</td>
 
-                                <td style="color: #3e9281;">@if($r['egreso'] != 0)<a href="{{ route('cash.expenses', ['date_start' => $dateStr, 'date_end' => $dateStr]) }}" target="_blank">{{ $fmt($r['egreso']) }}</a>@endif</td>
-                                <td style="color: red;">{{ $fmt($r['utilidad']) }}</td>
+                                <td class="texto-verde-agua">@if($r['egreso'] != 0)<a href="{{ route('cash.expenses', ['date_start' => $dateStr, 'date_end' => $dateStr]) }}" target="_blank">{{ $fmt($r['egreso']) }}</a>@endif</td>
+                                <td class="texto-rojo">{{ $fmt($r['utilidad']) }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -178,22 +178,22 @@
                         <tbody>
                         @foreach($anual as $r)
                             <tr>
-                                <td style="color: #000;">{{ $r['mes'] }}</td>
+                                <td class="texto-negro">{{ $r['mes'] }}</td>
 
-                                <td style="color: #3e9281;">{{ $fmt($r['pago']) }}</td>
-                                <td style="color: #3e9281;">{{ $fmt($r['retraso']) }}</td>
-                                <td style="color: #3e9281;">{{ $fmt($r['deuda']) }}</td>
-                                <td style="color: #3e9281;">{{ $fmt($r['pago_total']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['pago']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['retraso']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['deuda']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['pago_total']) }}</td>
 
-                                <td style="color: #3e9281;">{{ $fmt($r['empresa']) }}</td>
-                                <td style="color: #3e9281;">{{ $fmt($r['apoyo']) }}</td>
-                                <td style="color: #3e9281;">{{ $fmt($r['salidas_total']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['empresa']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['apoyo']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['salidas_total']) }}</td>
 
-                                <td style="color: #3e9281;">{{ $fmt($r['otros']) }}</td>
-                                <td style="color: red;">{{ $fmt($r['ingresos_total']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['otros']) }}</td>
+                                <td class="texto-rojo">{{ $fmt($r['ingresos_total']) }}</td>
 
-                                <td style="color: #3e9281;">{{ $fmt($r['egreso']) }}</td>
-                                <td style="color: red;">{{ $fmt($r['utilidad']) }}</td>
+                                <td class="texto-verde-agua">{{ $fmt($r['egreso']) }}</td>
+                                <td class="texto-rojo">{{ $fmt($r['utilidad']) }}</td>
                             </tr>
                         @endforeach
 

@@ -590,7 +590,7 @@
                                             <td>{{ $annulled->drawnBy?->name ?? '—' }} <span class="text-muted">{{ $annulled->created_at->format('d/m H:i') }}</span></td>
                                             <td>{{ $annulled->annulledBy?->name ?? '—' }}</td>
                                             <td>{{ $annulled->annulled_at->format('d/m/Y H:i') }}</td>
-                                            <td class="celda-texto" style="white-space: normal;">{{ $annulled->annul_reason }}</td>
+                                            <td class="celda-texto linea-libre">{{ $annulled->annul_reason }}</td>
                                             <td><a href="{{ route('draws.pdf', $annulled) }}" target="_blank" rel="noopener" title="PDF del sorteo anulado"><i class="ti ti-file-text"></i></a></td>
                                         </tr>
                                     @endforeach
@@ -784,7 +784,7 @@
                                     <td class="dr-nowrap">{{ $block->created_at->format('d/m/Y H:i') }}</td>
                                     <td>{{ \App\Models\DrawBlock::userLabel($block->blockedBy) }}</td>
                                     <td>{{ $block->kindName() }}</td>
-                                    <td class="celda-texto" style="white-space: normal;">
+                                    <td class="celda-texto linea-libre">
                                         {{ $block->periodLabel() }}
                                         @if($block->exceptions->isNotEmpty())
                                             @foreach($block->exceptions as $exception)

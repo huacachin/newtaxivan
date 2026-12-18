@@ -58,12 +58,12 @@
 
                         <h5 class="mb-1">Total vehículos: <span class="title-modules">{{ $vehicles->count() }}</span></h5>
                         <p class="mb-0">
-                            <strong>D2:</strong> <strong style="color:red">{{ $vehicles->where('fuel','D2')->count() }}</strong> ·
-                            <strong>Gas:</strong> <strong style="color:red">{{ $vehicles->where('fuel','GAS')->count() }}</strong> ·
-                            <strong>V.T:</strong> <strong style="color:red">{{ $vehicles->whereIn('fuel', ['GAS','D2'])->count() }}</strong> ·
-                            <strong>V.Q.N.T:</strong> <strong style="color:red">{{ $vehicles->whereNotIn('fuel', ['GAS','D2'])->count() }}</strong> ·
-                            <strong>Propietario:</strong> <strong style="color:red">{{ $owners }}</strong> ·
-                            <strong>Conductor:</strong> <strong style="color:red">{{ $drivers }}</strong>
+                            <strong>D2:</strong> <strong class="texto-rojo">{{ $vehicles->where('fuel','D2')->count() }}</strong> ·
+                            <strong>Gas:</strong> <strong class="texto-rojo">{{ $vehicles->where('fuel','GAS')->count() }}</strong> ·
+                            <strong>V.T:</strong> <strong class="texto-rojo">{{ $vehicles->whereIn('fuel', ['GAS','D2'])->count() }}</strong> ·
+                            <strong>V.Q.N.T:</strong> <strong class="texto-rojo">{{ $vehicles->whereNotIn('fuel', ['GAS','D2'])->count() }}</strong> ·
+                            <strong>Propietario:</strong> <strong class="texto-rojo">{{ $owners }}</strong> ·
+                            <strong>Conductor:</strong> <strong class="texto-rojo">{{ $drivers }}</strong>
                         </p>
                         {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
                              colores salen de public/assets/scss/app/_piezas.scss. --}}
@@ -243,7 +243,7 @@
                                         @hasanyrole('director|gerente|administrador|controlador')
                                         <td>
                                             <a href="{{ route('settings.vehicles.edit', $vehicle->id) }}">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                         </td>
                                         @endhasanyrole

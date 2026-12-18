@@ -123,7 +123,7 @@
                                     <td class="celda-acciones" data-label="Opciones">
                                         @can('update', $i)
                                             <a href="{{ route('cash.incomes.edit', $i->id) }}">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                         @endcan
                                     </td>
@@ -140,13 +140,13 @@
                                             @endphp
                                             {{-- Botón (antes <span>): en la tarjeta del celular la celda de acciones solo
                                                  muestra lo que es <a>/<button>; con el teclado también se alcanza. --}}
-                                            <button type="button" class="boton-fotos border-0 p-0" aria-label="Ver fotos"
+                                            <button type="button" class="boton-fotos border-0 p-0 cursor-mano position-relative" aria-label="Ver fotos"
                                                   x-data="{ urls: {{ json_encode($urls) }} }"
-                                                  style="cursor:pointer;position:relative;display:inline-block;"
+                                                  style="display:inline-block"
                                                   x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })">
                                                 <i class="fa-solid fa-camera f-s-18 text-dark"></i>
                                                 @if($i->images->count() > 1)
-                                                    <span class="badge bg-primary" style="position:absolute;top:-8px;right:-12px;font-size:9px;">{{ $i->images->count() }}</span>
+                                                    <span class="badge bg-primary position-absolute arriba-menos-8 derecha-menos-12 letra-9">{{ $i->images->count() }}</span>
                                                 @endif
                                             </button>
                                         @else
@@ -249,7 +249,7 @@
                             @if ($image_file)
                                 <div class="mt-2">
                                     <img src="{{ $image_file->temporaryUrl() }}" alt="Vista previa"
-                                         class="img-fluid rounded border" style="max-height: 220px;">
+                                         class="img-fluid rounded border alto-max-220">
                                 </div>
                             @endif
                         </div>

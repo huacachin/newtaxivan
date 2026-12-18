@@ -66,7 +66,7 @@
                 {{-- Nueva fecha --}}
                 <div class="col-12 col-md-6 col-lg-3">
                     <label for="expiration_value" class="form-label">Nueva fecha de vencimiento <span class="text-danger">*</span></label>
-                    <input id="expiration_value" type="text" class="form-control form-control-sm" style="background-color: yellow;" wire:model="value" autocomplete="off" placeholder="aaaa-mm-dd">
+                    <input id="expiration_value" type="text" class="form-control form-control-sm fondo-amarillo" wire:model="value" autocomplete="off" placeholder="aaaa-mm-dd">
                     @error('value') <span class="title-modules">{{ $message }}</span> @enderror
                 </div>
 

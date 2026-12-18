@@ -245,14 +245,12 @@
                                                         <button type="button"
                                                                 title="Restaurar"
                                                                 wire:click="restoreExistingImage({{ $img['id'] }})"
-                                                                class="position-absolute top-0 end-0 border-0 bg-success text-white rounded-circle d-flex align-items-center justify-content-center"
-                                                                style="width:18px;height:18px;font-size:11px;line-height:1;padding:0;transform:translate(6px,-6px);">&#x21bb;</button>
+                                                                class="position-absolute top-0 end-0 border-0 bg-success text-white rounded-circle d-flex align-items-center justify-content-center ancho-18 alto-18 letra-11 lh-1 p-0 mover-esquina">&#x21bb;</button>
                                                     @else
                                                         <button type="button"
                                                                 title="Marcar para eliminar"
                                                                 wire:click="removeExistingImage({{ $img['id'] }})"
-                                                                class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center"
-                                                                style="width:18px;height:18px;font-size:11px;line-height:1;padding:0;transform:translate(6px,-6px);">&times;</button>
+                                                                class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center ancho-18 alto-18 letra-11 lh-1 p-0 mover-esquina">&times;</button>
                                                     @endif
                                                 </div>
                                             @endforeach
@@ -281,8 +279,7 @@
                                                          x-on:click="$dispatch('open-lightbox', { images: urls, index: {{ $i }} })">
                                                     <button type="button"
                                                             wire:click="removeNewImage({{ $p['idx'] }})"
-                                                            class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center"
-                                                            style="width:18px;height:18px;font-size:11px;line-height:1;padding:0;transform:translate(6px,-6px);">&times;</button>
+                                                            class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center ancho-18 alto-18 letra-11 lh-1 p-0 mover-esquina">&times;</button>
                                                 </div>
                                             @endforeach
                                         </div>

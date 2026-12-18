@@ -91,11 +91,11 @@
                                      <tr>
                                          <th class="bg-primary text-white" colspan="2">Egreso Pago</th>
                                          @for ($m=1; $m<=12; $m++)
-                                             <td style="color:red !important;font-weight:bold;">
+                                             <td class="fw-bold" style="color:red !important">
                                                  {{ number_format($ctrl['egreso_pago'][$m], 2, '.', ',') }}
                                              </td>
                                          @endfor
-                                         <td style="color:red !important;font-weight:bold;">
+                                         <td class="fw-bold" style="color:red !important">
                                              {{ number_format($ctrl['tot_egr_pago'], 2, '.', ',') }}
                                          </td>
                                      </tr>
@@ -104,11 +104,11 @@
                                      <tr>
                                          <th class="bg-primary text-white" colspan="2">Egreso Draco</th>
                                          @for ($m=1; $m<=12; $m++)
-                                             <td style="color:red !important;font-weight:bold;">
+                                             <td class="fw-bold" style="color:red !important">
                                                  {{ number_format($ctrl['egreso_draco'][$m], 2, '.', ',') }}
                                              </td>
                                          @endfor
-                                         <td style="color:red !important;font-weight:bold;">
+                                         <td class="fw-bold" style="color:red !important">
                                              {{ number_format($ctrl['tot_egr_draco'], 2, '.', ',') }}
                                          </td>
                                      </tr>
@@ -193,11 +193,11 @@
 
                                  <td>{{ number_format($r['a_h'], 2, '.', ',') }}</td>
                                  <td>{{ number_format($r['b_h'], 2, '.', ',') }}</td>
-                                 <td style="color:red !important;font-weight:bold;">{{ number_format($r['dif_h'], 2, '.', ',') }}</td>
+                                 <td class="fw-bold" style="color:red !important">{{ number_format($r['dif_h'], 2, '.', ',') }}</td>
 
                                  <td>{{ number_format($r['a_v'], 2, '.', ',') }}</td>
                                  <td>{{ number_format($r['b_v'], 2, '.', ',') }}</td>
-                                 <td style="color:red !important;font-weight:bold;">{{ number_format($r['dif_v'], 2, '.', ',') }}</td>
+                                 <td class="fw-bold" style="color:red !important">{{ number_format($r['dif_v'], 2, '.', ',') }}</td>
 
                                  <td>{{ number_format($r['dif_h_vs_v'], 2, '.', ',') }}</td>
                              </tr>
@@ -210,11 +210,11 @@
                                  <td colspan="2" style="background-color: #fff !important; color: #000 !important;"><strong>Total</strong></td>
                                  <td>{{ number_format($this->comparativoTotales['a_h'], 2, '.', ',') }}</td>
                                  <td>{{ number_format($this->comparativoTotales['b_h'], 2, '.', ',') }}</td>
-                                 <td style="color:red !important;font-weight:bold;">{{ number_format($this->comparativoTotales['dif_h'], 2, '.', ',') }}</td>
+                                 <td class="fw-bold" style="color:red !important">{{ number_format($this->comparativoTotales['dif_h'], 2, '.', ',') }}</td>
 
                                  <td>{{ number_format($this->comparativoTotales['a_v'], 2, '.', ',') }}</td>
                                  <td>{{ number_format($this->comparativoTotales['b_v'], 2, '.', ',') }}</td>
-                                 <td style="color:red !important;font-weight:bold;">{{ number_format($this->comparativoTotales['dif_v'], 2, '.', ',') }}</td>
+                                 <td class="fw-bold" style="color:red !important">{{ number_format($this->comparativoTotales['dif_v'], 2, '.', ',') }}</td>
 
                                  <td>{{ number_format($this->comparativoTotales['dif_h_vs_v'], 2, '.', ',') }}</td>
                              </tr>

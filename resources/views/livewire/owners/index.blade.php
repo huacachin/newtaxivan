@@ -50,10 +50,10 @@
                         <h5 class="mb-1">Total de propietarios: <span class="title-modules">{{ $owners->count() + $ownersFree->count() }}</span></h5>
                         <p class="mb-0">
                             @if($status === 'inactive')
-                                <strong>Propietarios cesados:</strong> <strong style="color:red">{{ $owners->count() }}</strong>
+                                <strong>Propietarios cesados:</strong> <strong class="texto-rojo">{{ $owners->count() }}</strong>
                             @else
-                                <strong>Propietarios:</strong> <strong style="color:red">{{ $owners->count() }}</strong> ·
-                                <strong>Libres:</strong> <strong style="color:red">{{ $ownersFree->count() }}</strong>
+                                <strong>Propietarios:</strong> <strong class="texto-rojo">{{ $owners->count() }}</strong> ·
+                                <strong>Libres:</strong> <strong class="texto-rojo">{{ $ownersFree->count() }}</strong>
                             @endif
                         </p>
 
@@ -199,7 +199,7 @@
                                         @hasanyrole('director|gerente|administrador|controlador')
                                         <td class="text-nowrap">
                                             <a href="{{ route('settings.owners.edit', $owner->id) }}" title="Editar">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                             @if($status === 'inactive')
                                                 @hasanyrole('director|gerente|administrador')
@@ -351,7 +351,7 @@
                                     @hasanyrole('director|gerente|administrador|controlador')
                                     <td width="50">
                                         <a href="{{ route('settings.owners.edit', $owner->id) }}">
-                                            <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                            <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                         </a>
                                     </td>
                                         @endhasanyrole

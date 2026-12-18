@@ -79,7 +79,7 @@
                                 </td>
                                 <td data-label="Navegador">{{ $session['agent']['browser'] }}</td>
                                 <td class="font-monospace" data-label="Dirección IP">{{ $session['ip'] ?: '—' }}</td>
-                                <td style="white-space:nowrap;" title="{{ $session['last_activity']->format('d/m/Y H:i:s') }}" data-label="Última actividad">{{ $session['last_activity']->diffForHumans() }}</td>
+                                <td class="linea-unica" title="{{ $session['last_activity']->format('d/m/Y H:i:s') }}" data-label="Última actividad">{{ $session['last_activity']->diffForHumans() }}</td>
                                 <td>@if($session['current'])<span class="badge bg-success">Esta sesión</span>@endif</td>
                             </tr>
                         @empty

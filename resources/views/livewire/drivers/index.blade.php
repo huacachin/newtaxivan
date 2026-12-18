@@ -50,10 +50,10 @@
                         <h5 class="mb-1">Total de conductores: <span class="title-modules">{{ $drivers->count() + $driversFree->count() }}</span></h5>
                         <p class="mb-0">
                             @if($status === 'inactive')
-                                <strong>Conductores cesados:</strong> <strong style="color:red">{{ $drivers->count() }}</strong>
+                                <strong>Conductores cesados:</strong> <strong class="texto-rojo">{{ $drivers->count() }}</strong>
                             @else
-                                <strong>Conductores:</strong> <strong style="color:red">{{ $drivers->count() }}</strong> ·
-                                <strong>Libres:</strong> <strong style="color:red">{{ $driversFree->count() }}</strong>
+                                <strong>Conductores:</strong> <strong class="texto-rojo">{{ $drivers->count() }}</strong> ·
+                                <strong>Libres:</strong> <strong class="texto-rojo">{{ $driversFree->count() }}</strong>
                             @endif
                         </p>
 
@@ -120,21 +120,21 @@
                             @foreach($rowItems as $row)
                                 @if($row['kind'] === 'vehicle')
                                     @php $veh = $row['model']; @endphp
-                                    <article class="list-card" style="background-color:#ffa94d; color:#000;">
+                                    <article class="list-card fondo-naranja texto-negro">
                                         <header class="list-card__head">
                                             <div class="list-card__title-wrap">
                                                 <span class="list-card__index">{{ $loop->iteration }}</span>
-                                                <span class="list-card__title" style="color:#000;">{{ $veh->plate }} — Cod {{ $veh->sort_order }}</span>
+                                                <span class="list-card__title texto-negro">{{ $veh->plate }} — Cod {{ $veh->sort_order }}</span>
                                             </div>
                                             @hasanyrole('director|gerente|administrador|controlador')
-                                                <a href="{{ route('settings.vehicles.edit', $veh->id) }}" class="list-card__edit" aria-label="Asignar conductor" style="color:#000;">
+                                                <a href="{{ route('settings.vehicles.edit', $veh->id) }}" class="list-card__edit texto-negro" aria-label="Asignar conductor">
                                                     <i class="ti ti-edit"></i>
                                                 </a>
                                             @endhasanyrole
                                         </header>
                                         <div class="list-card__chips">
-                                            <span class="list-chip" style="color:#000;">Sin conductor</span>
-                                            @if($veh->condition)<span class="list-chip" style="color:#000;">{{ $veh->condition }}</span>@endif
+                                            <span class="list-chip texto-negro">Sin conductor</span>
+                                            @if($veh->condition)<span class="list-chip texto-negro">{{ $veh->condition }}</span>@endif
                                         </div>
                                     </article>
                                     @continue
@@ -244,8 +244,8 @@
                                         <tr class="row-sin-conductor">
                                             @hasanyrole('director|gerente|administrador|controlador')
                                             <td width="80" class="text-nowrap">
-                                                <a href="{{ route('settings.vehicles.edit', $veh->id) }}" title="Asignar conductor" style="color:#000;">
-                                                    <i class="ti ti-edit f-s-18" style="cursor:pointer"></i>
+                                                <a href="{{ route('settings.vehicles.edit', $veh->id) }}" title="Asignar conductor" class="texto-negro">
+                                                    <i class="ti ti-edit f-s-18 cursor-mano"></i>
                                                 </a>
                                             </td>
                                             @endhasanyrole
@@ -275,7 +275,7 @@
                                         @hasanyrole('director|gerente|administrador|controlador')
                                         <td width="80" class="text-nowrap">
                                             <a href="{{ route('settings.drivers.edit', $driver->id) }}" title="Editar">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                             @if($status === 'inactive')
                                                 @hasanyrole('director|gerente|administrador')
@@ -444,7 +444,7 @@
                                         @hasanyrole('director|gerente|administrador|controlador')
                                         <td width="50">
                                             <a href="{{ route('settings.drivers.edit', $driver->id) }}">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                         </td>
                                         @endhasanyrole

@@ -744,8 +744,7 @@
                                     </div>
                                     <div class="flex-item flex-item-md">
                                         <label class="form-label mb-1">Exonerado (S/)</label>
-                                        <input type="text" class="form-control form-control-sm text-end"
-                                               style="background-color: yellow;"
+                                        <input type="text" class="form-control form-control-sm text-end fondo-amarillo"
                                                value="{{ isset($data['exonerated']) ? number_format((float)$data['exonerated'], 2) : '' }}">
                                     </div>
                                     <div class="flex-item flex-item-md">
@@ -755,8 +754,7 @@
                                     </div>
                                     <div class="flex-item flex-item-lg" style="min-width: 280px;">
                                         <label class="form-label mb-1">Detalle exoneración</label>
-                                        <input type="text" class="form-control form-control-sm"
-                                               style="background-color: yellow;"
+                                        <input type="text" class="form-control form-control-sm fondo-amarillo"
                                                value="{{ $data['detail'] ?? '' }}">
                                     </div>
                                     <div class="flex-item flex-item-md">
@@ -843,8 +841,7 @@
                                     </div>
                                     <div class="flex-item flex-item-md">
                                         <label class="form-label mb-1">Deuda Total (S/)</label>
-                                        <input type="text" class="form-control form-control-sm text-end"
-                                               style="color:red;font-weight:bold;"
+                                        <input type="text" class="form-control form-control-sm text-end texto-rojo fw-bold"
                                                value="{{ isset($data['total']) ? number_format((float)$data['total'], 2) : '' }}">
                                     </div>
                                     <div class="flex-item flex-item-md">

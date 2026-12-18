@@ -87,7 +87,7 @@
                                         <td class="celda-acciones">
                                             @hasanyrole('director')
                                             <a href="{{ route('settings.concepts.edit', $concept->id) }}">
-                                                <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
+                                                <i class="ti ti-edit f-s-18 text-success cursor-mano"></i>
                                             </a>
                                             @endhasanyrole
                                         </td>

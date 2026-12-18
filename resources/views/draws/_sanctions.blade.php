@@ -68,7 +68,7 @@
                             <i class="ti ti-hand-stop"></i> {{ DrawSanction::LABEL }}
                         @endif
                     </td>
-                    <td class="celda-texto" style="white-space: normal;">
+                    <td class="celda-texto linea-libre">
                         @if($sanction->block && $sanction->direct)
                             Suspendida: {{ $sanction->block->periodLabel() }}
                         @elseif($sanction->block)
@@ -77,13 +77,13 @@
                             —
                         @endif
                     </td>
-                    <td class="celda-texto" style="white-space: normal;">
+                    <td class="celda-texto linea-libre">
                         <span class="fw-semibold" style="color: {{ $sanction->direct ? DrawBlock::KIND_COLORS[DrawBlock::KIND_SUSPENSION] : DrawSanction::COLOR }};">{{ $sanction->reason }}</span>
                         @if($url = $sanction->photoUrl())
                             <div><a href="{{ $url }}" target="_blank" rel="noopener" class="dr-photo" title="Ver foto"><img src="{{ $url }}" alt="Foto de la {{ $sanction->direct ? 'sanción' : 'amonestación' }}" loading="lazy"></a></div>
                         @endif
                     </td>
-                    <td style="white-space: normal;">
+                    <td class="linea-libre">
                         @if($sanction->draw_block_id)
                             <span class="badge" style="background: {{ DrawBlock::KIND_COLORS[DrawBlock::KIND_SUSPENSION] }};">Suspendida</span>
                         @elseif(isset($pendingPosition[$sanction->id]))
@@ -98,14 +98,14 @@
                     <td class="dr-date">{{ $block->created_at->format('d/m/Y H:i') }}</td>
                     <td>{{ DrawBlock::userLabel($block->blockedBy) }}</td>
                     <td>{{ $block->kindName() }}</td>
-                    <td class="celda-texto" style="white-space: normal;">
+                    <td class="celda-texto linea-libre">
                         {{ $block->periodLabel() }}
                         @foreach($block->exceptions as $exception)
                             @include('draws._unblocked_day', ['exception' => $exception])
                         @endforeach
                     </td>
                     <td class="fw-semibold celda-texto" style="white-space: normal; color: {{ $block->kindColor() }};">{{ $block->reason }}</td>
-                    <td style="white-space: normal;">
+                    <td class="linea-libre">
                         @if($status === DrawBlock::STATUS_ACTIVE)
                             <span class="badge bg-danger">Vigente</span>
                         @elseif($status === DrawBlock::STATUS_EXPIRED)

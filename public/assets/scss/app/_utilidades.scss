@@ -1,0 +1,162 @@
+// =============================================================================
+// UTILIDADES — lo que antes se escribía en duro en cada pantalla (style="…")
+// =============================================================================
+// Fase 3 del «diseño robusto» (18/12/2026), igual que en prestamoh y con los mismos nombres.
+// Cada pantalla repetía a mano los mismos colores, tamaños de letra y medidas (color:red 25 veces,
+// cursor:pointer 20, el botoncito de 18 px sobre las fotos 11…). Ahora la vista pone una clase y
+// el valor vive AQUÍ, en un solo lugar:
+//
+//     <td class="texto-rojo fw-bold">           antes: style="color:red; font-weight:bold"
+//
+// Cómo se usa
+//   · Color de texto ....... texto-<nombre>     (rojo, blanco, negro, verde-agua)        valor: --texto-<nombre>
+//   · Color de fondo ....... fondo-<nombre>     (amarillo, pizarra, gris-perla…)         valor: --fondo-<nombre>
+//   · Tamaño de letra ...... letra-<px>         (letra-9, letra-11)
+//   · Anchos y altos ....... ancho-<px> · ancho-max-<px> · alto-<px> · alto-min-<px> · alto-max-<px>
+//   · Renglón .............. linea-unica (no parte el texto) · linea-libre (lo deja partir)
+//   · Otros ................ cursor-mano · opacidad-60 · mover-esquina · arriba-menos-8 · derecha-menos-12
+//   Para lo demás se usan las utilidades de Bootstrap que ya hacen lo mismo: text-center, fw-bold,
+//   fw-semibold, lh-1, p-0, mw-100, w-100, position-relative, position-absolute, overflow-x-auto, pe-none…
+//
+// Para cambiar un color en TODO el sistema se cambia su variable aquí abajo (no las vistas).
+// Si hace falta un valor nuevo: se agrega a la lista que corresponda; no se vuelve a escribir style="…".
+// La prueba tests/Feature/EstilosEnDuroTest.php lee este archivo: avisa si una pantalla escribe en
+// línea algo que ya tiene clase, o si usa una clase de estas familias que aquí no existe.
+//
+// Por qué :where() + !important
+//   Una clase tiene que mandar igual que mandaba el estilo en línea: por encima de las reglas normales
+//   del tema (de ahí el !important, como las utilidades de Bootstrap) pero SIN ganarle a ninguna otra
+//   regla !important (de ahí :where(), que no suma peso). Así el cambio no altera lo que se ve.
+//
+// Se queda en línea a propósito: `display` (lo cambian jQuery y Alpine), los estilos que arma PHP
+// ({{ $avatarStyle($plate) }}), los que ya llevaban !important (reportes de caja), las variables por
+// pieza (--celda-texto-min, --fit-ch) y los valores de uso único.
+// Vale también en papel: nada de esto va dentro de @media screen.
+// =============================================================================
+
+:root {
+    // Texto
+    --texto-rojo: #ff0000;
+    --texto-blanco: #ffffff;
+    --texto-negro: #000000;
+    --texto-verde-agua: #3e9281;
+
+    // Fondo
+    --fondo-amarillo: #ffff00;
+    --fondo-pizarra: #475569;
+    --fondo-gris-perla: #d0cece;
+    --fondo-rojo-alerta: #dc3545;
+    --fondo-naranja: #ffa94d;
+}
+
+// --- Color de texto ---------------------------------------------------------
+$textos: rojo, blanco, negro, verde-agua;
+@each $nombre in $textos {
+    :where(.texto-#{$nombre}) { color: var(--texto-#{$nombre}) !important; }
+}
+// El color del elemento que lo contiene (enlaces que no deben verse azules).
+:where(.texto-heredado) { color: inherit !important; }
+
+// --- Color de fondo ---------------------------------------------------------
+$fondos: amarillo, pizarra, gris-perla, rojo-alerta, naranja;
+@each $nombre in $fondos {
+    :where(.fondo-#{$nombre}) { background-color: var(--fondo-#{$nombre}) !important; }
+}
+
+// --- Tamaño de letra (px) ----------------------------------------------------
+$letras: (
+    '9': 9px,
+    '11': 11px,
+);
+@each $sufijo, $valor in $letras {
+    :where(.letra-#{$sufijo}) { font-size: $valor !important; }
+}
+
+// --- Ancho: px y por ciento (sufijo p) ---------------------------------------
+$anchos: (
+    '18': 18px,
+);
+@each $sufijo, $valor in $anchos {
+    :where(.ancho-#{$sufijo}) { width: $valor !important; }
+}
+
+// --- Ancho máximo ------------------------------------------------------------
+$ancho_maxs: (
+    '110': 110px,
+);
+@each $sufijo, $valor in $ancho_maxs {
+    :where(.ancho-max-#{$sufijo}) { max-width: $valor !important; }
+}
+
+// --- Alto --------------------------------------------------------------------
+$altos: (
+    '18': 18px,
+);
+@each $sufijo, $valor in $altos {
+    :where(.alto-#{$sufijo}) { height: $valor !important; }
+}
+
+// --- Alto mínimo (botones que se tocan con el dedo) --------------------------
+$alto_mins: (
+    '44': 44px,
+);
+@each $sufijo, $valor in $alto_mins {
+    :where(.alto-min-#{$sufijo}) { min-height: $valor !important; }
+}
+
+// --- Alto máximo (cajas con desplazamiento) ----------------------------------
+$alto_maxs: (
+    '220': 220px,
+);
+@each $sufijo, $valor in $alto_maxs {
+    :where(.alto-max-#{$sufijo}) { max-height: $valor !important; }
+}
+
+// --- Opacidad (por ciento) ---------------------------------------------------
+$opacidads: (
+    '60': .6,
+);
+@each $sufijo, $valor in $opacidads {
+    :where(.opacidad-#{$sufijo}) { opacity: $valor !important; }
+}
+
+// --- Cursor ------------------------------------------------------------------
+$cursors: (
+    'mano': pointer,
+);
+@each $sufijo, $valor in $cursors {
+    :where(.cursor-#{$sufijo}) { cursor: $valor !important; }
+}
+
+// --- Renglón: el texto en una sola línea o libre -----------------------------
+$lineas: (
+    'unica': nowrap,
+    'libre': normal,
+);
+@each $sufijo, $valor in $lineas {
+    :where(.linea-#{$sufijo}) { white-space: $valor !important; }
+}
+
+// --- Desplazado: el botoncito montado en la esquina de una foto --------------
+$movers: (
+    'esquina': translate(6px, -6px),
+);
+@each $sufijo, $valor in $movers {
+    :where(.mover-#{$sufijo}) { transform: $valor !important; }
+}
+
+// --- Posición desde arriba (elementos montados sobre otro) -------------------
+$arribas: (
+    'menos-8': -8px,
+);
+@each $sufijo, $valor in $arribas {
+    :where(.arriba-#{$sufijo}) { top: $valor !important; }
+}
+
+// --- Posición desde la derecha (elementos montados sobre otro) ---------------
+$derechas: (
+    'menos-12': -12px,
+);
+@each $sufijo, $valor in $derechas {
+    :where(.derecha-#{$sufijo}) { right: $valor !important; }
+}

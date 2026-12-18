@@ -117,7 +117,7 @@
                     </div>
 
                     <div class="ds-step">1. ¿Qué placas? <span class="text-muted fw-normal small" x-show="picked.length" x-text="'(' + picked.length + ' marcadas)'"></span></div>
-                    <input type="search" class="form-control ds-input mb-2" style="min-height: 44px;" placeholder="Buscar placa, COD o conductor" x-model="q">
+                    <input type="search" class="form-control ds-input mb-2 alto-min-44" placeholder="Buscar placa, COD o conductor" x-model="q">
                     <div class="bg-white rounded-3 border ds-list">
                         @foreach($sanctionable as $vehicle)
                             <label class="ds-pick" wire:key="sanction-pick-{{ $vehicle->id }}"

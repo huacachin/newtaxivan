@@ -69,8 +69,8 @@
                          partido de celdas de antes (que ya no existe) y la hacía desplazarse aun a 1920 px.
                          Las celdas van en una línea; la tabla mide lo que su contenido y se desplaza en su
                          caja solo si no cabe. Controlador y sede van con rowspan: sin columna fija. --}}
-                    <div class="table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table class="table table-bordered table-striped table-hover" style="white-space:nowrap">
+                    <div class="table-responsive overflow-x-auto mw-100" style="-webkit-overflow-scrolling:touch">
+                        <table class="table table-bordered table-striped table-hover linea-unica">
                             <thead class="bg-primary">
                             <tr>
                                 <th>CONTROL.</th>

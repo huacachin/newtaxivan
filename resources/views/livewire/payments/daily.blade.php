@@ -35,7 +35,7 @@
         {{-- Tabla --}}
         <div class="col-12">
             <div class="card shadow-sm">
-                <div class="card-body" style="overflow-x:auto">
+                <div class="card-body overflow-x-auto">
                     {{-- Barra de filtros común (components/filtros) --}}
                     <x-filtros class="mb-2">
                         <x-filtros.campo etiqueta="Año" tipo="corto" para="pagos-diario-anio">
@@ -86,8 +86,8 @@
                          partido de celdas de antes (que ya no existe) y la hacía desplazarse aun a 1920 px.
                          Las celdas van en una línea; la tabla mide lo que su contenido y se desplaza en su
                          caja. La placa queda fija al desplazar (celda-placa-fija, en el parcial del módulo). --}}
-                    <div class="table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table id="mitabla" class="table table-bordered table-hover" style="white-space:nowrap">
+                    <div class="table-responsive overflow-x-auto mw-100" style="-webkit-overflow-scrolling:touch">
+                        <table id="mitabla" class="table table-bordered table-hover linea-unica">
                             <thead class="bg-primary text-white">
                             {{-- Fila 1 de encabezados (agrupadores) --}}
                             <tr>
@@ -144,18 +144,18 @@
                                     }
                                 @endphp
                                 <tr>
-                                    <td style="background:#D0CECE">{{ $i }}</td>
-                                    <td class="celda-placa-fija" style="background:#D0CECE">
+                                    <td class="fondo-gris-perla">{{ $i }}</td>
+                                    <td class="celda-placa-fija fondo-gris-perla">
                                         @if($isLegacy)
-                                            <span style="color:red;font-weight:bold;" data-bs-toggle="tooltip" data-bs-placement="top" title="Cesado">{{ $r['plate'] }}</span>
+                                            <span class="texto-rojo fw-bold" data-bs-toggle="tooltip" data-bs-placement="top" title="Cesado">{{ $r['plate'] }}</span>
                                         @else
                                             {{ $r['plate'] }}
                                             @if(! empty($r['retired']))
-                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
+                                                <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
                                             @endif
                                         @endif
                                     </td>
-                                    <td style="background:#D0CECE">
+                                    <td class="fondo-gris-perla">
                                         <span class="{{ $condClass }}">{{ $cond ?: '-' }}</span>
                                     </td>
 
@@ -167,23 +167,23 @@
                                         @endphp
                                         <td class="{{ $isSunday ? 'cell-sunday' : ($val > 0 ? 'cell-paid' : 'cell-zero') }} text-end">
                                             @if(!$isSunday && $val > 0)
-                                                <a href="{{ route('payments.index', ['q' => $r['plate'], 'filter' => '1', 'from' => $dateStr, 'to' => $dateStr]) }}" target="_blank" style="color:white">{{ number_format($val, 2) }}</a>
+                                                <a href="{{ route('payments.index', ['q' => $r['plate'], 'filter' => '1', 'from' => $dateStr, 'to' => $dateStr]) }}" target="_blank" class="texto-blanco">{{ number_format($val, 2) }}</a>
                                             @endif
                                         </td>
                                     @endforeach
 
                                     {{-- TOTAL PAGOS --}}
-                                    <td style="background:#D0CECE">{{ number_format($r['days_paid']) }}</td>
-                                    <td style="background:#D0CECE">{{ number_format($r['total'], 2) }}</td>
+                                    <td class="fondo-gris-perla">{{ number_format($r['days_paid']) }}</td>
+                                    <td class="fondo-gris-perla">{{ number_format($r['total'], 2) }}</td>
 
                                     @if($mode === 'Pago')
                                         {{-- TOTAL DEUDA --}}
-                                        <td style="background:#D0CECE">{{ number_format($r['debt_days']) }}</td>
-                                        <td style="background:#D0CECE">{{ number_format($r['debt_amount'], 2) }}</td>
+                                        <td class="fondo-gris-perla">{{ number_format($r['debt_days']) }}</td>
+                                        <td class="fondo-gris-perla">{{ number_format($r['debt_amount'], 2) }}</td>
 
                                         {{-- TOTAL D. REAL --}}
-                                        <td style="background:#D0CECE">{{ number_format($r['real_debt_days']) }}</td>
-                                        <td style="background:#D0CECE">{{ number_format($r['real_debt_amount'], 2) }}</td>
+                                        <td class="fondo-gris-perla">{{ number_format($r['real_debt_days']) }}</td>
+                                        <td class="fondo-gris-perla">{{ number_format($r['real_debt_amount'], 2) }}</td>
                                     @endif
                                 </tr>
                             @empty

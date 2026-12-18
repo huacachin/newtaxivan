@@ -348,7 +348,7 @@
                     @endif
                     @include('draws._kind_legend')
                     @if($blocks->isNotEmpty())
-                        <input type="search" class="form-control mb-2" style="font-size: 16px; min-height: 44px; border-radius: 12px;"
+                        <input type="search" class="form-control mb-2 alto-min-44" style="font-size: 16px; border-radius: 12px"
                                placeholder="Buscar placa, COD o conductor" x-model="q">
                         <div class="dm-empty" x-show="! anyHit()" x-cloak>Ninguna placa bloqueada coincide con «<span x-text="q.trim()"></span>».</div>
                     @endif
@@ -408,7 +408,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
-                        <input type="search" class="form-control mb-2" style="font-size: 16px; min-height: 44px; border-radius: 12px;" placeholder="Buscar placa o conductor" x-model="q">
+                        <input type="search" class="form-control mb-2 alto-min-44" style="font-size: 16px; border-radius: 12px" placeholder="Buscar placa o conductor" x-model="q">
                         <div class="bg-white rounded-3 border">
                             @foreach($blockable as $vehicle)
                                 <label class="dm-pick" data-pick="{{ $vehicle->id }}" data-plate="{{ $vehicle->plate }}" wire:key="pick-{{ $vehicle->id }}"

@@ -69,7 +69,7 @@
                       <div class="d-flex justify-content-end flex-wrap gap-2 py-1">
                           <span class="chip">Exonerado: S/ {{ number_format($sumExonerated,2) }}</span>
                           <span class="chip">Amortizado: S/ {{ number_format($sumAmortized,2) }}</span>
-                          <span class="chip" style="color:red;font-weight:bold;">Pendiente: S/ {{ number_format($pending,2) }}</span>
+                          <span class="chip texto-rojo fw-bold">Pendiente: S/ {{ number_format($pending,2) }}</span>
                       </div>
                   </div>
               </div>
@@ -111,8 +111,7 @@
                           {{-- Deuda Total --}}
                           <div class="flex-item flex-item-fit" style="--fit-ch: 10">
                               <label class="form-label mb-1">Deuda Total (S/)</label>
-                              <input type="text" class="form-control form-control-sm text-end input-readonly"
-                                     style="color:red;font-weight:bold;"
+                              <input type="text" class="form-control form-control-sm text-end input-readonly texto-rojo fw-bold"
                                      value="{{ number_format($total,2) }}" readonly>
                           </div>
 
@@ -165,8 +164,7 @@
                               <label class="form-label mb-1">Detalle exoneración</label>
                               <input type="text"
                                      name="debt_exonerate_detail"
-                                     class="form-control form-control-sm @error('detailInput') is-invalid @enderror"
-                                     style="background-color: yellow;"
+                                     class="form-control form-control-sm @error('detailInput') is-invalid @enderror fondo-amarillo"
                                      list="detail-exoneration-suggestions"
                                      data-search-history="monthly_debt_detail"
                                      autocomplete="off"
@@ -216,8 +214,8 @@
                                                        onclick="window.open(this.src, '_blank')">
                                                   <button type="button"
                                                           wire:click="removeImage({{ $idx }})"
-                                                          class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center"
-                                                          style="width:16px;height:16px;font-size:10px;line-height:1;padding:0;transform:translate(4px,-4px);">&times;</button>
+                                                          class="position-absolute top-0 end-0 border-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center lh-1 p-0"
+                                                          style="width:16px; height:16px; font-size:10px; transform:translate(4px,-4px)">&times;</button>
                                               </div>
                                           @endif
                                       @endforeach
@@ -301,7 +299,7 @@
                                 <li class="d-flex justify-content-end pt-1">
                                     <span x-data="{ urls: {{ json_encode(collect($row['images'])->pluck('url')->values()) }} }"
                                           x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })"
-                                          class="btn btn-sm btn-outline-dark" style="cursor:pointer;">
+                                          class="btn btn-sm btn-outline-dark cursor-mano">
                                         <i class="fa-solid fa-camera"></i>
                                         Ver imágenes
                                         @if(count($row['images']) > 1)
@@ -355,11 +353,11 @@
                             <td>
                                 @if(!empty($row['images']))
                                     <span x-data="{ urls: {{ json_encode(collect($row['images'])->pluck('url')->values()) }} }"
-                                          style="cursor:pointer;position:relative;display:inline-block;"
+                                          class="cursor-mano position-relative" style="display:inline-block"
                                           x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })">
                                         <i class="fa-solid fa-camera f-s-18 text-dark"></i>
                                         @if(count($row['images']) > 1)
-                                            <span class="badge bg-primary" style="position:absolute;top:-8px;right:-12px;font-size:9px;">{{ count($row['images']) }}</span>
+                                            <span class="badge bg-primary position-absolute arriba-menos-8 derecha-menos-12 letra-9">{{ count($row['images']) }}</span>
                                         @endif
                                     </span>
                                 @else

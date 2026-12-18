@@ -121,11 +121,11 @@
                                     <td>{{ $r['order'] ?: '-' }}</td>
                                     <td class="green_modules celda-placa-fija">
                                         @if($vid < 0)
-                                            <strong style="color:red;" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
+                                            <strong class="texto-rojo" data-bs-toggle="tooltip" title="Cesado">{{ $r['plate'] }}</strong>
                                         @else
                                             @if(! empty($r['retired']))
                                                 <a href="{{ route('settings.vehicles.index', ['search' => $r['plate'], 'filter' => 'plate', 'status' => 'inactive']) }}" target="_blank">{{ $r['plate'] }}</a>
-                                                <span class="badge" style="background:#475569;color:#fff;font-weight:600" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
+                                                <span class="badge fondo-pizarra texto-blanco fw-semibold" title="Dada de baja: se muestran sus pagos del mes y su deuda cuenta solo hasta la baja">{{ $r['retired'] }}</span>
                                             @else
                                                 <a href="{{ route('settings.vehicles.index', ['search' => $r['plate'], 'filter' => 'plate']) }}" target="_blank">{{ $r['plate'] }}</a>
                                             @endif
