@@ -61,61 +61,13 @@
 
 
                 <div class="card-body">
-                    {{-- ===== Fila 1: radios de filtro ===== --}}
-
-
-                    {{-- ===== Fila 2: Buscar + Fechas + Sucursal + Tipo + Aplicar ===== --}}
-                    <div class="row g-2 align-items-end flex-wrap mb-2">
-
-                        <div class="col-auto">
-                            <div class="row g-2 mb-2">
-                                <div class="col-12">
-                                    <div class="d-flex flex-wrap align-items-center f-s-11">
-                                        <span class="small text-muted">Buscar:</span>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilterPay"
-                                                   id="rbPlatePay"
-                                                   value="1"
-                                                   wire:model="filter">
-                                            <label class="form-check-label " for="rbPlatePay">Placa</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilterPay"
-                                                   id="rbUserPay"
-                                                   value="2"
-                                                   wire:model="filter">
-                                            <label class="form-check-label" for="rbUserPay">Usuario</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input  mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilterPay"
-                                                   id="rbSeriePay"
-                                                   value="3"
-                                                   wire:model="filter">
-                                            <label class="form-check-label" for="rbSeriePay">Serie</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input mg-e-4"
-                                                   type="radio"
-                                                   name="rbFilterPay"
-                                                   id="rbMixedPay"
-                                                   value=""
-                                                   wire:model="filter">
-                                            <label class="form-check-label" for="rbMixedPay">Todos</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. «Buscar por» son pastillas:
+                         el wire:model="filter" de siempre pasa a cada una (Placa 1, Usuario 2, Serie 3,
+                         Todos vacío). --}}
+                    <x-filtros class="mb-2">
+                        <x-filtros.buscar-por :opciones="['1' => 'Placa', '2' => 'Usuario', '3' => 'Serie', '' => 'Todos']"
+                                              wire:model="filter" id="pagos-buscar-por">
                             {{-- Historial propio (datalist/localStorage via data-search-history en custom.js),
                                  igual que los buscadores de ingresos, egresos y salidas: Chrome clasifica estos
                                  campos como caja de busqueda y no guarda su historial de autofill. --}}
@@ -134,21 +86,21 @@
                                    aria-label="Buscar"
                                    wire:model="search">
                             <datalist id="payments_search_hist" wire:ignore></datalist>
-                        </div>
+                        </x-filtros.buscar-por>
 
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Fecha Inicio</label>
-                            <input type="text" id="date_start" class="form-control form-control-sm" wire:model.defer="ui_date_start">
-                        </div>
+                        {{-- Fecha Inicio → Fecha Fin (los id los usa el calendario de abajo) --}}
+                        <x-filtros.rango para="date_start">
+                            <x-slot:desde>
+                                <input type="text" id="date_start" class="form-control form-control-sm" wire:model.defer="ui_date_start" aria-label="Desde">
+                            </x-slot:desde>
+                            <x-slot:hasta>
+                                <input type="text" id="date_end" class="form-control form-control-sm" wire:model.defer="ui_date_end" aria-label="Hasta">
+                            </x-slot:hasta>
+                        </x-filtros.rango>
 
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Fecha Fin</label>
-                            <input type="text" id="date_end" class="form-control form-control-sm" wire:model.defer="ui_date_end">
-                        </div>
-
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Sucursal</label>
-                            <select class="form-select form-select-sm"
+                        <x-filtros.campo etiqueta="Sucursal" tipo="medio" para="pagos-sucursal">
+                            <select id="pagos-sucursal"
+                                    class="form-select form-select-sm"
                                     wire:model="headquarter_id"
                                     aria-label="Selecciona sucursal"
                                     wire:key="hq-select">
@@ -157,11 +109,11 @@
                                     <option value="{{ $h->id }}">{{ $h->name }}</option>
                                 @endforeach
                             </select>
-                        </div>
+                        </x-filtros.campo>
 
-                        <div class="col-auto">
-                            <label class="form-label mb-1">Tipo</label>
-                            <select class="form-select form-select-sm"
+                        <x-filtros.campo etiqueta="Tipo" tipo="corto" para="pagos-tipo">
+                            <select id="pagos-tipo"
+                                    class="form-select form-select-sm"
                                     wire:model="type"
                                     aria-label="Selecciona tipo">
                                 <option value="">Todos</option>
@@ -169,44 +121,21 @@
                                 <option value="DEUDA">Deuda</option>
                                 <option value="RETRASO">Retraso</option>
                             </select>
-                        </div>
+                        </x-filtros.campo>
 
-                    </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="applyDate" wire:target="applyDate" />
+                        </x-filtros.acciones>
 
-                    {{-- ===== Acciones (tal cual las tenías) ===== --}}
-                    <div class="row g-2 my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap gap-2">
-                                <button class="btn btn-sm btn-search"
-                                        wire:click="applyDate"
-                                       
-                                        wire:target="applyDate">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-                                <a class="btn btn-sm btn-success" href="{{ route('payments.add') }}" target="_blank">
-                                    <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                </a>
-                                <a href="{{ route('payments.daily') }}" class="btn btn-sm btn-primary" target="_blank">
-                                    <i class="ti ti-report-analytics f-s-12"></i> Diario
-                                </a>
-                                <a href="{{ route('payments.monthly') }}" class="btn btn-sm btn-primary" target="_blank">
-                                    <i class="ti ti-report-analytics f-s-12"></i> Mensual
-                                </a>
-                                <a href="{{ route('payments.stats') }}" class="btn btn-sm btn-primary" target="_blank">
-                                    <i class="ti ti-report-analytics f-s-12"></i> Estadis.
-                                </a>
-
-                                <button class="btn btn-sm btn-export" wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i>
-                                </button>
-
-
-                                <button class="btn btn-sm btn-primary" id="down">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton accion="nuevo" :href="route('payments.add')" target="_blank" />
+                            <x-boton color="secondary" icono="report-analytics" :href="route('payments.daily')" target="_blank">Diario</x-boton>
+                            <x-boton color="secondary" icono="report-analytics" :href="route('payments.monthly')" target="_blank">Mensual</x-boton>
+                            <x-boton color="secondary" icono="report-analytics" :href="route('payments.stats')" target="_blank">Estadis.</x-boton>
+                            <x-boton accion="excel" wire:click="export" solo-icono />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
                     {{-- ════════ MOBILE: cards de pagos ════════ --}}
                     <div class="d-md-none list-cards">
                         @forelse($payments as $p)
