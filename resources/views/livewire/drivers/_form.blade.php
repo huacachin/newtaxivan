@@ -41,19 +41,19 @@
 
 <div class="row g-3">
     @php $docLocked = $isEdit && !auth()->user()?->hasRole('director'); @endphp
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label {{ $docLocked ? 'text-muted' : '' }}">N° Documento</label>
         <input type="text" class="form-control form-control-sm" placeholder="DNI" wire:model="document_number" @if(!($highlightExpiration ?? false) && !$isEdit) wire:change="checkDocumentNumber" @endif autocomplete="off" @if($docLocked) disabled @endif>
         @error('document_number') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-4">
         <label for="drv_name" class="form-label">Nombres</label>
         <input id="drv_name" type="text" class="form-control form-control-sm" placeholder="Nombres y apellidos" wire:model="name" autocomplete="off">
         @error('name') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label {{ $highlightExpiration && $this->documentExpirationExpired ? 'label-expired' : '' }}">
             Doc F.Vencimiento
         </label>
@@ -64,13 +64,13 @@
     </div>
 
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Fecha Nacimiento</label>
         <input id="birthdate" type="text" class="form-control form-control-sm" wire:model="birthdate" autocomplete="off">
         @error('birthdate') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label d-flex align-items-center gap-1">
             Edad
             <span class="age-badge-label">Años</span>
@@ -83,12 +83,12 @@
         </div>
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Email</label>
         <input type="email" class="form-control form-control-sm" placeholder="correo@dominio.com" wire:model="email" autocomplete="off">
         @error('email') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Distrito</label>
         <select class="form-select form-select-sm" wire:model="district">
             <option value="">Seleccionar</option><option value="Ancon">Ancon</option><option value="Ate">Ate</option><option value="Barranco">Barranco</option><option value="Breña">Breña</option><option value="Carabayllo">Carabayllo</option><option value="Chaclacayo">Chaclacayo</option><option value="Chorrillos">Chorrillos</option><option value="Cieneguilla">Cieneguilla</option><option value="Comas">Comas</option><option value="El Agustino">El Agustino</option><option value="Independencia">Independencia</option><option value="Jesus Maria">Jesus Maria</option><option value="La Molina">La Molina</option><option value="La Victoria">La Victoria</option><option value="Lima">Lima</option><option value="Lince">Lince</option><option value="Los Olivos">Los Olivos</option><option value="Lurigancho">Lurigancho</option><option value="Lurin">Lurin</option><option value="Magdalena del Mar">Magdalena del Mar</option><option value="Magdalena Vieja">Magdalena Vieja</option><option value="Miraflores">Miraflores</option><option value="Pachacamac">Pachacamac</option><option value="Pucusana">Pucusana</option><option value="Puente Piedra">Puente Piedra</option><option value="Punta Hermosa">Punta Hermosa</option><option value="Punta Negra">Punta Negra</option><option value="Rimac">Rimac</option><option value="San Bartolo">San Bartolo</option><option value="San Borja">San Borja</option><option value="San Isidro">San Isidro</option><option value="San Juan de Lurigancho">San Juan de Lurigancho</option><option value="San Juan de Miraflores">San Juan de Miraflores</option><option value="San Luis">San Luis</option><option value="San Martin de Porres">San Martin de Porres</option><option value="San Miguel">San Miguel</option><option value="Santa Anita">Santa Anita</option><option value="Santa Maria del Mar">Santa Maria del Mar</option><option value="Santa Rosa">Santa Rosa</option><option value="Santiago de Surco">Santiago de Surco</option><option value="Surquillo">Surquillo</option><option value="Villa el Salvador">Villa el Salvador</option><option value="Villa Maria del Triunfo">Villa Maria del Triunfo</option>
@@ -96,13 +96,13 @@
         @error('district') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-4">
         <label class="form-label">Dirección</label>
         <input type="text" class="form-control form-control-sm" placeholder="Dirección" wire:model="address">
         @error('address') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Teléfono</label>
         <input type="text" class="form-control form-control-sm" placeholder="Teléfono" wire:model="phone" inputmode="tel" autocomplete="off">
         @error('phone') <span class="title-modules">{{ $message }}</span> @enderror
@@ -110,19 +110,19 @@
 
 
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Licencia</label>
         <input type="text" class="form-control form-control-sm" placeholder="N° licencia" wire:model="license">
         @error('license') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Fecha Expedición</label>
         <input type="text" id="license_issue_date" class="form-control form-control-sm" wire:model="license_issue_date">
         @error('license_issue_date') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label {{ $highlightExpiration && $this->licenseRevalidationExpired ? 'label-expired' : '' }}">
             Fecha Revalidación
         </label>
@@ -133,13 +133,13 @@
     </div>
 
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Clase</label>
         <input type="text" class="form-control form-control-sm" placeholder="Clase" wire:model="class">
         @error('class') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Categoría</label>
         <select class="form-select form-select-sm" wire:model="category">
             <option value="">Seleccionar</option>
@@ -153,25 +153,25 @@
         @error('category') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Puntos Acumulados</label>
         <input type="number" step="1" min="0" max="100" class="form-control form-control-sm" placeholder="0–100" wire:model="score" inputmode="numeric">
         @error('score') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">F.Inicio Contrato</label>
         <input type="text" id="contract_start" class="form-control form-control-sm" wire:model="contract_start">
         @error('contract_start') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">F.Fin Contrato</label>
         <input type="text" id="contract_end" class="form-control form-control-sm" wire:model="contract_end">
         @error('contract_end') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Condición</label>
         <select class="form-select form-select-sm" wire:model="condition">
             <option value="">Seleccionar</option>
@@ -183,13 +183,13 @@
 
     <div class="col-12"><div class="app-divider-v justify-content-center"><p>CREDENCIAL</p></div></div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Fecha Expedición</label>
         <input type="text" id="credential" class="form-control form-control-sm" wire:model="credential">
         @error('credential') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label {{ $highlightExpiration && $this->credentialExpirationExpired ? 'label-expired' : '' }}">
             Fecha Vencimiento
         </label>
@@ -200,7 +200,7 @@
     </div>
 
 
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-4">
         <label class="form-label">Municipalidad</label>
         <select class="form-select form-select-sm" wire:model="credential_municipality">
             <option value="">Seleccionar</option>
@@ -212,13 +212,13 @@
 
     <div class="col-12"><div class="app-divider-v justify-content-center"><p>CARTILLA INFORMATIVA</p></div></div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label">Fecha Expedición</label>
         <input type="text" id="cartilla_informativa" class="form-control form-control-sm" wire:model="cartilla_informativa">
         @error('cartilla_informativa') <span class="title-modules">{{ $message }}</span> @enderror
     </div>
 
-    <div class="col-auto">
+    <div class="col-12 col-md-6 col-lg-auto">
         <label class="form-label {{ $highlightExpiration && $this->cartillaInformativaExpirationExpired ? 'label-expired' : '' }}">
             Fecha Vencimiento
         </label>
@@ -229,7 +229,7 @@
     </div>
 
 
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-4">
         <label class="form-label">Municipalidad</label>
         <select class="form-select form-select-sm" wire:model="cartilla_informativa_municipality">
             <option value="">Seleccionar</option>
