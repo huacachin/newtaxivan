@@ -45,124 +45,58 @@
         <div class="card">
 
             <div class="card-body">
-                <div class="row my-2 g-2">
-                    {{-- Fila 1: Inputs --}}
-                    <div class="col-12">
-                        <div class="d-flex flex-wrap align-items-end gap-2 py-1">
+                {{-- GET nativo + historial propio (datalist/localStorage via data-search-history en custom.js):
+                     Chrome clasifica estos campos como caja de busqueda y no guarda su historial de autofill.
+                     El formulario queda fuera de la barra y la caja se le asocia con form="egresos-busqueda":
+                     dentro de la barra la caja tiene que ser hija directa de la pieza (lupa y ✕), y Enter
+                     sigue enviando solo la búsqueda (con las fechas ahí dentro ya no se enviaría). --}}
+                <form id="egresos-busqueda" method="GET" action="{{ route('cash.expenses') }}" autocomplete="on">
+                    <input type="hidden" name="filterType" value="{{ $filterType }}">
+                    <input type="hidden" name="date_start" value="{{ $ui_date_start }}">
+                    <input type="hidden" name="date_end" value="{{ $ui_date_end }}">
+                </form>
 
-                            <!-- Buscar -->
-                            <div class="flex-shrink-0">
-                                <div class="row g-2 mb-2">
-                                    <div class="col-12 f-s-11">
-                                        <div class="d-flex flex-wrap align-items-center gap-3">
-                                            <span class="small text-muted">Buscar:</span>
+                {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                     colores salen de public/assets/scss/app/_piezas.scss. --}}
+                <x-filtros class="my-2">
+                    <x-filtros.buscar-por id="egresos-buscar-por" wire:model.live="filterType"
+                                          :opciones="[1 => 'A', 2 => 'Motivo', 3 => 'Usuario', 4 => 'Respons.']">
+                        <input
+                            type="search"
+                            form="egresos-busqueda"
+                            name="expense_search"
+                            autocomplete="on"
+                            list="expense_search_hist"
+                            data-search-history="expense_search"
+                            class="form-control form-control-sm"
+                            placeholder="Buscar..."
+                            aria-label="Buscar"
+                            value="{{ $search }}"
+                            wire:model="search">
+                        <datalist id="expense_search_hist" wire:ignore></datalist>
+                    </x-filtros.buscar-por>
 
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input mg-e-4"
-                                                       type="radio"
-                                                       name="rbFilter"
-                                                       id="rbA"
-                                                       value="1"
-                                                       wire:model.live="filterType">
-                                                <label class="form-check-label" for="rbA">A</label>
-                                            </div>
+                    <x-filtros.rango para="date_start">
+                        <x-slot:desde>
+                            <input type="text" id="date_start" class="form-control form-control-sm" aria-label="Desde" wire:ignore wire:model="ui_date_start">
+                        </x-slot:desde>
+                        <x-slot:hasta>
+                            <input type="text" id="date_end" class="form-control form-control-sm" aria-label="Hasta" wire:ignore wire:model="ui_date_end">
+                        </x-slot:hasta>
+                    </x-filtros.rango>
 
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input mg-e-4"
-                                                       type="radio"
-                                                       name="rbFilter"
-                                                       id="rbMotive"
-                                                       value="2"
-                                                       wire:model.live="filterType">
-                                                <label class="form-check-label" for="rbMotive">Motivo</label>
-                                            </div>
+                    <x-filtros.acciones>
+                        <x-boton accion="buscar" wire:click="applyDate" />
+                    </x-filtros.acciones>
 
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input mg-e-4"
-                                                       type="radio"
-                                                       name="rbFilter"
-                                                       id="rbUser"
-                                                       value="3"
-                                                       wire:model.live="filterType">
-                                                <label class="form-check-label" for="rbUser">Usuario</label>
-                                            </div>
-
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input mg-e-4"
-                                                       type="radio"
-                                                       name="rbFilter"
-                                                       id="rbRespons"
-                                                       value="4"
-                                                       wire:model.live="filterType">
-                                                <label class="form-check-label" for="rbRespons">Respons.</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {{-- GET nativo + historial propio (datalist/localStorage via data-search-history en custom.js):
-                                     Chrome clasifica estos campos como caja de busqueda y no guarda su historial de autofill. --}}
-                                <form method="GET" action="{{ route('cash.expenses') }}" autocomplete="on">
-                                    <input type="hidden" name="filterType" value="{{ $filterType }}">
-                                    <input type="hidden" name="date_start" value="{{ $ui_date_start }}">
-                                    <input type="hidden" name="date_end" value="{{ $ui_date_end }}">
-                                    <input
-                                        type="search"
-                                        name="expense_search"
-                                        autocomplete="on"
-                                        list="expense_search_hist"
-                                        data-search-history="expense_search"
-                                        class="form-control form-control-sm"
-                                        placeholder="Buscar..."
-                                        aria-label="Buscar"
-                                        value="{{ $search }}"
-                                        wire:model="search">
-                                    <datalist id="expense_search_hist" wire:ignore></datalist>
-                                </form>
-                            </div>
-
-                            <!-- Fecha Inicio -->
-                            <div class="flex-shrink-0" >
-                                <label class="form-label mb-1">Fecha Inicio</label>
-                                <input type="text" id="date_start" class="form-control form-control-sm" wire:ignore wire:model="ui_date_start">
-                            </div>
-
-                            <!-- Fecha Fin -->
-                            <div class="flex-shrink-0">
-                                <label class="form-label mb-1">Fecha Fin</label>
-                                <input type="text" id="date_end"  class="form-control form-control-sm" wire:ignore wire:model="ui_date_end">
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {{-- Fila 2: Botones --}}
-                    <div class="col-12">
-                        <div class="d-flex flex-wrap gap-2 justify-content-start py-1">
-
-                            <button class="btn btn-sm btn-search flex-shrink-0" wire:click="applyDate">
-                                <i class="ti ti-search f-s-12"></i> Buscar
-                            </button>
-
-                            <a href="{{ route('cash.expenses.create') }}"
-                               class="btn btn-sm btn-success flex-shrink-0">
-                                <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                            </a>
-
-                            <button class="btn btn-sm btn-export flex-shrink-0" wire:click="export">
-                                <i class="ti ti-file-analytics f-s-12"></i> Excel
-                            </button>
-
-
-
-                            <button id="down" type="button" class="btn btn-sm btn-primary flex-shrink-0">
-                                <i class="fa-solid fa-angle-down"></i>
-                            </button>
-
-                        </div>
-                    </div>
-                </div>
+                    <x-filtros.acciones lado="derecha">
+                        <x-boton accion="nuevo" :href="route('cash.expenses.create')" />
+                        <x-boton accion="excel" wire:click="export">Excel</x-boton>
+                        <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                    </x-filtros.acciones>
+                </x-filtros>
                 @if(!empty($scopeLabels))
-                    <div class="d-flex align-items-center gap-2 py-1">
+                    <div class="d-flex align-items-center gap-2 py-1" wire:key="egresos-filtro-reporte">
                         <span class="badge bg-info">
                             Filtrado desde reporte — {{ implode(' · ', $scopeLabels) }}
                         </span>
@@ -171,9 +105,12 @@
                         </button>
                     </div>
                 @endif
+                {{-- Una sola tabla para todos los anchos: por debajo de 768 px cada fila es una tarjeta
+                     (tabla-tarjetas + data-label; título = A, importe destacado, Motivo a todo el ancho,
+                     editar y fotos abajo) y el total, un resumen al final. Desde 768 px, la tabla de siempre. --}}
                 <div class="table-responsive">
 
-                    <table class="table table-bordered table-striped table-hover">
+                    <table class="table table-bordered table-striped table-hover tabla-tarjetas">
                         <thead class="bg-primary">
                         <tr>
                             <th></th>
@@ -194,34 +131,37 @@
 
                         @forelse($expenses as $e)
                             <tr  wire:key="exp-{{ $e->id }}">
-                                <td data-label="Opciones">
+                                <td class="celda-acciones" data-label="Opciones">
                                     @can('update', $e)
                                         <a href="{{ route('cash.expenses.edit', $e->id) }}">
                                             <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
                                         </a>
                                     @endcan
                                 </td>
-                                <td>{{ $expenses->firstItem() + $loop->index }}</td>
-                                <td>{{ \Carbon\Carbon::parse($e->date)->format('d/m/Y') }}</td>
-                                <td>{{ $e->user->username ?? '-' }}</td>
-                                <td>{{ $e->reason }}</td>
-                                <td>{{ $e->detail }}</td>
-                                <td class="text-end">{{ number_format($e->total, 2) }}</td>
-                                <td>{{ $e->document_type }}</td>
-                                <td>{{ $e->in_charge }}</td>
-                                <td class="text-center">
+                                <td class="celda-indice" data-label="Nº">{{ $expenses->firstItem() + $loop->index }}</td>
+                                <td data-label="Fecha">{{ \Carbon\Carbon::parse($e->date)->format('d/m/Y') }}</td>
+                                <td data-label="Usuario">{{ $e->user->username ?? '-' }}</td>
+                                <td class="celda-titulo" data-label="A">{{ $e->reason }}</td>
+                                <td class="celda-ancha celda-texto" data-label="Motivo">{{ $e->detail }}</td>
+                                <td class="text-end celda-monto" data-label="S/">{{ number_format($e->total, 2) }}</td>
+                                <td data-label="T.Comp.">{{ $e->document_type }}</td>
+                                <td data-label="Respons.">{{ $e->in_charge }}</td>
+                                <td class="text-center celda-acciones" data-label="Img">
                                     @if($e->images->isNotEmpty())
                                         @php
                                             $urls = $e->images->map(fn($i) => asset('storage/'.$i->image_path))->values();
                                         @endphp
-                                        <span x-data="{ urls: {{ json_encode($urls) }} }"
+                                        {{-- Botón (antes <span>): en la tarjeta del celular la celda de acciones solo
+                                             muestra lo que es <a>/<button>; con el teclado también se alcanza. --}}
+                                        <button type="button" class="boton-fotos border-0 p-0" aria-label="Ver fotos"
+                                              x-data="{ urls: {{ json_encode($urls) }} }"
                                               style="cursor:pointer;position:relative;display:inline-block;"
                                               x-on:click="$dispatch('open-lightbox', { images: urls, index: 0 })">
                                             <i class="fa-solid fa-camera f-s-18 text-dark"></i>
                                             @if($e->images->count() > 1)
                                                 <span class="badge bg-primary" style="position:absolute;top:-8px;right:-12px;font-size:9px;">{{ $e->images->count() }}</span>
                                             @endif
-                                        </span>
+                                        </button>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif
@@ -229,7 +169,7 @@
                             </tr>
                         @empty
                             <tr  wire:key="exp-1">
-                                <td colspan="10">Sin resultados para los filtros seleccionados.</td>
+                                <td colspan="10" class="celda-vacia">Sin resultados para los filtros seleccionados.</td>
                             </tr>
                         @endforelse
                         </tbody>
