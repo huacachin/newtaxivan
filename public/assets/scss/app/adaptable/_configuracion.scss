@@ -1,3 +1,38 @@
 // adaptable/_configuracion.scss — configuración, catálogos y usuarios (agente C)
 // Reglas propias del módulo que la base no cubre. Va dentro de @media screen
 // (lo envuelve app/_adaptable.scss): aquí no se escribe @media print.
+
+// 1. Costo por placa (listado y día): el lápiz de cada fila era un <i wire:click> suelto y la
+//    tarjeta del celular (tabla-tarjetas) oculta la celda de acciones que no tiene <a>/<button>.
+//    Ahora va en <button class="boton-lapiz border-0 bg-transparent p-0">: en la tabla las
+//    utilidades lo dejan igual que antes (y también en papel); en la tarjeta recupera el cuadrado
+//    tenue de 36 px de las demás acciones, que bg-transparent y p-0 le quitaban.
+@media (max-width: $adaptable-movil) {
+    table.tabla-tarjetas.tabla-tarjetas > tbody > tr > .celda-acciones > .boton-lapiz {
+        padding: 0 8px !important;
+        background-color: rgba(0, 155, 220, 0.08) !important;
+    }
+}
+
+// 2. Costo por placa → calendario del mes (table.calendario-costos). Cada casilla lleva el día y
+//    una caja de 70 px al lado (.w-amt, con !important en el <style> de la vista): la semana medía
+//    ~724 px y no entraba ni a 768. Por debajo de 992 px el día va sobre su caja y la caja toma el
+//    ancho de la columna (sin bajar de lo que ocupa «15.50» a 16 px): a 768 entra la semana
+//    entera y en el teléfono se ve casi toda; lo que falta se desplaza dentro de su caja.
+@media (max-width: 991.98px) {
+    table.calendario-costos > tbody > tr > td {
+        padding: 4px !important;
+
+        > .d-flex {
+            flex-direction: column;
+            gap: 2px !important;
+        }
+
+        .w-amt {
+            width: 100% !important;
+            min-width: 3.5rem;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+    }
+}

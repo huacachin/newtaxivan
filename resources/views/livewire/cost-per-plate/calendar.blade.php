@@ -17,8 +17,10 @@
         <div class="col-xl-12">
             <div class="card">
                 <div class="card-body pb-2">
+                    {{-- En el celular y la tableta angosta el día va sobre su casilla (calendario-costos en
+                         app/adaptable/_configuracion.scss): la semana casi entra y lo que falta se desplaza en la caja. --}}
                     <div class="table-responsive">
-                        <table class="table table-bordered">
+                        <table class="table table-bordered calendario-costos">
                             <thead class="bg-primary">
                             <tr>
                                 @foreach (['L','M','M','J','V','S','D'] as $dow)
