@@ -22,18 +22,19 @@
     <div class="card">
         <div class="card-body pb-2">
 
-            <!-- Filtros: una sola fila desde 1400 px; más angosto, dos filas de tres. Los botones nunca parten su texto -->
-            <div class="row g-2 mb-3">
-                <div class="col-6 col-md-4 col-xxl">
-                    <select class="form-select form-select-sm" wire:model="module">
+            {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y colores
+                 salen de public/assets/scss/app/_piezas.scss. --}}
+            <x-filtros class="mb-3">
+                <x-filtros.campo etiqueta="Módulo" tipo="largo" para="auditoria-modulo">
+                    <select id="auditoria-modulo" class="form-select form-select-sm" wire:model="module">
                         <option value="">Todos los módulos</option>
                         @foreach($modules as $m)
                             <option value="{{ $m }}">{{ $m }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-6 col-md-4 col-xxl">
-                    <select class="form-select form-select-sm" wire:model="action">
+                </x-filtros.campo>
+                <x-filtros.campo etiqueta="Acción" tipo="largo" para="auditoria-accion">
+                    <select id="auditoria-accion" class="form-select form-select-sm" wire:model="action">
                         <option value="">Todas las acciones</option>
                         <option value="created">Creación</option>
                         <option value="updated">Edición</option>
@@ -44,26 +45,28 @@
                         <option value="role_changed">Cambio de rol</option>
                         <option value="role_change_denied">Clave incorrecta</option>
                     </select>
-                </div>
-                <div class="col-12 col-md-4 col-xxl">
-                    <select class="form-select form-select-sm" wire:model="userId">
+                </x-filtros.campo>
+                <x-filtros.campo etiqueta="Usuario" tipo="largo" para="auditoria-usuario">
+                    <select id="auditoria-usuario" class="form-select form-select-sm" wire:model="userId">
                         <option value="">Todos los usuarios</option>
                         @foreach($users as $u)
                             <option value="{{ $u->id }}">{{ $u->name }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-6 col-md-4 col-xxl">
-                    <input type="text" wire:ignore id="audit_date_from" class="form-control form-control-sm" wire:model="dateFrom" autocomplete="off" placeholder="Desde">
-                </div>
-                <div class="col-6 col-md-4 col-xxl">
-                    <input type="text" wire:ignore id="audit_date_to" class="form-control form-control-sm" wire:model="dateTo" autocomplete="off" placeholder="Hasta">
-                </div>
-                <div class="col-12 col-md-4 col-xxl-auto d-flex gap-2">
-                    <button class="btn btn-sm btn-primary flex-fill text-nowrap" wire:click="search"><i class="ti ti-search"></i> Buscar</button>
-                    <button class="btn btn-sm btn-secondary flex-fill text-nowrap" wire:click="clearFilters"><i class="ti ti-eraser"></i> Limpiar</button>
-                </div>
-            </div>
+                </x-filtros.campo>
+                <x-filtros.rango para="audit_date_from">
+                    <x-slot:desde>
+                        <input type="text" wire:ignore id="audit_date_from" class="form-control form-control-sm" wire:model="dateFrom" autocomplete="off" placeholder="Desde" aria-label="Desde">
+                    </x-slot:desde>
+                    <x-slot:hasta>
+                        <input type="text" wire:ignore id="audit_date_to" class="form-control form-control-sm" wire:model="dateTo" autocomplete="off" placeholder="Hasta" aria-label="Hasta">
+                    </x-slot:hasta>
+                </x-filtros.rango>
+                <x-filtros.acciones>
+                    <x-boton accion="buscar" wire:click="search" />
+                    <x-boton accion="limpiar" wire:click="clearFilters" />
+                </x-filtros.acciones>
+            </x-filtros>
 
             <!-- Tabla -->
             <div class="table-responsive tableFixHead">
@@ -198,7 +201,7 @@
                                     @foreach($detail['new_data'] ?? [] as $field => $value)
                                         <tr @if($field === 'vehicle_id') style="background:#dc3545;color:#fff" @endif>
                                             <td class="fw-semibold">{{ $field }}</td>
-                                            <td>{{ is_array($value) ? json_encode($value) : ($value ?? '—') }}</td>
+                                            <td class="celda-texto">{{ is_array($value) ? json_encode($value) : ($value ?? '—') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -213,8 +216,8 @@
                                     @foreach($detail['changed_fields'] ?? [] as $field)
                                         <tr @if($field === 'vehicle_id') style="background:#dc3545;color:#fff" @else class="table-warning" @endif>
                                             <td class="fw-semibold">{{ $field }}</td>
-                                            <td>{{ is_array($detail['old_data'][$field] ?? null) ? json_encode($detail['old_data'][$field]) : ($detail['old_data'][$field] ?? '—') }}</td>
-                                            <td>{{ is_array($detail['new_data'][$field] ?? null) ? json_encode($detail['new_data'][$field]) : ($detail['new_data'][$field] ?? '—') }}</td>
+                                            <td class="celda-texto">{{ is_array($detail['old_data'][$field] ?? null) ? json_encode($detail['old_data'][$field]) : ($detail['old_data'][$field] ?? '—') }}</td>
+                                            <td class="celda-texto">{{ is_array($detail['new_data'][$field] ?? null) ? json_encode($detail['new_data'][$field]) : ($detail['new_data'][$field] ?? '—') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -229,7 +232,7 @@
                                     @foreach($detail['old_data'] ?? [] as $field => $value)
                                         <tr @if($field === 'vehicle_id') style="background:#dc3545;color:#fff" @endif>
                                             <td class="fw-semibold">{{ $field }}</td>
-                                            <td>{{ is_array($value) ? json_encode($value) : ($value ?? '—') }}</td>
+                                            <td class="celda-texto">{{ is_array($value) ? json_encode($value) : ($value ?? '—') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -255,7 +258,7 @@
                                     @foreach($loginData as $field => $value)
                                         <tr>
                                             <td class="fw-semibold">{{ $loginLabels[$field] ?? $field }}</td>
-                                            <td>{{ in_array($field, ['role', 'role_before', 'role_after'], true) && $value ? __('roles.' . $value) : (is_array($value) ? json_encode($value) : ($value ?? '—')) }}</td>
+                                            <td class="celda-texto">{{ in_array($field, ['role', 'role_before', 'role_after'], true) && $value ? __('roles.' . $value) : (is_array($value) ? json_encode($value) : ($value ?? '—')) }}</td>
                                         </tr>
                                     @endforeach
                                     <tr>
