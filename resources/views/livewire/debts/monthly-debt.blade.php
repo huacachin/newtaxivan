@@ -28,84 +28,61 @@
             <div class="card">
 
                 <div class="card-body">
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. «Pegar placas» sigue junto a la
+                         búsqueda de placa, donde estaba (en la barra angosta baja con los demás botones). --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.busqueda etiqueta="Buscar placa" tipo="medio" para="deuda-mensual-placa">
+                            <input id="deuda-mensual-placa" type="search"
+                                   class="form-control form-control-sm"
+                                   placeholder="ABC123"
+                                   wire:model="search">
+                        </x-filtros.busqueda>
 
-                                <!-- Buscar placa -->
-                                <div class="flex-shrink-0" >
-                                    <label class="form-label mb-1">Buscar placa</label>
-                                    <input type="search"
-                                           class="form-control form-control-sm"
-                                           placeholder="ABC123"
-                                           wire:model="search">
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton color="secondary" icono="clipboard-list"
+                                     title="Pegar una lista de placas (p. ej. la columna Placa de un Excel) para ver solo esas"
+                                     wire:click="openPlateList">Pegar placas</x-boton>
+                        </x-filtros.acciones>
 
-                                <!-- Pegar varias placas (columna de Excel) -->
-                                <button type="button" class="btn btn-sm btn-outline-dark flex-shrink-0 align-self-end"
-                                        title="Pegar una lista de placas (p. ej. la columna Placa de un Excel) para ver solo esas"
-                                        wire:click="openPlateList">
-                                    <i class="ti ti-clipboard-list f-s-12"></i> Pegar placas
-                                </button>
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="deuda-mensual-mes">
+                            <select id="deuda-mensual-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="deuda-mensual-anio">
+                            <select id="deuda-mensual-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
+                        <x-filtros.campo etiqueta="Condición" tipo="corto" para="deuda-mensual-condicion">
+                            <select id="deuda-mensual-condicion" class="form-select form-select-sm" wire:model="condition">
+                                <option value="">Todas</option>
+                                <option value="DT">DT</option>
+                                <option value="GN">GN</option>
+                                <option value="EX">EX</option>
+                                <option value="EX5">EX5</option>
+                                <option value="Exonerado">Exonerado</option>
+                                <option value="Amortizado">Amortizado</option>
+                                <option value="PEN" title="Con deuda pendiente (columna PEND mayor a 0)">PEN</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" >
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $val => $label)
-                                            <option value="{{ $val }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-
-
-                                <!-- Condición -->
-                                <div class="flex-shrink-0">
-                                    <label class="form-label mb-1">Condición</label>
-                                    <select class="form-select form-select-sm" wire:model="condition">
-                                        <option value="">Todas</option>
-                                        <option value="DT">DT</option>
-                                        <option value="GN">GN</option>
-                                        <option value="EX">EX</option>
-                                        <option value="EX5">EX5</option>
-                                        <option value="Exonerado">Exonerado</option>
-                                        <option value="Amortizado">Amortizado</option>
-                                        <option value="PEN" title="Con deuda pendiente (columna PEND mayor a 0)">PEN</option>
-                                    </select>
-                                </div>
-
-                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
-
-                                <!-- Exportar -->
-                                <button class="btn btn-sm btn-export flex-shrink-0 align-self-end"
-                                        wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i>
-                                </button>
-
-                                <!-- Ir al final -->
-                                <button id="down"
-                                        class="btn btn-sm btn-primary flex-shrink-0 align-self-end" >
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
+                        <x-filtros.acciones lado="derecha">
+                            <x-boton accion="excel" wire:click="export" solo-icono />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Ir al final</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
                     {{-- ════════ Filtro por placas pegadas ════════ --}}
                     @if($plateList)
                         <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 px-3 mb-2 small">

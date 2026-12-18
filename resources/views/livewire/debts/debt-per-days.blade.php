@@ -44,69 +44,51 @@
 
                 <div class="card-body">
 
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.campo etiqueta="Mes" tipo="corto" para="retrasos-mes">
+                            <select id="retrasos-mes" class="form-select form-select-sm" wire:model="month">
+                                @foreach($months as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Mes -->
-                                <div class="flex-shrink-0" >
-                                    <label class="form-label mb-1">Mes</label>
-                                    <select class="form-select form-select-sm" wire:model="month">
-                                        @foreach($months as $val => $label)
-                                            <option value="{{ $val }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Año" tipo="corto" para="retrasos-anio">
+                            <select id="retrasos-anio" class="form-select form-select-sm" wire:model="year">
+                                @foreach($years as $y)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endforeach
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Año -->
-                                <div class="flex-shrink-0" style="min-width: 120px;">
-                                    <label class="form-label mb-1">Año</label>
-                                    <select class="form-select form-select-sm" wire:model="year">
-                                        @foreach($years as $y)
-                                            <option value="{{ $y }}">{{ $y }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                        <x-filtros.campo etiqueta="Condición" tipo="corto" para="retrasos-condicion">
+                            <select id="retrasos-condicion" class="form-select form-select-sm" wire:model="condition">
+                                <option value="">Todas</option>
+                                <option value="DT">DT</option>
+                                <option value="GN">GN</option>
+                                <option value="EX">EX</option>
+                                <option value="EX5">EX5</option>
+                            </select>
+                        </x-filtros.campo>
 
-                                <!-- Condición -->
-                                <div class="flex-shrink-0" style="min-width: 140px;">
-                                    <label class="form-label mb-1">Condición</label>
-                                    <select class="form-select form-select-sm" wire:model="condition">
-                                        <option value="">Todas</option>
-                                        <option value="DT">DT</option>
-                                        <option value="GN">GN</option>
-                                        <option value="EX">EX</option>
-                                        <option value="EX5">EX5</option>
-                                    </select>
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                                                <button class="btn btn-sm btn-dark flex-shrink-0 align-self-end" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        <x-filtros.acciones lado="derecha">
+                            {{-- Segundo Excel (el detalle): el mismo verde, solo en contorno (_piezas.scss) --}}
+                            <x-boton color="outline-success" icono="file-description" wire:click="exportDetail">E. detalle</x-boton>
+                            <x-boton accion="excel" wire:click="exportSummary" />
+                            <x-boton id="down" color="secondary" icono="chevron-down" solo-icono>Bajar</x-boton>
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-
-                                <!-- Exportar detalle -->
-                                <button class="btn btn-sm btn-primary flex-shrink-0 align-self-end"
-                                        wire:click="exportDetail">
-                                    <i class="ti ti-file-description f-s-12"></i> E. detalle
-                                </button>
-
-
-                                <!-- Exportar resumen -->
-                                <button class="btn btn-sm btn-export flex-shrink-0 align-self-end"
-                                        wire:click="exportSummary">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </button>
-
-                                <button class="btn btn-sm btn-primary" id="down" title="Bajar">
-                                    <i class="fa-solid fa-angle-down"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
+                    {{-- Matriz ancha: se desplaza dentro de su caja (la que ya tenía) con el N.° fijo a la
+                         izquierda (tabla-fija-1). --}}
                     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%">
-                        <table class="table table-bordered table-hover" style="min-width:1800px;white-space:nowrap">
+                        <table class="table table-bordered table-hover tabla-fija-1" style="min-width:1800px;white-space:nowrap">
                             <thead class="bg-primary">
                             <tr>
                                 <th>Nº</th>
