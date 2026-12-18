@@ -35,37 +35,32 @@
         <div class="col-xl-12">
             <div class="card shadow-sm">
                 <div class="card-body pb-2">
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
-                                <div class="flex-shrink-0" style="width: 260px;">
-                                    <input type="search"
-                                           class="form-control form-control-sm"
-                                           placeholder="Buscar por nombre"
-                                           wire:model="search">
-                                </div>
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.busqueda para="sedes-buscar">
+                            <input id="sedes-buscar" type="search"
+                                   class="form-control form-control-sm"
+                                   placeholder="Buscar por nombre"
+                                   wire:model="search">
+                        </x-filtros.busqueda>
 
-                                <button class="btn btn-sm btn-dark flex-shrink-0" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                @hasanyrole('director|gerente|administrador')
-                                <a class="btn btn-sm btn-primary flex-shrink-0"
-                                   href="{{ route('settings.headquarters.create') }}" target="_blank">
-                                    <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                </a>
-                                @endhasanyrole
+                        <x-filtros.acciones lado="derecha">
+                            @hasanyrole('director|gerente|administrador')
+                            <x-boton accion="nuevo" :href="route('settings.headquarters.create')" target="_blank" />
+                            @endhasanyrole
 
-                                <button class="btn btn-sm btn-export flex-shrink-0"
-                                        wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                            <x-boton accion="excel" wire:click="export" />
+                        </x-filtros.acciones>
+                    </x-filtros>
 
+                    {{-- En el celular cada fila es una tarjeta (tabla-tarjetas, app/adaptable/_base.scss). --}}
                     <div class="table-responsive tableFixHead">
-                        <table class="table table-bordered table-striped table-hover">
+                        <table class="table table-bordered table-striped table-hover tabla-tarjetas">
                             <thead class="bg-primary">
                             <tr>
                                 <th>#</th>
@@ -80,16 +75,16 @@
                             <tbody>
                             @forelse($headquarters as $hq)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $hq->name }}</td>
-                                    <td>{{ $hq->activeUsers->pluck('username')->implode(', ') ?: '—' }}</td>
-                                    <td>
+                                    <td class="celda-indice">{{ $loop->iteration }}</td>
+                                    <td class="celda-titulo">{{ $hq->name }}</td>
+                                    <td class="celda-ancha" data-label="Usuarios">{{ $hq->activeUsers->pluck('username')->implode(', ') ?: '—' }}</td>
+                                    <td data-label="Estado">
                                         <span class="badge {{ $hq->status === 'active' ? 'bg-success' : 'bg-secondary' }}">
                                             {{ $hq->status === 'active' ? 'Activo' : 'Inactivo' }}
                                         </span>
                                     </td>
                                     @hasanyrole('director')
-                                    <td>
+                                    <td class="celda-acciones">
                                         <a href="{{ route('settings.headquarters.edit', $hq->id) }}">
                                             <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
                                         </a>
@@ -98,7 +93,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-4 text-muted">No se encontraron resultados</td>
+                                    <td colspan="6" class="celda-vacia py-4 text-muted">No se encontraron resultados</td>
                                 </tr>
                             @endforelse
                             </tbody>

@@ -42,41 +42,32 @@
 
                 <div class="card-body pb-2">
 
-                    <div class="row my-2">
-                        <div class="col-12">
-                            <div class="d-flex flex-wrap align-items-end gap-2 overflow-auto py-1">
+                    {{-- Barra de filtros común (components/filtros): la pantalla dice qué lleva; medidas y
+                         colores salen de public/assets/scss/app/_piezas.scss. --}}
+                    <x-filtros class="my-2">
+                        <x-filtros.busqueda para="conceptos-buscar">
+                            <input id="conceptos-buscar" type="search"
+                                   class="form-control form-control-sm"
+                                   placeholder="Buscar por nombre"
+                                   wire:model="search">
+                        </x-filtros.busqueda>
 
-                                <!-- Input con ancho fijo (ajusta a gusto) -->
-                                <div class="flex-shrink-0" style="width: 260px;">
-                                    <input type="search"
-                                           class="form-control form-control-sm"
-                                           placeholder="Buscar por nombre"
-                                           aria-label="Buscar"
-                                           wire:model="search">
-                                </div>
+                        <x-filtros.acciones>
+                            <x-boton accion="buscar" wire:click="$refresh" />
+                        </x-filtros.acciones>
 
-                                <button class="btn btn-sm btn-dark flex-shrink-0" wire:click="$refresh">
-                                    <i class="ti ti-search f-s-12"></i>
-                                </button>
+                        <x-filtros.acciones lado="derecha">
+                            @hasanyrole('director|gerente|administrador')
+                            <x-boton accion="nuevo" :href="route('settings.concepts.create')" target="_blank" />
+                            @endhasanyrole
 
-                                <!-- Botón a la derecha (ancho intrínseco) -->
-                                @hasanyrole('director|gerente|administrador')
-                                <a class="btn btn-sm btn-primary flex-shrink-0"
-                                   href="{{ route('settings.concepts.create') }}" target="_blank">
-                                    <i class="ti ti-square-plus f-s-12"></i> Nuevo
-                                </a>
-                                @endhasanyrole
+                            <x-boton accion="excel" wire:click="export" />
+                        </x-filtros.acciones>
+                    </x-filtros>
 
-                                <button class="btn btn-sm btn-export flex-shrink-0"
-                                        wire:click="export">
-                                    <i class="ti ti-file-analytics f-s-12"></i> Exportar
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
+                    {{-- En el celular cada fila es una tarjeta (tabla-tarjetas, app/adaptable/_base.scss). --}}
                     <div class="table-responsive tableFixHead">
-                        <table class="table table-bordered table-striped table-hover">
+                        <table class="table table-bordered table-striped table-hover tabla-tarjetas">
                             <thead class="bg-primary">
                             <tr>
                                 <th>Nº</th>
@@ -90,10 +81,10 @@
                             @if($concepts->count() > 0)
                                 @foreach($concepts as $concept)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $concept->name }}</td>
-                                        <td>{{ ucfirst($concept->type) }}</td>
-                                        <td>
+                                        <td class="celda-indice">{{ $loop->iteration }}</td>
+                                        <td class="celda-titulo">{{ $concept->name }}</td>
+                                        <td data-label="Tipo">{{ ucfirst($concept->type) }}</td>
+                                        <td class="celda-acciones">
                                             @hasanyrole('director')
                                             <a href="{{ route('settings.concepts.edit', $concept->id) }}">
                                                 <i class="ti ti-edit f-s-18 text-success" style="cursor:pointer"></i>
@@ -104,7 +95,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td class=" py-4 text-muted" colspan="5">No se encontraron resultados
+                                    <td class="celda-vacia py-4 text-muted" colspan="5">No se encontraron resultados
                                     </td>
                                 </tr>
                             @endif
