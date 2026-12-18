@@ -16,7 +16,7 @@
     <span class="text-muted"><i class="ti ti-traffic-lights"></i> Semáforo de amonestaciones:</span>
     @foreach($legendItems as $legendLight => $legendName)
         @continue($legendLight === SanctionRules::AMBER && $rules['strikes'] < 3 && ! $legendCounts->has(SanctionRules::AMBER))
-        <span class="fw-semibold" style="white-space: nowrap;">
+        <span class="fw-semibold">
             <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 3px; background: {{ SanctionRules::COLORS[$legendLight] }};"></span>{{ $legendCounts[$legendLight] ?? 0 }} {{ $legendName }}
         </span>
     @endforeach

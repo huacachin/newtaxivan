@@ -240,41 +240,47 @@
             <div class="card">
                 <div class="card-body">
 
-                    {{-- Filtros y pendientes --}}
+                    {{-- Filtros y pendientes: el mes y el año van en la barra común (components/filtros), con los
+                         días pendientes, que solo llevan a su mes (en ámbar, como siempre). Los botones del sorteo
+                         no son filtros: van aparte, a la derecha, con su color. --}}
                     <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
-                        <button class="btn btn-sm btn-light align-self-end" wire:click="prevMonth" title="Mes anterior"><i class="ti ti-chevron-left"></i></button>
-                        <div>
-                            <label class="form-label mb-1">Mes</label>
-                            <select class="form-select form-select-sm" wire:model.live="month">
-                                @foreach(\App\Livewire\Draws\Index::MONTHS as $val => $label)
-                                    <option value="{{ $val }}">{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div style="min-width: 100px;">
-                            <label class="form-label mb-1">Año</label>
-                            <select class="form-select form-select-sm" wire:model.live="year">
-                                @foreach($years as $y)
-                                    <option value="{{ $y }}">{{ $y }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <button class="btn btn-sm btn-light align-self-end" wire:click="nextMonth" title="Mes siguiente"><i class="ti ti-chevron-right"></i></button>
+                        <x-filtros class="dr-filtros mb-0">
+                            <x-filtros.acciones>
+                                <x-boton color="secondary" icono="chevron-left" solo-icono wire:click="prevMonth">Mes anterior</x-boton>
+                            </x-filtros.acciones>
+                            <x-filtros.campo etiqueta="Mes" tipo="corto" para="sorteos-mes">
+                                <select id="sorteos-mes" class="form-select form-select-sm" wire:model.live="month">
+                                    @foreach(\App\Livewire\Draws\Index::MONTHS as $val => $label)
+                                        <option value="{{ $val }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </x-filtros.campo>
+                            <x-filtros.campo etiqueta="Año" tipo="corto" para="sorteos-anio">
+                                <select id="sorteos-anio" class="form-select form-select-sm" wire:model.live="year">
+                                    @foreach($years as $y)
+                                        <option value="{{ $y }}">{{ $y }}</option>
+                                    @endforeach
+                                </select>
+                            </x-filtros.campo>
+                            <x-filtros.acciones>
+                                <x-boton color="secondary" icono="chevron-right" solo-icono wire:click="nextMonth">Mes siguiente</x-boton>
+                            </x-filtros.acciones>
 
-                        <div class="dr-pending d-flex flex-wrap align-items-center gap-2 align-self-end ms-md-3">
-                            @if($simulating)
-                                <span class="small text-muted"><i class="ti ti-flask"></i> Viendo una simulación: los sorteos reales no se muestran.</span>
-                            @elseif(count($drawable))
-                                <span class="small text-muted"><i class="ti ti-clock"></i> Pendiente de sorteo:</span>
-                                @foreach($drawableLabels as $date => $label)
-                                    <button class="btn btn-sm btn-warning" wire:click="goToMonth('{{ $date }}')" title="Ir a ese mes">{{ $label }}</button>
-                                @endforeach
-                            @else
-                                <span class="small text-success"><i class="ti ti-circle-check"></i> No hay días pendientes de sortear.</span>
-                            @endif
-                        </div>
+                            <x-filtros.acciones class="dr-pending">
+                                @if($simulating)
+                                    <x-filtros.nota><i class="ti ti-flask"></i> Viendo una simulación: los sorteos reales no se muestran.</x-filtros.nota>
+                                @elseif(count($drawable))
+                                    <x-filtros.nota><i class="ti ti-clock"></i> Pendiente de sorteo:</x-filtros.nota>
+                                    @foreach($drawableLabels as $date => $label)
+                                        <button class="btn btn-sm btn-warning" wire:click="goToMonth('{{ $date }}')" title="Ir a ese mes">{{ $label }}</button>
+                                    @endforeach
+                                @else
+                                    <x-filtros.nota class="text-success"><i class="ti ti-circle-check"></i> No hay días pendientes de sortear.</x-filtros.nota>
+                                @endif
+                            </x-filtros.acciones>
+                        </x-filtros>
 
-                        <div class="d-flex gap-2 align-self-end ms-auto">
+                        <div class="dr-acciones d-flex flex-wrap gap-2 align-self-end ms-auto">
                             @unless($simulating)
                                 <button class="btn btn-sm btn-outline-primary" wire:click="openSimulation" title="Llenar el mes con sorteos de prueba, sin guardar nada">
                                     <i class="ti ti-flask"></i> Simular
@@ -584,7 +590,7 @@
                                             <td>{{ $annulled->drawnBy?->name ?? '—' }} <span class="text-muted">{{ $annulled->created_at->format('d/m H:i') }}</span></td>
                                             <td>{{ $annulled->annulledBy?->name ?? '—' }}</td>
                                             <td>{{ $annulled->annulled_at->format('d/m/Y H:i') }}</td>
-                                            <td style="white-space: normal;">{{ $annulled->annul_reason }}</td>
+                                            <td class="celda-texto" style="white-space: normal;">{{ $annulled->annul_reason }}</td>
                                             <td><a href="{{ route('draws.pdf', $annulled) }}" target="_blank" rel="noopener" title="PDF del sorteo anulado"><i class="ti ti-file-text"></i></a></td>
                                         </tr>
                                     @endforeach
@@ -778,7 +784,7 @@
                                     <td class="dr-nowrap">{{ $block->created_at->format('d/m/Y H:i') }}</td>
                                     <td>{{ \App\Models\DrawBlock::userLabel($block->blockedBy) }}</td>
                                     <td>{{ $block->kindName() }}</td>
-                                    <td style="white-space: normal;">
+                                    <td class="celda-texto" style="white-space: normal;">
                                         {{ $block->periodLabel() }}
                                         @if($block->exceptions->isNotEmpty())
                                             @foreach($block->exceptions as $exception)
@@ -786,7 +792,7 @@
                                             @endforeach
                                         @endif
                                     </td>
-                                    <td class="fw-semibold" style="white-space: normal; color: {{ $block->kindColor() }};">{{ $block->reason }}</td>
+                                    <td class="fw-semibold celda-texto" style="white-space: normal; color: {{ $block->kindColor() }};">{{ $block->reason }}</td>
                                     <td class="text-end dr-nowrap">
                                         @if($canBlock && $block->canBeLiftedBy(auth()->user()))
                                             <button type="button" class="btn btn-sm btn-outline-success py-0"

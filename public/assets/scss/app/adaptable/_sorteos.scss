@@ -1,3 +1,79 @@
 // adaptable/_sorteos.scss — sorteos, panel, auditoría, monitoreo, perfil y login (agente D)
 // Reglas propias del módulo que la base no cubre. Va dentro de @media screen
 // (lo envuelve app/_adaptable.scss): aquí no se escribe @media print.
+
+// ----------------------------------------------------------------------------
+// Sorteos, grilla del mes (livewire/draws/index). Solo la barra de arriba: la
+// grilla (su caja con desplazamiento, la PLACA fija, las casillas y candados)
+// no se toca. Un controlador sortea desde el teléfono en «Sitio de escritorio»
+// (~980 px): ahí todo queda como en el escritorio.
+// ----------------------------------------------------------------------------
+
+// La barra de mes y año comparte la fila con los botones del sorteo. La barra
+// común toma su ancho del sitio que le dan (container-type: inline-size), no
+// de lo que lleva dentro: en una fila flexible necesita una base. Con 36rem,
+// en las pantallas anchas los botones del sorteo caben a su derecha, como antes;
+// si no caben, la barra toma la fila entera y los botones bajan, a la derecha.
+.draws-module .dr-filtros {
+    flex: 1 1 36rem;
+    min-width: 0;
+}
+
+// Botones del sorteo (Simular, Bloqueo múltiple, Bloqueos, Feriados,
+// Configuración): en el celular envuelven y se reparten la fila en vez de
+// salirse por la derecha. Conservan su color.
+@media (max-width: 575.98px) {
+    .draws-module .dr-acciones {
+        width: 100%;
+
+        > .btn {
+            flex: 1 1 auto;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Sorteos en el celular (livewire/draws/mobile, .dm). Solo CSS.
+// ----------------------------------------------------------------------------
+
+// «Compartir PDF» y «Ver PDF» iban a partes iguales y a 390 px «Compartir PDF»
+// se partía en dos renglones: cada botón toma lo que pide su texto (con menos
+// relleno a los lados, para que a 360 px quepan los dos) y el resto se reparte.
+// Más peso que el `.dm-share .btn` de la vista.
+.dm .dm-share .btn {
+    flex: 1 1 auto;
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+    white-space: nowrap;
+}
+
+// La vista pide 16 px en los botones grandes (.dm-big: Bloquear placas,
+// Amonestar, Sancionar, Siguiente) y 13 px en los chicos (.dm-mini: Historial,
+// Desbloquear, Este día), pero su <style> va antes de la hoja del tema, que
+// fuerza 10 px en todo .btn con !important, y salían en 10 px. Con un selector
+// de más peso vuelven al tamaño que la vista pide.
+.dm .dm-big {
+    font-size: 16px !important;
+}
+
+.dm .dm-mini {
+    font-size: 13px !important;
+}
+
+// Periodo y motivo en las listas de bloqueos (.dr-list, ventana «Placas
+// bloqueadas») y en el historial de una placa (.dr-sanctions, draws/_sanctions,
+// que también sale en la ficha del vehículo): con .celda-texto envuelven por
+// palabras sin bajar de 8rem, para que en el celular la columna no quede de una
+// palabra por renglón (la tabla se desplaza en su caja). En el escritorio ya
+// tienen más que eso, salvo el periodo del historial («Mar 08/12»), que desde
+// 992 px se queda como estaba.
+.dr-list td.celda-texto,
+.dr-sanctions td.celda-texto {
+    --celda-texto-min: 8rem;
+}
+
+@media (min-width: 992px) {
+    .dr-sanctions td.celda-texto {
+        min-width: 0;
+    }
+}
